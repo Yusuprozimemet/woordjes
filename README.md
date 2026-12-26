@@ -36,6 +36,3 @@ GitHub and the specs, `dashboard/page/` is the page, and `dashboard/config.json`
 file. Every merge to `main` republishes the page at https://yusuprozimemet.github.io/woordjes/.
 What git and GitHub cannot give it, the sessions' counts, the session hooks push to the public
 `dashboard-data` branch, which is never merged.
-
-`plan.md` ("The dashboard") still describes the first copy's dashboard and a port at the stop
-after Day 1; a plan-change pull request corrects it next.
