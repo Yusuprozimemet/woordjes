@@ -1,0 +1,229 @@
+# Day 01 — The word list, its links, and a page that counts them
+
+**Phase:** 0 · **Depends on:** none · **Expected PRs:** 7
+
+## Goal
+The maintainer opens the site's address on the phone and reads `636 words, 70 groups, 121 links`,
+counted by the page from three files that CI has checked.
+
+## In scope
+- `app/words.js`, `app/links.js`: read and check the three files of `words/`.
+- `app/check-words.js`: the command that refuses a bad file, run on the real files by `npm test`.
+- `scripts/import-graphs.js`: makes `groups.csv` and `links.csv` from the Mermaid graphs, once.
+- `words/words.csv`, `words/groups.csv`, `words/links.csv`.
+- `index.html`, `app/main.js`, `app/views.js`: one screen, the counts.
+- `scripts/site.js` and `.github/workflows/dashboard.yml`: the app at the site's address, the
+  dashboard under `/dashboard/`.
+
+## Out of scope
+- Any rule about boxes or days — Day 2. Maps — Day 3. Cards and saved progress — Day 4.
+- The pairs' gap sentences and the check on them — Day 5: `Sentence` and `Other` are empty today.
+- What a changed word file does to progress — Day 6. Use without a connection — Day 7.
+- Looks beyond a readable page: the mockups' look comes with the screens it draws, from Day 3.
+
+## Tracks
+
+| Track | Owner | Work |
+|---|---|---|
+| A | | `app/words.js`: C01.1–C01.5 |
+| B | | `app/links.js`: C01.6–C01.9 |
+| C | | `app/check-words.js`: C01.10, C01.11 |
+| D | | `scripts/import-graphs.js` and the three files of `words/`: C01.12, C01.13 |
+| E | | the page and its publishing: C01.14–C01.17 |
+
+## The files, exactly
+
+**A row's number** is its number in the maintainer's sheet: the header is row 1, the first word
+row 2. A line break inside a quoted cell starts no new row. Rows whose cells are all empty are
+skipped and still counted.
+
+`readWords(text)` returns `{ words, problems }`. A word is `{ row, dutch, english, example,
+category, topic, grammar, notes, learned }`, every cell trimmed. `readGroups(text, words)` returns
+`{ groups, problems }`, a group being `{ name, words }`, `words` a list of `Dutch` cells.
+`readLinks(text, words)` returns `{ links, problems }`, a link being `{ from, to, kind, note,
+sentence, other }`. A problem is one string.
+
+| File | Problem | Its string |
+|---|---|---|
+| any | a column it needs is missing, or there twice | `column English is missing`, `column English is there twice` |
+| any | a row with more or fewer cells than the header | `row 4: 7 cells, the header has 8` |
+| any | a quoted cell never closed | `row 4: a quoted cell is not closed` |
+| words | an empty cell | `row 4: Dutch is empty`, `row 4: English is empty` |
+| words | a `Dutch` cell seen before | `row 6: "huis" is already in row 3` |
+| groups | a word the list has not | `row 4: "huiss" is not in the word list` |
+| groups | a word in a second group | `row 5: "huis" is already in group "Home"` |
+| groups | a group that starts again after another | `row 7: group "Home" already ended` |
+| links | a word the list has not | `row 4: "huiss" is not in the word list` |
+| links | a kind not in the plan's four | `row 4: unknown Kind "synonym"` |
+| links | the same two words again, either way round, whatever the kind | `row 5: "a" and "b" are already linked in row 2` |
+| links | a word linked to itself | `row 5: "a" is linked to itself` |
+
+`words.csv` needs `Dutch` and `English`; `groups.csv` needs both its columns; `links.csv` needs
+`From`, `To` and `Kind`. Any other column of the plan's that is missing reads as empty cells.
+
+## Acceptance criteria
+Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
+`Not proven: <why>` (`specs/README.md`, "Evidence at the close").
+- [ ] C01.1 **new** — `readWords` on bytes that start with a byte-order mark, end their lines with
+      CRLF, hold the columns in another order and one unknown column, gives the same words as the
+      plain file, with no problem. Red today: `app/words.js` does not exist.
+      Test: `C01.1:`
+      Plan: P05 "columns are found by name, in any order"
+- [ ] C01.2 **new** — A quoted cell keeps its commas, its doubled quotes as one quote each, and its
+      line break; the row after it has the next number. Red today: no `app/words.js`.
+      Test: `C01.2:`
+      Plan: P06 "commas and line breaks inside quotes"
+- [ ] C01.3 **new** — A file with an empty `Dutch`, an `English` of spaces only, a repeated `Dutch`
+      and a row one cell short gives exactly those four problems, in row order, as the table above
+      writes them. `Huis` and `huis` are two words. Red today: no `app/words.js`.
+      Test: `C01.3:`
+      Plan: P07 "refuses a row with an empty `Dutch` or `English` cell and a `Dutch` cell seen in an earlier row"
+- [ ] C01.4 **new** — A missing `English` column, a `Dutch` column there twice, a quote never closed
+      and an empty file (`column Dutch is missing`, `column English is missing`) each give their
+      problem and no exception. Red today: no `app/words.js`.
+      Test: `C01.4:`
+      Plan: P07 "naming the row's number"
+- [ ] C01.5 **new** — No file of `app/` but `main.js` holds `Date.now`, `new Date()`, `document.`,
+      `window.`, `localStorage` or `fetch(`; the test fails when it finds no file to read. Red
+      today: there is no `app/`.
+      Test: `C01.5:`
+      Plan: P03 "No file of `app/` except `main.js` reads the clock, the page or the storage"
+- [ ] C01.6 **new** — `readGroups` gives the groups in the file's order, and each group's words in
+      the file's order. Red today: `app/links.js` does not exist.
+      Test: `C01.6:`
+      Plan: N01 "puts a word in at most one group"
+- [ ] C01.7 **new** — An unknown word, a word in two groups and a group that starts again each give
+      the table's string. Red today: no `app/links.js`.
+      Test: `C01.7:`
+      Plan: N03 "a word in two groups"
+- [ ] C01.8 **new** — `readLinks` gives one link of each of the four kinds with its six fields; a
+      file without the `Sentence` and `Other` columns reads them as empty. Red today: no
+      `app/links.js`.
+      Test: `C01.8:`
+      Plan: N02 "`Kind` is `opposite`, `same root`, `similar` or `easy to confuse`"
+- [ ] C01.9 **new** — An unknown word in `From` and one in `To`, an unknown kind, a pair given again
+      the other way round with another kind, and a word linked to itself each give the table's
+      string. Red today: no `app/links.js`.
+      Test: `C01.9:`
+      Plan: N03 "an unknown `Kind` and a pair given twice"
+- [ ] C01.10 **new** — In a folder the test writes, `node app/check-words.js <folder>/words.csv`
+      reads the two files beside it, prints `3 words, 2 groups, 2 links` and nothing else, and
+      exits 0. Red today: Node cannot find `app/check-words.js`.
+      Test: `C01.10:`
+      Plan: P08 "exits 0 and prints the counts"
+- [ ] C01.11 **new** — With a problem in each file it prints every one, each after its file's name
+      (`links.csv: row 4: unknown Kind "synonym"`), prints no counts, and exits 1. A file that is
+      not there prints `groups.csv: cannot be read` and exits 1. Red today: no `app/check-words.js`.
+      Test: `C01.11:`
+      Plan: P07 "names each refused row by its number and exits 1"
+- [ ] C01.12 **new** — `node scripts/import-graphs.js <graphs.md> <folder>` on a graph written in the
+      test writes the exact `groups.csv` and `links.csv` beside it, by the rules under "The import".
+      The graph holds each case those rules name. Red today: no `scripts/import-graphs.js`.
+      Test: `C01.12:`
+      Plan: N02 "are made once, by a script, from the maintainer's Mermaid graphs"
+- [ ] C01.13 **new** — The check of C01.10 passes on the repository's own `words/words.csv`. The test
+      asserts exit 0 and the line's form, not its numbers, so that a longer list does not fail it;
+      Verify holds the numbers of this close. Red today: there is no `words/`.
+      Test: `C01.13:`
+      Plan: P01 "The words come from one file in the repository"; P07 "A bad word file cannot merge"
+- [ ] C01.14 **new** — `countsView({ words: 636, groups: 70, links: 121 })` gives text holding
+      `636 words, 70 groups, 121 links`; `problemView` gives the problem it is handed, with `<`, `&`
+      and `"` escaped. Red today: `app/views.js` does not exist.
+      Test: `C01.14:`
+      Plan: P04 "a screen is a function from the state to text"
+- [ ] C01.15 **new** — `node scripts/site.js <folder>` copies the app's files, and in the copy every
+      path that `index.html` names, every `import` of `app/` and every file `main.js` fetches is
+      there. None starts with `/` or names another host. Red today: no `scripts/site.js`.
+      Test: `C01.15:`
+      Plan: P09 "The files in the repository are the files the phone loads"
+- [ ] C01.16 **new** — `dashboard.yml` runs `node scripts/site.js site` and builds the dashboard to
+      `site/dashboard/index.html`; nothing in it still builds to `site/index.html`. Red today: it
+      builds to `site/index.html`.
+      Test: `C01.16:`
+      Plan: P10 "the app at the address itself and the dashboard under `/dashboard/`"
+- [ ] C01.17 **hold** — `package.json` has no `dependencies` and `npm test` is `node --test`
+      (`tests/package.test.js`, there today). To break: add a dependency to `package.json`.
+      Plan: P02 "`package.json` has no `dependencies`, and there is no build step"
+
+## The import
+
+What `scripts/import-graphs.js` does, each rule from a case counted in the maintainer's graphs on
+26 Dec 2026 (96 graphs, 636 words, 160 lines between words, after the corrections in the Notes):
+
+1. Each `###` heading outside the topic "Easy to confuse" is a group, in the file's order: 70.
+2. Two groups are both called "Insurance". A name used twice gets its topic: `Insurance (Health &
+   body)` and `Insurance (Money & shopping)`.
+3. Dashed "ghost" boxes are copies of words from other groups. They put no word in a group; a line
+   to one is a link like any other.
+4. Two words linked more than once are one link: 160 lines become 121. Where the lines differ in
+   kind, `easy to confuse` wins, since only that kind has a drill: 4 pairs (`slagen (voor)` with
+   `halen – gehaald` and with `zakken (voor)`, `wou / wilde` with `willen – wilden`, `verklaren`
+   with `uitleggen`).
+5. `Note` is the line's label for `easy to confuse` (`fact vs person/place`), empty for `mix-up!`
+   and for the other kinds, whose label is the kind itself.
+6. A name that starts with two apostrophes loses one (3 names, such as `''s avonds`), and HTML's
+   `&amp;` becomes `&`. The word list has them so.
+
+The result: 43 `similar`, 32 `same root`, 30 `easy to confuse`, 16 `opposite`.
+
+## By hand
+The maintainer, after Track E merges; the closing PR's Notes say what was seen.
+- The site's address on the phone shows `636 words, 70 groups, 121 links`.
+- `/dashboard/` at that address draws the dashboard, with Day 1 in it.
+
+## Verify
+```bash
+npm test
+node app/check-words.js words/words.csv | grep -x "636 words, 70 groups, 121 links"
+for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled C01.$i:"; exit 1; }; done
+```
+
+## Notes
+- **Decided, 26 Dec 2026: `TRACK_RED_RUNNER` is `node --test --test-name-pattern {test}`**, set in the
+  repository's variables. It was `npm`, and the kit's `npm` runner looks for a summary line
+  `Tests …`, while Node's test runner prints `ℹ tests 1`: every `new` criterion of every track would
+  have failed "Track tests seen red". `plan.md` still names `npm`; a plan change of its own corrects it.
+- **Assumed** — with `npm` the check finds no test in Node's output, and with that command it tells a
+  red test from one that passes already: `python tooling/breaks/track-red.py --branch
+  day-01/track-a-x --base base0 --runner <runner>` in a scratch clone with two such tests → `npm`:
+  `ran no test on f4d0c19: no summary line`, twice; the command: `seen red: C01.1:` for the first,
+  `it does not see the change` for the second (Node 24.15.0, 26 Dec 2026).
+- **How a criterion names a JavaScript test** (open in `plan.md`, "Unverified"). Every test's title
+  starts with its criterion's ID and a colon, `C01.1: …`, and `Test:` holds that prefix; the colon
+  keeps `C01.1:` from matching `C01.10:`. The replay after a close reads only Python test names, so
+  the closing PR's `Evidence:` cites a command it does read,
+  `grep -c "C01.1:" tests/words.test.js`, beside the `broken:` line, and Verify runs the tests.
+- **A pattern that matches no test passes** in Node (`--test-name-pattern "C01.9:"` with no such test
+  exits 0), so Verify also looks for each title.
+- Tests import the module under test with `await import(…).catch(() => ({}))`: a static import of a
+  file that is not there fails the whole file, and every criterion in it would look red.
+- **Decided by the maintainer, 26 Dec 2026: nine links corrected.** `sterven` and `dood`,
+  `ontslagen worden` and `werkloos`, `eten` and `de maaltijd`, `vieren` and `het feest`,
+  `op ... zitten` and `het lid` were `same root` and are `similar`; `de oom` and `de tante`,
+  `de neef` and `de nicht` were `same root` and are `opposite`; `beweren` and `bewijzen` were
+  `same root` and are `easy to confuse`; `eenvoudig` and `onmogelijk` (`opposite`) is taken out, since
+  the opposite of `eenvoudig` is `moeilijk`. The corrections are in `docs/word-graphs.md` itself, so
+  the import needs no exceptions: 122 links became 121, and 161 lines 160.
+- The word list was read in full on 26 Dec 2026: 98,000 bytes, a byte-order mark, 637 CRLF lines,
+  the plan's 8 columns, 636 rows. No `Dutch` or `English` is empty, no `Dutch` is there twice, no
+  cell holds a quote or a line break, and every `Learned` is `YYYY-MM-DD`. Every word is in exactly
+  one group, and each group's words share one `Topic`.
+- **Where the two files are.** The maintainer put them in this checkout as `docs/words.csv` and
+  `docs/word-graphs.md` (26 Dec 2026), not committed. Track D moves the first to `words/words.csv`, so
+  that the list is in the repository once, and runs the import on the second. The graphs are not
+  committed: after the import, `groups.csv` and `links.csv` are what is changed (`plan.md`).
+- `words/words.csv` is the maintainer's export copied byte for byte. The word list and its notes
+  become public with the merge (`plan.md`, "Decisions made before the work").
+- `.gitattributes` may change the line endings git stores; the reader takes both, so a changed
+  ending breaks nothing.
+- Track D is over 400 changed lines, all but the script and its test being the three data files:
+  its PR carries an `Oversized:` line.
+- Track E changes the dashboard's address where it is written: `CLAUDE.md` (two places),
+  `docs/procedure.md`, `docs/workflow.md`, `.claude/agents/instrument-auditor.md` and `README.md`.
+  `CLAUDE.md` lists the first four and not `README.md`.
+- No web font: the mockups load Overpass from Google, and the page must work without a connection
+  (Day 7). It uses the phone's own sans-serif.
+- **Assumed** — `spec-drift.py --build site/dashboard/index.html` writes one page with nothing
+  beside it: not run: Track E, before its PR.
+- **Defect** D01.1 — found: spec-change PR · at: spec-change PR · cause: environment · made: none · catchable: spec-change PR · `TRACK_RED_RUNNER` was `npm`, whose summary line Node's test runner never prints: every `new` criterion would have failed "Track tests seen red".
+- **Defect** D01.2 — found: spec-change PR · at: spec-change PR · cause: spec · made: Day 01 · catchable: spec-change PR · these Notes said `CLAUDE.md` names `TRACK_RED_RUNNER=npm`; only `plan.md` does.
