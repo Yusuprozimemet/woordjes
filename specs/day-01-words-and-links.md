@@ -209,9 +209,10 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
   cell holds a quote or a line break, and every `Learned` is `YYYY-MM-DD`. Every word is in exactly
   one group, and each group's words share one `Topic`.
 - **Where the two files are.** The maintainer put them in this checkout as `docs/words.csv` and
-  `docs/word-graphs.md` (26 Dec 2026), not committed. Track D moves the first to `words/words.csv`, so
-  that the list is in the repository once, and runs the import on the second. The graphs are not
-  committed: after the import, `groups.csv` and `links.csv` are what is changed (`plan.md`).
+  `docs/word-graphs.md` (26 Dec 2026), and chose to commit both before Day 1, so that a session in a
+  fresh clone has them. Track D moves the first to `words/words.csv` (`git mv`), so that the list is in
+  the repository once, and runs the import on the second, which stays where it is as the import's
+  source: after the import, `groups.csv` and `links.csv` are what is changed (`plan.md`).
 - `words/words.csv` is the maintainer's export copied byte for byte. The word list and its notes
   become public with the merge (`plan.md`, "Decisions made before the work").
 - `.gitattributes` may change the line endings git stores; the reader takes both, so a changed
