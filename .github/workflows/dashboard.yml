@@ -66,6 +66,13 @@ jobs:
       # PROJECT: install what the replayed checks need, as evidence.yml does.
       - name: Install what the replayed checks need
         run: if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      # The style check's tools (devDependencies), for a check that runs them; the tests need none.
+      - name: Install the project's tools
+        run: npm ci
       # Replays that held, kept by what they read (evidence.py, replay_key): a merge replays only a day
       # whose close, spec, breaks file, checker or dependencies changed. The cache starts over each
       # ISO week, so every closed day is still replayed from nothing at least once a week, in case

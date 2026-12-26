@@ -208,8 +208,10 @@ class CopiedListsTest(unittest.TestCase):
 
     def test_the_readme_rule_requires_the_same_checks(self):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
-            rule = re.search(r"```json\s*\n\s*(\{\"required_status_checks\".*?)```", f.read(), re.S).group(1)
-        contexts = json.loads(rule)["required_status_checks"]["contexts"]
+            rule = re.search(r"```json\s*\n\s*(\{\"required_status_checks\".*?)```", f.read(), re.S)
+        if not rule:  # a copy replaces the kit's README with its own, which holds no rule
+            self.skipTest("README.md holds no branch protection rule: this is not the kit's README")
+        contexts = json.loads(rule.group(1))["required_status_checks"]["contexts"]
         self.assertEqual(contexts, list(setup_check.REQUIRED) + ["<the project's tests>"])
 
     def test_the_runners_are_track_reds(self):

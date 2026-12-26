@@ -282,6 +282,10 @@ jobs:
         # The tests import what the project's own test workflow installs; without it a new test
         # errors on both sides instead of failing.
         run: if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
       - name: Run each new criterion's test on the base and the head
         # The base is where the branch started, as the size check's three-dot diff counts from.
         env:
@@ -299,6 +303,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
       - name: Check style
         env:
           STYLE_CHECK_COMMAND: ${{ vars.STYLE_CHECK_COMMAND }}

@@ -51,6 +51,14 @@ jobs:
           python -m pip install numpy
           if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
 
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      # The style check's tools (devDependencies), for a check that runs them; the tests need none.
+      - name: Install the project's tools
+        run: npm ci
+
       - name: Start from the rows already measured
         id: rows
         run: |

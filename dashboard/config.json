@@ -7,7 +7,7 @@
   "infra_workflow": "",
   "areas": [],
   "frozen": [],
-  "test_count": {"files": "(^|/)test_[^/]*\\.py$", "test": "^ +(async )?def test_"},
+  "test_count": {"files": "^tests/[^/]*\\.test\\.js$", "test": "^ *(test|it)\\("},
   "code_under_tests": [],
   "counted_from": {},
   "abilities": []

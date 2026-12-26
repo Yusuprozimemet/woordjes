@@ -16,10 +16,9 @@ permissions:
   contents: read
 
 jobs:
-  # PROJECT: the project's own tests. Replace the last step with the project's setup and its test
-  # command (the README's "Starting a project from it"), and add the same command to PROJECT_TESTS in
-  # tooling/gates/pre-push.py. Until then this passes only while specs/ has no Day: a project whose
-  # tests never ran must not merge a Day's work on a green "Tests".
+  # PROJECT: the project's own tests: the Node that .node-version names, and `npm test` (Node's own
+  # test runner). No install: the tests need Node alone (plan.md: package.json has no dependencies).
+  # The same command is in PROJECT_TESTS in tooling/gates/pre-push.py.
   #
   # Keep the name's "Project tests, shard N": the dashboard reads the slowest shard by it. A suite
   # near 5 minutes has outgrown its shard: split it over more numbers in the matrix, each running
@@ -34,13 +33,11 @@ jobs:
         shard: [1]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
       - name: Run the project's tests
-        run: |
-          if ls specs/day-*.md > /dev/null 2>&1; then
-            echo "::error::specs/ has a Day and this job runs no test yet: put the project's test command here"
-            exit 1
-          fi
-          echo "not configured: no Day yet, and no test command"
+        run: npm test
 
   dashboard:
     name: Dashboard tests

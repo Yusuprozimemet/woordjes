@@ -1,0 +1,17 @@
+{
+  "name": "woordjes",
+  "version": "0.0.0",
+  "description": "A page on a phone that asks a few Dutch words every day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "style": "eslint . && prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

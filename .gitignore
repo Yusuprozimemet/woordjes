@@ -29,3 +29,6 @@ docs/dashboard/pr-times.json
 
 # --- local secrets ---
 .env
+
+# --- the style check's tools (npm ci) ---
+node_modules/

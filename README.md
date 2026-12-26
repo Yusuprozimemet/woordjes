@@ -9,20 +9,33 @@ six Days; the day specs in [`specs/`](specs/) will say how, one Day at a time
 
 ## Where its workflow comes from
 
-The workflow files (`scripts/`, `specs/`, `docs/`, `.claude/`, `.github/`, `CLAUDE.md`,
-`AGENTS.md`) are a copy of the
-[agentic-workflow-kit](https://github.com/Yusuprozimemet/agentic-workflow-kit) at commit
-`bddfbb7`, without its history and without its `kit/` folder.
+The workflow files (`tooling/`, `dashboard/`, `specs/`, `docs/`, `.claude/`, `.github/`,
+`CLAUDE.md`, `AGENTS.md`) are a copy of the [agentic-workflow-kit](https://github.com/Yusuprozimemet/agentic-workflow-kit) at its tag `kit-v3`
+(`e05b993`), without its history and without its `kit/` folder. It replaced a first copy, of commit
+`bddfbb7`, whose scripts were in `scripts/`.
 
-The kit's set-up is not done yet: its `PROJECT:` placeholders are unfilled, there is no workflow
-for this project's own tests, and no check is required on `main`. The steps are in the kit's
-README, under
-[Starting a project from it](https://github.com/Yusuprozimemet/agentic-workflow-kit/blob/bddfbb7/README.md#starting-a-project-from-it),
-from step 2. Until they are done, the kit's own checks may fail on this repository.
+The kit's set-up is done for a JavaScript project, from step 2 of
+[Starting a project from it](https://github.com/Yusuprozimemet/agentic-workflow-kit/blob/kit-v3/README.md#starting-a-project-from-it):
+
+- Its `PROJECT:` placeholders are filled.
+- `.github/workflows/tests.yml` runs this project's tests in "Project tests, shard 1": `npm test`,
+  Node's own test runner, on the Node that `.node-version` names. `tooling/gates/pre-push.py` runs
+  the same command before a push.
+- The style check is `npm run style` (ESLint and Prettier, check-only; `npm ci` first, for its
+  tools). The kit's folders are left out of both.
+- `dashboard/config.json` counts the tests in `tests/*.test.js`, so a pull request that leaves
+  fewer than it found fails "Frozen files stay unedited".
+
+`python tooling/start/setup-check.py` reports what GitHub's settings still lack, one line per
+item, `ok` or `FAIL`.
 
 ## The dashboard
 
-The kit's dashboard is in `docs/dashboard/`. At the stop after Day 1 it is replaced by the
-dashboard of
-[agentic-workflow-driver](https://github.com/Yusuprozimemet/agentic-workflow-driver)
-(`plan.md`, "The dashboard").
+The dashboard came with the kit, in `dashboard/`: `dashboard/build/spec-drift.py` reads git,
+GitHub and the specs, `dashboard/page/` is the page, and `dashboard/config.json` is this project's
+file. Every merge to `main` republishes the page at https://yusuprozimemet.github.io/woordjes/.
+What git and GitHub cannot give it, the sessions' counts, the session hooks push to the public
+`dashboard-data` branch, which is never merged.
+
+`plan.md` ("The dashboard") still describes the first copy's dashboard and a port at the stop
+after Day 1; a plan-change pull request corrects it next.

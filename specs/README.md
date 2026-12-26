@@ -222,8 +222,8 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
     `broken:` lines the close itself ran was a check no track had shown can fail: record it as a
     `Defect` (`found: close`). In jobmatch-microservices, four of the paper's six spec escapes
     were these.
-- **A contract test's timing is part of what it expects.** A test in <!-- PROJECT: the frozen
-  tests' path --> is frozen in its expected values and in when it expects them. One that asserted
+- **A contract test's timing is part of what it expects.** A test in a file `dashboard/config.json` lists as
+  `frozen` (none yet) is frozen in its expected values and in when it expects them. One that asserted
   an effect at once and now waits for it, or waits longer than it did, expects something else,
   even with every value unedited. In jobmatch-microservices, Day 25 did this to
   `AccountDeletionIT`: the saved jobs came to go by the `user.deleted` event,
@@ -232,7 +232,7 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   approved, but read as values only, and no test asserted that count until #441 (paper, §4.1).
   So a new or longer wait, poll bound or timeout in a contract test is a departure: the
   spec-change PR names it before the work, with the bound and what the API shows until it
-  passes; the maintainer approves it; and a test outside <!-- PROJECT: the frozen tests' path -->
+  passes; the maintainer approves it; and a test outside the frozen files
   pins that public effect within the bound, as, in jobmatch-microservices,
   `SavedCountAfterDeletionIT` does. A wait raised to quiet a flaky test is
   the same change.
@@ -532,12 +532,22 @@ specs/
 
 | Days | Phase | Outcome | Status |
 |---|---|---|---|
-<!-- PROJECT: one row per phase: its days, its number and name, its outcome, and its status -->
+| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word file and shows its count; the dashboard is under `/dashboard/` | not started |
+| 2-4 | 1 Practice | A daily session on the phone: the rules, the practice screen, the Today screen | not started |
+| 5-6 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
 
 ## Provisional specs
 
-<!-- PROJECT: which specs were written from plan.md before their phase, and when each is re-read against the code -->
+None yet: no day spec is written. A spec written from `plan.md` before its phase starts is listed
+here, with the point at which it is re-read against the code: for Days 2-4 the stop after Day 1,
+for Days 5-6 the stop after Day 4, and in every case the spec-auditor at the start of its day.
 
 ## Stopping points
 
-<!-- PROJECT: the days that end a phase, and what each leaves standing on its own -->
+- **Day 1 ends Phase 0, and is a stop** (`plan.md`). It leaves the kit's workflow running on
+  JavaScript, a published page that reads the word file and shows its count, and the dashboard
+  under `/dashboard/`.
+- **Day 4 ends Phase 1, and is a stop.** It leaves a daily session the maintainer can use on the
+  phone; stopping there is a valid end.
+- **Day 6 ends Phase 2 and the plan.** It leaves an app that keeps progress through a new word
+  file, a cleared browser and a lost connection.

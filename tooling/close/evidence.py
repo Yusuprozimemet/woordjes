@@ -554,9 +554,9 @@ def replay_key(path, ref, no_breaks=False):
     if not commit:
         return None
     h = hashlib.sha256(f"{commit}\n{platform.python_version()}\n{'no breaks' if no_breaks else ''}".encode())
-    # The repository root, as the spec path is relative to. PROJECT: add any other file the replayed
-    # checks install from.
-    for f in (path, breaks, os.path.abspath(__file__), BREAK, "pyproject.toml", "requirements.txt"):
+    # At the repository root, as the spec path is. PROJECT: add any other file the replayed checks install from.
+    for f in (path, breaks, os.path.abspath(__file__), BREAK, "pyproject.toml", "requirements.txt",
+              "package.json", "package-lock.json"):  # the replay's workflows run `npm ci`
         h.update(b"\0" + (open(f, "rb").read() if os.path.isfile(f) else b"missing"))
     return h.hexdigest()
 

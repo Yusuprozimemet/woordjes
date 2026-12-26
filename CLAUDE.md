@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository <!-- PROJECT: what the project does, e.g. migrates X to Y --> one day spec at a
+This repository builds Woordjes, a page on a phone that practises Dutch words, one day spec at a
 time, and records what each day turned up. Three layers have to agree: [`plan.md`](plan.md) is the goal and
 changes rarely; the day specs in [`specs/`](specs/) are the steps; the code is where the steps
 land. The spec rules are in [`specs/README.md`](specs/README.md) and the template in
@@ -10,7 +10,7 @@ This file is the principles, the working order and the lessons the rules do not 
 up, and [`docs/workflow.md`](docs/workflow.md) draws it.
 
 **Source of truth, when they disagree:** the code on `main` for what the system does; the merged
-spec for what a day promised; `plan.md` for the goal. The dashboard, <!-- PROJECT: the tracker, e.g. Jira; with none, drop it and its comma --> and memory only record
+spec for what a day promised; `plan.md` for the goal. The dashboard and memory only record
 the others: correct them, never the other way round.
 
 ## Five principles
@@ -107,7 +107,7 @@ Anything else waits for the close and goes into its Notes as a hand-off. On one 
    pending or cancelled run blocks the next step. Retain its evidence artifact.
    **After every "merged",** on fresh `main`, run `python dashboard/build/spec-drift.py` and report the
    next step it prints (the merge rebuilds the
-   [public dashboard](<!-- PROJECT: GitHub Pages URL -->) by itself).
+   [public dashboard](https://yusuprozimemet.github.io/woordjes/) by itself).
    **Then stop.** Tell the maintainer to start a new session (or `/compact`) for the next step,
    with a one-line prompt for it, and do nothing more in this one, after every kind of PR. A hook
    enforces it (`tooling/guards/step-guard.py`): after a short "merged" it refuses subagents, edits,
@@ -115,7 +115,7 @@ Anything else waits for the close and goes into its Notes as a hand-off. On one 
    rule alone was read past twice in a row (bearing D01.23, D01.24).
 6. **When a phase's last closing PR has merged,** in a new session after step 5, on fresh
    `main`: run the plan-auditor on the phase that just ended and on the next (at
-   <!-- PROJECT: the end of the last phase -->, on the whole plan and with the three end-of-phase auditors too); they read what merged, never the closing PR.
+   the end of Phase 2, after Day 6's close, on the whole plan and with the three end-of-phase auditors too); they read what merged, never the closing PR.
    Beside their report, give the maintainer the phase-end table
    (`python tooling/close/phase-table.py spec-drift.json --phase N`; it flags nothing, and its "after
    the close" is not an escape) and the outside review's prompt
@@ -133,7 +133,7 @@ spec, `spec-drift.json`, this file and memory carry what the next step needs.
 `python tooling/token-usage.py --simulate` prints what fresher sessions or capped tool results
 would have saved on this machine's transcripts. Keep the main session's output small:
 
-- <!-- PROJECT: build and test --> and CI logs: filter to the failures and the counts (`grep`, `tail`), or have a
+- `npm test`, `npm run style` and CI logs: filter to the failures and the counts (`grep`, `tail`), or have a
   subagent read them and return the summary. Never print a whole log or report.
 - Replies are the cost, more than their size: batch independent calls into one reply, and
   checks into one shell command that prints one line per item. Wait for CI in the background
@@ -156,7 +156,7 @@ own specs (principle 2).
 | every day, before the spec-change PR | spec-auditor | Is every claim and check in this day's spec true, and can each check fail? |
 | a phase's last closing PR has merged, on fresh `main` | plan-auditor | What did the phase change that the next one must know? |
 | a stopping point `plan.md` names, before going on | plan-auditor, on the whole plan | Is `plan.md` still the right plan, and what has piled up that no day owns? |
-| the closing PR of <!-- PROJECT: the last phase, and what ends it --> has merged, on fresh `main` | security-ops-auditor, agentic-engineering-auditor, architecture-auditor | Can the workflow take more autonomy safely; what does it show about agents; do its gates hold? |
+| the closing PR of Day 6 (the end of Phase 2, the last phase) has merged, on fresh `main` | security-ops-auditor, agentic-engineering-auditor, architecture-auditor | Can the workflow take more autonomy safely; what does it show about agents; do its gates hold? |
 | a phase's last close, after the Notes are written | defect-rater, on `relabel.py`'s blind file of the phase's Days | Does a reader who did not write the phase tag its defects the same way? |
 | a phase's last closing PR has merged, beside the plan-auditor | a model outside this repository, given [`docs/outside-review.md`](docs/outside-review.md) by the maintainer | Would a reader with none of this repository's habits accept a few of the phase's merged PRs? |
 | any time, by hand | either | "use the plan-auditor on Phase 3" |
@@ -178,7 +178,7 @@ Their findings are advice to the maintainer. What becomes a PR is the maintainer
 
 ## The implementer
 
-`.claude/agents/implementer.md`, on <!-- PROJECT: the implementer's model -->: the maintainer's
+`.claude/agents/implementer.md`, on Haiku 5.5 (`claude-haiku-5-5`, in its frontmatter): the maintainer's
 choice (its frontmatter's `model:` line). For each track, the main session writes the brief (files, changes, tests, the spec's exact expected
 outputs), sends it, and then does what the implementer does not: reviews the diff, runs the full
 checks in "Before pushing", breaks the code on purpose, commits, and writes the PR. Specs,
@@ -228,7 +228,7 @@ track-reviewer before any code, and the maintainer stopped it; built light, it m
 **No PR takes a full local test run:** a track, a spec change, a close and an area PR alike. In order:
 
 1. Run the test files the change touches: the project's with
-   `<!-- PROJECT: the command that runs named test files, and anything they start that must be built first -->`, one under `tooling/` by its path, one of
+   `npm test -- tests/<file>.test.js` (Node's own runner: nothing to build, and no `npm ci`), one under `tooling/` by its path, one of
    `dashboard/tests/` as `python -m unittest dashboard.tests.<file>`. A PR that changes no code and
    no test has none: say so in the PR.
 2. Break each new check once with `tooling/breaks/break.py`, and copy the `broken:` line and the
@@ -240,10 +240,13 @@ track-reviewer before any code, and the maintainer stopped it; built light, it m
 
 - What CI's run catches and the related tests did not is a Defect line, `found: CI`: the count says
   what this rule costs.
-- The style check is `<!-- PROJECT: style check command, e.g. ruff check . && ruff format --check . -->`,
+- The style check is `npm run style` (`eslint . && prettier --check .`; `npm ci` once in a fresh
+  clone, for its tools),
   check-only: it must fail on unformatted code and never rewrite files.
 - The diff stays under **400 changed lines**, or carries an `Oversized:` line that says why.
-  <!-- PROJECT: each time Oversized: was used, with the PR, its size and why it could not split -->
+  `Oversized:` has been used once: #1, the kit copied again at `kit-v3` with its set-up for
+  JavaScript, 59,935 changed lines. A copy of the kit's 271 files is one change: no part of it
+  passes the checks without the rest.
 - A code file holds 400 lines at most (800 for a test file and the dashboard's page), a function 60;
   what is over today is listed in `tooling/gates/code-size.json`, which only shrinks.
 
@@ -253,11 +256,12 @@ What each step is for, and the traps in each, are in
 
 ## Stop and ask, do not patch
 
-- <!-- PROJECT: the contract tests that must never be edited (their path), timing included: a
-  new or longer wait, poll bound or timeout (`specs/README.md`); what may change around them -->
-  That is the signal the spec's premise is wrong.
-- <!-- PROJECT: anything applied that must never be edited (e.g. migrations), and what to do
-  instead; with none, delete this bullet -->
+- A test file a spec has frozen. `frozen` in `dashboard/config.json` lists them (none yet), and
+  CI's "Frozen files stay unedited" refuses an edit to one, timing included: a new or longer
+  wait, poll bound or timeout (`specs/README.md`). Needing that edit is the signal the spec's
+  premise is wrong.
+- The rows of `words/words.csv`, the maintainer's word list: the maintainer replaces the file in a
+  pull request (`plan.md`). When a check refuses a row, report the row's number; do not edit it.
 - A criterion cannot be met as written. Record the departure; do not deviate silently.
 
 ## Where things live
@@ -272,6 +276,10 @@ What each step is for, and the traps in each, are in
   every criterion says `Plan: none — <why>`.
 - **Refusals:** the guards log every refusal to `.claude/state/refusals.jsonl`, counted on the
   dashboard. Many of one kind mean a rule is read past or in the way: say so in the day's Notes.
+- **The site:** GitHub Pages serves the dashboard at https://yusuprozimemet.github.io/woordjes/ today. Day 1
+  puts the app at that address and the dashboard under `/dashboard/` (`plan.md`): change the links
+  then, one each in this file, `docs/procedure.md`, `docs/workflow.md` and
+  `.claude/agents/instrument-auditor.md`.
 
 ## Pitfalls this repository has already hit
 
@@ -292,9 +300,25 @@ What each step is for, and the traps in each, are in
   item 143).
 
 What a session learns goes here, not into the next session's prompt: every session reads this
-file. A lesson that only one step needs goes in `docs/procedure.md`, under that step. <!-- PROJECT: each
-pitfall this project has hit, one bullet each: what happened and what to do instead. The bullets
-here came from the kit's first copies; keep those that hold. -->
+file. A lesson that only one step needs goes in `docs/procedure.md`, under that step.
+
+JavaScript and npm:
+
+- A command run without a shell does not find `npm` on Windows, where it is `npm.cmd`: `break.py`
+  answered "the command did not start" to `npm test -- <file>`, and `seen-red.py` starts its
+  command the same way. Give them `node --test <file>`, which is what `npm test -- <file>` runs.
+  `track-red.py` swaps in `npm.cmd` by itself, and `pre-push.py` gives `npm test` to the shell
+  (`PROJECT_TESTS`, a str).
+- ESLint does not read `.gitignore`. An editor's extension wrote `.github/modernize/`, ignored by a
+  `.gitignore` of its own, and `eslint .` failed on a file `git status` never showed.
+  `eslint.config.js` leaves the kit's folders out (`tooling/` and `dashboard/` among them); a lint
+  error in a file git does not list is one of these.
+- A copy's `README.md` is its own, and a copy has no `kit/`. At `kit-v3` three kit tests read one or
+  the other and failed here from the copy on: `test_the_readme_rule_requires_the_same_checks`,
+  `test_the_kit_rule_lets_no_one_bypass` and `test_every_script_a_workflow_runs_is_there`. Each now
+  skips without the kit's README or `kit/`. A fourth, `test_the_projects_tests_run_before_the_dashboards`,
+  expected an empty `PROJECT_TESTS`; it now empties it itself. All four are the kit's to fix: a kit
+  test that fails here after a later copy is probably another of these.
 
 On Windows, in Git Bash and PowerShell:
 

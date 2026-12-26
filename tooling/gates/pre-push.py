@@ -43,8 +43,9 @@ KEPT = os.path.join(ROOT, ".claude", "state", "pre-push")
 PY = sys.executable
 LIMIT = 400
 # PROJECT: the project's own test commands, those of tests.yml's job "Project tests", each a list:
-# ([PY, "-m", "pytest", "-q"],). Empty until the project has tests.
-PROJECT_TESTS = ()
+# ([PY, "-m", "pytest", "-q"],). Here `npm test`, as a str: run() gives a str to the shell, and
+# without a shell Windows does not find `npm`, which is `npm.cmd` there.
+PROJECT_TESTS = ("npm test",)
 SECTIONS = ("## User story", "## What I built", "## Why this approach", "## Contract impact", "## How to run",
             "## Self-check")
 # spec-drift-tests.yml runs the scripts' tests only when the change touches one of these.

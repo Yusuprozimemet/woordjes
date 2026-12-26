@@ -103,11 +103,10 @@ owns a `new` criterion and passes the rest.
   test file already on `main`, though the count holds (`tooling/gates/lost-asserts.py`): `pre-push.py`
   prints its `WARN` lines and GitHub shows them on the pull request. The PR says why each was
   removed, under "Where to look".
-- The style check is check-only, `<!-- PROJECT: style check command, e.g. ruff check . && ruff format --check . -->`:
+- The style check is check-only, `npm run style` (`eslint . && prettier --check .`; `npm ci` once in a fresh clone, for its tools):
   it must fail on unformatted code and never rewrite files.
-- Delete <!-- PROJECT: test report directory; with none, what to read instead, e.g. the runner's
-  "Ran N tests" and "OK" lines, and that N is the count the change should give --> first and read
-  the reports, not the exit code. A stale report from an earlier run looks like a pass.
+- There is no test report directory to delete. Read the runner's `tests N`, `pass N` and `fail 0`
+  lines, not the exit code, and check that N is the count the change should give.
 - What `pre-push.py` runs can be run alone:
   `PR_BRANCH=<branch> PR_TITLE="<title>" python tooling/gates/pr-names.py main HEAD`,
   `git diff --numstat main...HEAD`, and `python tooling/gates/check-links.py` on each Markdown file
@@ -198,7 +197,7 @@ wording.
 - `--out spec-drift.json` rebuilds the dashboard's data from git and GitHub; `--build` writes the
   page (`dashboard/page/`) with it, and until the first day spec exists it shows example data under
   a banner; `--out` never does. Every merge to `main` republishes it to
-  [GitHub Pages](<!-- PROJECT: GitHub Pages URL -->).
+  [GitHub Pages](https://yusuprozimemet.github.io/woordjes/).
 - In a spec, put in backticks only identifiers, paths and commands; quote literal output. The gap
   reads backticked snake_case and camelCase names as code.
 - CI runs `tooling/start/behaviour-index.py` to check `Replaces:` lines.

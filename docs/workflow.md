@@ -93,7 +93,7 @@ flowchart TD
 | "start Day N", any other day | spec-auditor | findings, then a spec-change PR |
 | "merged" | dashboard refresh, then the next track or the closing PR | a PR, then wait |
 | "merged" on a phase's last closing PR | dashboard refresh, then the plan-auditor, phase-end review, on fresh `main`, and the outside review's prompt ([`outside-review.md`](outside-review.md)) for the maintainer to give a model outside the repository | a report and a prompt; nothing starts until the maintainer says so |
-| "merged" on the closing PR of <!-- PROJECT: the last phase, and what ends it --> | dashboard refresh, then the three end-of-phase auditors, independently, on fresh `main` | three reports for the maintainer; nothing is destroyed until they say so |
+| "merged" on the closing PR of Day 6 (the end of Phase 2, the last phase) | dashboard refresh, then the three end-of-phase auditors, independently, on fresh `main` | three reports for the maintainer; nothing is destroyed until they say so |
 | any time, by hand | either auditor | for example "use the plan-auditor on Phase 3" |
 
 The dashboard refresh needs no step from anyone. Every merge to `main` rebuilds the page from git and
@@ -108,7 +108,7 @@ branch or one of its files missing, the page says so instead of drawing it.
 1. Clone the repository and open Claude Code in it. `CLAUDE.md` and the agents load on
    their own; there is nothing to install for them.
 2. Read `plan.md`, then `specs/README.md`.
-3. Run `python dashboard/build/spec-drift.py --out spec-drift.json`, or open the dashboard (<!-- PROJECT: GitHub Pages URL -->), for the
+3. Run `python dashboard/build/spec-drift.py --out spec-drift.json`, or open the dashboard (https://yusuprozimemet.github.io/woordjes/), for the
    current day and the next step.
 4. Say "start Day N". The session follows the order above and stops at every PR.
 

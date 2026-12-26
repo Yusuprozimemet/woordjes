@@ -31,9 +31,9 @@ for them in this repository.
 ## What to check
 
 1. **Run every check.** Every acceptance criterion's command and the Verify block, on the code as
-   it is, from the directory the spec says. For <!-- PROJECT: the build tool -->: delete
-   <!-- PROJECT: the test report directory --> first, read the reports rather than the exit code,
-   and run <!-- PROJECT: the check CI runs that the build does not, e.g. a linter --> too.
+   it is, from the directory the spec says. For `npm test` (Node's own test runner: no build, and no
+   report directory to delete): read its `tests`, `pass` and `fail` lines rather than the exit code,
+   and run `npm run style` (ESLint and Prettier, check-only; `npm ci` first) too.
    Record exactly what each printed.
 2. **The tags.** Every criterion must be `new` or `hold`. A `new` check must fail today; show the
    failure and the count. Run each test its `Test:` field names by itself: one that passes or
@@ -66,7 +66,7 @@ for them in this repository.
    Find every one that names this day or this phase, in the finished days' specs and in the code:
    ```bash
    grep -rnE "Day 0?NN\b|Phase P\b" specs/day-0*.md specs/day-1*.md ...   # the days before this one
-   grep -rniE "expires on Day|until Day|TODO day-" <!-- PROJECT: source directories --> <!-- PROJECT: --include for each source extension -->
+   grep -rniE "expires on Day|until Day|TODO day-" . --include="*.js" --include="*.html" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.github --exclude-dir=docs --exclude-dir=dashboard --exclude-dir=tooling
    ```
    For each, say whether this spec covers it (the criterion or In scope line), or it is missing.
    A missing one is a finding: the spec takes it, or it is moved to a named later day, or it is
@@ -152,7 +152,7 @@ for them in this repository.
     finding too: say where the day would split.
 14. **Who else reads what the day changes.** List every output this day adds to or changes: a
     printed line, a comment on the issue or the pull request, a run log line, a file, a call a
-    fake records. For each, grep <!-- PROJECT: the tests' directories --> and `tooling/` for the tests
+    fake records. For each, grep `tests/` and `tooling/` for the tests
     that read it, and say for every one how it picks what it reads: by a prefix or a word the new
     output carries too, by a count, by position (the first, the last, an index), or by comparing a
     whole block. Each of those fails, or passes for another reason, once the new output is
