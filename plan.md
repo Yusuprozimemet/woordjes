@@ -5,8 +5,8 @@ plan-change PR. Keep it short. -->
 
 Woordjes is a page on a phone that asks its one user a few Dutch words every day and brings each
 word back just before it would be forgotten. It has no server, no sign-in and no cost, and it
-works without a connection. It is also the first app to carry the dashboard of
-agentic-workflow-driver outside the repository it was built in (see "The dashboard").
+works without a connection. It is also the first app to carry the dashboard built
+in agentic-workflow-driver, which came with the kit (see "The dashboard").
 
 ## Verdict: the cards are easy; the dates, a word file that changes and data kept only on a phone are hard
 
@@ -84,8 +84,8 @@ app/
 words/
   words.csv           the maintainer's word list
 tests/                Node tests, one file for each file of app/
-dashboard/            the dashboard, ported after Day 1 (see "The dashboard")
-scripts/ specs/ docs/ .claude/ .github/    the kit's workflow
+dashboard/            the dashboard, which came with the kit (see "The dashboard")
+tooling/ specs/ docs/ .claude/ .github/    the kit's workflow
 plan.md
 ```
 
@@ -104,7 +104,7 @@ phone, and the word file read.
   seen in an earlier row, naming the row's number.
 - A page at the site's address that reads the word file and shows how many words it holds. The
   kit's dashboard is published under `/dashboard/` by the same workflow.
-- **Done when:** `npm test` passes in CI; `python scripts/setup-check.py` exits 0;
+- **Done when:** `npm test` passes in CI; `python tooling/start/setup-check.py` exits 0;
   `node app/check-words.js words/words.csv` exits 0 and prints a count of words, and the page at
   the site's address shows the same count.
 
@@ -143,8 +143,8 @@ progress.
 
 - **Day 1 (Phase 0) is a stopping point.** No project from the kit has been JavaScript. The
   maintainer opens the page on the phone, and the plan-auditor reads the plan against what Day 1
-  showed about the kit's checks on this stack, before any rule is written. The dashboard is
-  ported at this stop.
+  showed about the kit's checks on this stack, before any rule is written. The
+  dashboard is checked at this stop, not built (see "The dashboard").
 - **Day 4 (Phase 1) is a stopping point.** The maintainer uses the app for a week. What that week
   shows decides what Phase 2 builds and in what order; stopping here, with a working daily
   session, is a valid end.
@@ -157,9 +157,9 @@ progress.
 - The saved progress carries a version. A change of its format is a new version with a step
   that reads the old one; progress is never dropped silently.
 - A press is saved before the next card is shown.
-- The kit's files in this repository (`scripts/`, `.claude/`, `.github/`, `specs/README.md`) stay
-  as copied, except the `PROJECT:` placeholders, what the kit leaves to the project, the
-  publishing workflow, and the dashboard port. A fault of the kit found here is recorded in the
+- The kit's files in this repository (`tooling/`, `dashboard/`, `.claude/`, `.github/`,
+  `specs/README.md`) stay as copied, except the `PROJECT:` placeholders, what the kit leaves to
+  the project, and the publishing workflow. A fault of the kit found here is recorded in the
   day's Notes and fixed in the kit's repository.
 
 ## What we are not doing
@@ -173,17 +173,18 @@ progress.
 
 ## The dashboard
 
-Not a phase and not a Day: it is ported in area pull requests at the Day 1 stop, when no Day is
-open. The dashboard of agentic-workflow-driver at its tag `dashboard-v3` replaces the kit's older
-copy (`scripts/spec-drift.py`, `docs/dashboard/`), in a folder of its own, `dashboard/`, with the
-scripts that fill its `dashboard-data` branch.
+Not a phase and not a Day. The dashboard came with the kit at its tag `kit-v3`, in `dashboard/`:
+it is agentic-workflow-driver's at the tag `dashboard-v3`, adapted by the kit, so no port is left
+to do here. Every merge to `main` publishes it, at the site's address until Day 1 moves it under
+`/dashboard/`. The counts of the sessions, which git and GitHub do not hold, are pushed to the
+public `dashboard-data` branch.
 
 - **One rule keeps it reusable:** nothing about woordjes sits inside `dashboard/` except its
-  project file and its tables. What the page says about the driver's own repository (the list of
-  gates, the wording) becomes data read from this project. A second app then takes the folder
-  as it is.
-- **Done when:** the page under `/dashboard/` draws Day 1 as git and GitHub have it, and its
-  tests pass in CI. It is checked again at the Day 4 stop, on Days 2 to 4.
+  project file (`dashboard/config.json`) and its tables. A second app then takes the folder as it
+  is.
+- **Checked, not built, at the stops:** at the Day 1 stop the page under `/dashboard/` draws Day 1
+  as git and GitHub have it, and its tests pass in CI; at the Day 4 stop, the same for
+  Days 2 to 4. A fault found there is fixed in the kit's repository.
 
 ## Unverified
 
@@ -192,14 +193,17 @@ Written on 26 Dec 2026 without these being checked:
 - **The word file was not read for this plan.** Its columns are taken from an earlier plan of
   19 Dec 2026, and the list held 636 words on 26 Dec. Day 1's spec reads the real export: the
   format of `Learned`, rows without it, and whether any `Dutch` cell is there twice.
-- **The kit's checks on a JavaScript project.** `TRACK_RED_RUNNER=npm`, the style check and the
-  count of tests in `spec-drift.config.json` have not been run on one. The Day 1 stop is for
-  what they show.
+- **The kit's checks on a JavaScript project.** The style check and the count of tests in
+  `dashboard/config.json` have run on this one, on its set-up files only; `TRACK_RED_RUNNER=npm`
+  has not yet run on a track. The Day 1 stop is for what they show.
+- **How a criterion names a JavaScript test.** The replay after a close
+  (`tooling/close/evidence.py`) finds a named test only as a Python class, so a criterion cannot
+  yet cite a JavaScript test by name. Open: Day 1's spec settles it before the first close.
 - **How long a phone's browser keeps a site's saved data,** and whether putting the page on the
   home screen changes it. To be checked on the maintainer's phone before Phase 2; the backup
   file is the guard either way.
-- **The dashboard has never been built on another project.** How much of the port is moving
-  files and how much is rewriting is an estimate from reading its paths.
+- **The dashboard has not drawn a Day here.** It builds and publishes on this project, but no Day
+  spec exists yet; the Day 1 stop is the first look at one.
 
 ## Course corrections
 
@@ -207,6 +211,11 @@ Written on 26 Dec 2026 without these being checked:
 maintainer chose. Empty at the start. A stop's decisions go under their own heading,
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
+
+- **26 Dec 2026, before Day 1: the kit was copied again at `kit-v3`** (PR #1), and it brought the
+  dashboard this plan meant to port at the Day 1 stop. The maintainer chose: no port from
+  agentic-workflow-driver; Day 1 publishes the page under `/dashboard/`; the stops after Day 1 and
+  Day 4 check it and build nothing. The paths in this plan are the new copy's.
 
 ## Day-by-day specs
 
