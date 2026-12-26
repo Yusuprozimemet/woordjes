@@ -87,7 +87,8 @@ PR:
   the files the phone loads. Nothing the phone loads comes from a package: `package.json` has no
   `dependencies`. Tools for the style check may be `devDependencies`.
 - **Tests run on Node's own test runner** (`node --test`, through `npm test`), so the kit's
-  "Track tests seen red" runs with `TRACK_RED_RUNNER=npm`. No browser in CI.
+  "Track tests seen red" runs with `TRACK_RED_RUNNER` set to
+  `node --test --test-name-pattern {test}`. No browser in CI.
 - **Progress is one JSON value in the browser's `localStorage`,** with a version number in it.
 - **A public repository, published by GitHub Pages.** The word list and its notes are public
   with it.
@@ -127,7 +128,8 @@ Each phase is a series of <400-line PRs, so CI stays green.
 **Goal:** a repository where the kit's workflow runs on JavaScript, a page that opens on the
 phone, and the word file read.
 - The kit's set-up: every `PROJECT:` placeholder filled, the project's own test workflow, the
-  required checks, `TRACK_RED_RUNNER=npm`, a style check, Pages built by GitHub Actions.
+  required checks, `TRACK_RED_RUNNER` as decided above, a style check, Pages built by GitHub
+  Actions.
 - `words/words.csv`, the maintainer's export, and `app/words.js` that reads it: quoted cells,
   commas and line breaks inside quotes, a byte-order mark, CRLF endings, the columns by name.
   `app/check-words.js` refuses a row with an empty `Dutch` or `English` cell and a `Dutch` cell
@@ -227,17 +229,18 @@ public `dashboard-data` branch.
 
 Written on 26 Dec 2026 without these being checked:
 
-- **The links were not checked as Dutch.** Four seen so far look wrong: `beweren` and `bewijzen`,
-  `sterven` and `dood`, `ontslagen worden` and `werkloos` as `same root`, and `eenvoudig` and
-  `onmogelijk` as `opposite`. The maintainer reads the links before Day 1 merges them.
+- **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
+  26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
+  the other 113 is recorded. The maintainer reads the links before Day 1 merges them.
 - **The pairs' sentences are not written.** The graphs hold 26 pairs and no gap sentence. They are
   drafted for Day 5 and read by the maintainer.
 - **The word file was not read in full for this plan.** Its columns were seen in
   the maintainer's sheet on 26 Dec 2026, which holds 636 words. Day 1's spec reads the real export: the
   format of `Learned`, rows without it, and whether any `Dutch` cell is there twice.
 - **The kit's checks on a JavaScript project.** The style check and the count of tests in
-  `dashboard/config.json` have run on this one, on its set-up files only; `TRACK_RED_RUNNER=npm`
-  has not yet run on a track. The Day 1 stop is for what they show.
+  `dashboard/config.json` have run on this one, on its set-up files only. The `TRACK_RED_RUNNER`
+  command told a red test from a passing one in a scratch clone, and has not yet run on a track.
+  The Day 1 stop is for what they show.
 - **How a criterion names a JavaScript test.** The replay after a close
   (`tooling/close/evidence.py`) finds a named test only as a Python class, so a criterion cannot
   yet cite a JavaScript test by name. Open: Day 1's spec settles it before the first close.
@@ -254,6 +257,10 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **26 Dec 2026, before Day 1: the seen-red check runs Node's test runner itself.** The plan named
+  the kit's `npm` runner, which looks for a summary line Node's test runner never prints, so every
+  new test would have failed the check. The maintainer set `TRACK_RED_RUNNER` to
+  `node --test --test-name-pattern {test}`.
 - **26 Dec 2026, before Day 1: words are learned by their links.** The plan treated each word as a
   card of its own; the maintainer learns from graphs of related words and pairs, and saw mockups of
   both. The maintainer chose GitHub Pages over a server on Railway. The plan gained the groups, the
