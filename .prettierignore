@@ -1,0 +1,10 @@
+# The kit's workflow files are in the kit's style, and Markdown here is wrapped by hand:
+# the style check reads the app, its tests and its configuration.
+.claude/
+.github/
+docs/
+tooling/
+dashboard/
+specs/
+*.md
+package-lock.json

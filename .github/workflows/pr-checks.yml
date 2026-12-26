@@ -17,18 +17,19 @@ name: PR checks
 #    migrations that have run and the tests that show the code still behaves after
 #    a change. Additions and pure renames within the frozen set pass, so a move stays
 #    possible; an edit, a delete or a move out of the set fails and names the file, and
-#    so does a drop in the project file's `test_count` (scripts/invariants.py).
+#    so does a drop in the project file's `test_count` (tooling/gates/invariants.py).
+#    A test or an assert removed from a test file is a warning there, never a failure (tooling/gates/lost-asserts.py).
 #
 # 4. Every service is wired: built in compose with a healthcheck that allows its start, and
-#    scraped by Prometheus on its management port (scripts/service-wiring.py). Each extraction
+#    scraped by Prometheus on its management port (tooling/gates/service-wiring.py). Each extraction
 #    day repeated this by hand, and two dropped the scrape job.
 #
-# 5. The branch, the title, the commits and the Jira keys agree (scripts/pr-names.py). The dashboard
+# 5. The branch, the title, the commits and the Jira keys agree (tooling/gates/pr-names.py). The dashboard
 #    reads a day's progress from branch names and Jira from the keys; in the project the kit was copied from, three PRs that
 #    disagreed showed a wrong state after they merged (a `track-b` branch for track B1, one Jira key against another,
 #    a `claude/...` branch).
 #
-# 6. A track's new tests are seen red (scripts/track-red.py): each test its spec's `new` criteria
+# 6. A track's new tests are seen red (tooling/breaks/track-red.py): each test its spec's `new` criteria
 #    name fails, its module loaded, where the branch started and passes on it. A pilot of the kit merged two tracks without the record.
 #    Set TRACK_RED_RUNNER to `unittest`, `pytest`, `maven`, or `npm`, or to a command holding
 #    `{test}` (`./gradlew test --tests {test}`), judged by its exit code.
@@ -39,6 +40,15 @@ name: PR checks
 #
 # 8. Style check: STYLE_CHECK_COMMAND runs the project's check-only style command.
 #    Unset, it reports "not configured" and passes.
+#
+# 9. A pull request that edits an agent's brief with known cases (specs/agent-cases/) shows their count
+#    on that brief and leaves the cases as they were (tooling/gates/case-count.py). With no cases it passes.
+#
+# 10. The relative links in each Markdown file the pull request changes point at files that exist
+#     (tooling/gates/check-links.py).
+#
+# 11. No file or function grows past its size limit, and the list of today's exceptions only shrinks,
+#     measured on the merge commit, what main would hold (tooling/gates/code-size.py).
 #
 # Recovery is automatic for the first two and the fifth's title and description: editing the description fires the `edited`
 # event and re-runs these checks. No new commit needed.
@@ -57,6 +67,7 @@ jobs:
   body:
     name: Description uses the template
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check required sections are present
         env:
@@ -64,6 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           required=(
+            "## User story"
             "## What I built"
             "## Why this approach"
             "## Contract impact"
@@ -89,6 +101,7 @@ jobs:
   size:
     name: Diff stays reviewable
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -144,46 +157,64 @@ jobs:
   invariants:
     name: Frozen files stay unedited
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy  # the specs' holds are read with spec-drift.py's parser
 
       - name: Compare with the base
-        # The frozen patterns are the project file's (spec-drift.config.json, `frozen`); none, it says so.
+        # The frozen patterns are the project file's (dashboard/config.json, `frozen`) and the
+        # Verify lists of the specs' holds in force; none, it says so.
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 scripts/invariants.py "$BASE_SHA" "$HEAD_SHA"
+        run: python3 tooling/gates/invariants.py "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Warn of a test or an assert removed
+        # A warning on the pull request, never a failure: a test deleted while another is added, or
+        # one that lost its asserts, passes the count above (the driver's #374 Q3).
+        if: success() || failure()
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tooling/gates/lost-asserts.py "$BASE_SHA" "$HEAD_SHA"
 
   service-wiring:
     name: Every service is wired into compose and Prometheus
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - run: python scripts/test_service_wiring.py
-      - run: python scripts/service-wiring.py
+      - run: python tooling/tests/gates/test_service_wiring.py
+      - run: python tooling/gates/service-wiring.py
         if: hashFiles('services/**') != ''  # it lists services/; with none it would fail on every PR
 
   behaviour-index:
     name: "Replaces: lines name real earlier criteria"
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - run: python scripts/test_behaviour_index.py
-      - run: python scripts/behaviour-index.py
+      - run: python tooling/tests/start/test_behaviour_index.py
+      - run: python tooling/start/behaviour-index.py
 
-  names:
-    name: Branch, title, commits and Jira keys agree
+  case-count:
+    name: A changed brief shows its case count
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -191,7 +222,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/test_pr_names.py
+      - run: python tooling/tests/gates/test_case_count.py
+      - name: Compare the briefs changed with the body
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          python tooling/gates/case-count.py "$BASE_SHA" "$HEAD_SHA" --body "$RUNNER_TEMP/body.md"
+
+  plan-links:
+    name: "Plan links quote the plan's words"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tooling/tests/gates/test_plan_links.py
+      - run: python tooling/gates/plan-links.py
+
+  names:
+    name: Branch, title, commits and Jira keys agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tooling/tests/gates/test_pr_names.py
       - name: Compare the names
         env:
           PR_BRANCH: ${{ github.head_ref }}
@@ -200,11 +264,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           JIRA_KEY: ${{ vars.JIRA_KEY }}
-        run: python scripts/pr-names.py "$BASE_SHA" "$HEAD_SHA"
+        run: python tooling/gates/pr-names.py "$BASE_SHA" "$HEAD_SHA"
 
   seen-red:
     name: Track tests seen red
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -213,6 +278,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install requirements
+        # The tests import what the project's own test workflow installs; without it a new test
+        # errors on both sides instead of failing.
+        run: if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
       - name: Run each new criterion's test on the base and the head
         # The base is where the branch started, as the size check's three-dot diff counts from.
         env:
@@ -221,14 +294,19 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           TRACK_RED_RUNNER: ${{ vars.TRACK_RED_RUNNER }}
         run: >-
-          python scripts/track-red.py --branch "$PR_BRANCH" --runner "$TRACK_RED_RUNNER"
+          python tooling/breaks/track-red.py --branch "$PR_BRANCH" --runner "$TRACK_RED_RUNNER"
           --base "$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
 
   style:
     name: Style check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # The Node the project's tests run on (.node-version), as tests.yml sets it up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
       - name: Check style
         env:
           STYLE_CHECK_COMMAND: ${{ vars.STYLE_CHECK_COMMAND }}
@@ -242,6 +320,7 @@ jobs:
   criteria-wording:
     name: Criteria keep their wording
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -256,5 +335,46 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: >-
-          python scripts/criteria-wording.py --branch "$PR_BRANCH"
+          python tooling/gates/criteria-wording.py --branch "$PR_BRANCH"
           --base "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" --head "$HEAD_SHA"
+
+  links:
+    name: Links in the Markdown touched
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the relative links of each Markdown file changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff -z --name-only --diff-filter=d "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" "$HEAD_SHA" -- '*.md' > "$RUNNER_TEMP/md"
+          if [ -s "$RUNNER_TEMP/md" ]; then
+            xargs -0 python tooling/gates/check-links.py < "$RUNNER_TEMP/md"
+          else
+            echo "no Markdown changed"
+          fi
+
+  code-size:
+    name: Code size stays within limits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tooling/tests/gates/test_code_size.py
+      - name: Compare the tree and the list with the base's list
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python tooling/gates/code-size.py --base "$BASE_SHA"

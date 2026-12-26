@@ -11,17 +11,112 @@ Spec-driven development. **No code without a spec. No spec without checkable acc
 4. Copy the acceptance criteria into the PR description and tick them.
 5. The day is done when every box is ticked and **Verify** passes on `main`.
 
+## Before the audit: the writer's self-check
+
+This section and the next two are lists the driver (`agentic-workflow-driver`) counted from its own
+Defect lines. The IDs (D09.12), issue numbers (#212), Days and dates in them are the driver's; a
+project replaces them with its own as its Notes fill.
+
+In the driver the auditors caught about the same number of spec defects every Day (Days 9 to 12: 20,
+10, 18, 24), each fixed one by one and never given back to the writer (#212, S4). These are the kinds
+that recurred among those 72, counted on 2026-11-16, most frequent first. Before
+asking for the spec-auditor, go through the spec once per line and fix what it finds; say in the
+spec-change PR which lines found something, so the next count can tell whether the auditor's
+catches fall.
+
+- [ ] **Cases left unsaid (13; D09.12, D11.14, D12.10, D12.21).** For each new behaviour, list its
+      edge inputs (none, already done, resumed, failing twice, a second reader) and name the
+      criterion or Out of scope line that covers each.
+- [ ] **Claims about today's code (11; D09.17, D11.2, D12.1, D12.19).** For each statement of what
+      the code does, uses or calls today, grep for it and cite the file and line.
+- [ ] **The outside assumed (7; D09.6, D09.18, D10.11, D12.16).** For every behaviour of `claude`,
+      `gh`, `git`, argparse or Docker the spec relies on, quote it from a run or its source in an
+      `Assumed` line.
+- [ ] **Tag or Red today wrong (7; D10.6, D11.9, D11.10, D12.5).** Run each `new` criterion's
+      test against `main` as its track will start it, and paste what it reports as Red today.
+      Take each test apart: one whose results are all true there, a "no ..." half above all,
+      is a `hold` of its own (the spec-auditor's check 8), in a fix written after the audit too.
+- [ ] **A check that cannot fail (7; D11.7, D11.13, D12.4, D12.18).** For each criterion, say which
+      test fails under its named break, and why it cannot pass with the break in. A criterion
+      whose commitment is about behaviour is checked by running the behaviour, not by finding its
+      sentence in a document (#212, S4).
+- [ ] **Collisions (7; D10.4, D11.5, D12.2, D12.14).** Grep the tests, fakes, frozen files and break
+      manifests for every name, key, line prefix and find the change adds or edits.
+- [ ] **Output with no source (6; D09.3, D11.3, D11.4, D12.9).** For each value a criterion's
+      output names, name the function and line that produces it.
+- [ ] **Wrong cross-references (6; D10.3, D11.1, D11.18, D12.24).** Run `behaviour-index.py` and
+      `plan-links.py`, and re-read each cited criterion, hand-off or Note at its source.
+- [ ] **What reading cannot settle.** A Day whose behaviour needs Docker, a real `claude -p` or
+      GitHub (Day 10: the spec-auditor caught 42%, four spec-change PRs) plans those live checks
+      into Track 0, so the environment's surprises show up first.
+
+## Reviewing a track's diff
+
+In the driver, the main session's review of the implementer's diff caught 7 defects in 12 Days; 48 others whose
+cause was the code were caught later, by a break (16), the implementer itself (9), a test seen red
+(3), the close or an escape (#212, S5; counted 2026-11-16). Ask these of every track's diff
+before running the breaks, most frequent first, and record what the review catches as
+`found: review`. The **track-reviewer** agent answers them first, from a fresh
+context, and checks each claim of the PR against the diff; what it catches is
+`found: track-reviewer`, and `found: review` stays the main session's own reading after it:
+
+- [ ] **Timing (10; D10.18, D11.29, D12.35, D12.39).** Does a new or touched test depend on a poll,
+      a sleep, an exit code read too early or a wall-clock bound? Run its file 5 times: it
+      passes 5 of 5. That is the file alone, so a test that fails only under load is not met here.
+- [ ] **Red for another reason (9; D05.7, D07.29, D10.14, D10.22).** On `main`'s code, does each new
+      test fail by an assertion, for the reason the spec gives, and not by an error in setup?
+- [ ] **A branch no test sees (8; D05.3, D06.6, D07.28, D12.38).** For each branch the diff adds,
+      which assertion fails if it is deleted or short-circuited?
+- [ ] **A report that differs between runs (7; D04.10, D05.8, D10.15, D12.32).** Could any failure
+      message hold a uuid, pid, hash, absolute path, path separator or set order? `seen-red.py`
+      refuses the first four, and "[N chars]", in the lines `main`'s code fails by; a break may
+      reach another assertion, so read the rest.
+- [ ] **Collisions (3; D09.25, D09.28, D11.28).** Are changed signatures, new module names and
+      edited expressions grepped against their callers and every Day's break finds?
+      `brief-check.py` names the callers a brief misses.
+
+## Kinds that came back
+
+Each kind below came back at least once in the driver: 32 Defect lines carry `same-as:`, and the work itself
+(`found: self`, `review` or `Track <X>`) caught 74, outside any gate (#212, S13 and S14; counted
+2026-11-16). The gate named is what now catches the kind before a person has to notice it. A
+kind marked "none" needs its own gate if it comes back again.
+
+| Kind | Lines | Last | Gate now |
+|---|---|---|---|
+| A break's report differs between runs or machines (pid, uuid, time, hash, "[N chars]") | D03.17, D04.6 and 9 more, D12.26, D12.32, D12.37, D12.40 | Day 12 | `break.py` refuses the report; `seen-red.py` refuses the same in the red, at the track's start, before the code |
+| A report holds Windows-only text | D06.23, D07.40, D08.83 | Day 08 | "A track's breaks replay", on Linux |
+| Git Bash rewrote a `/path` argument | D05.5, D10.17, D11.22 | Day 11 | `break.py` refuses it |
+| A multi-line find on a CRLF tree | D08.68, D08.72 | Day 08 | `break.py` writes it in the file's endings |
+| A test fails on and off under load | D07.27, D08.76, D10.18, D11.25, D11.29, D11.32, D12.34–36, D12.39 | Day 12 | none under load; "Timing" above, on the file alone |
+| A Red today the code no longer gives, or a test of a `new` criterion that passes at its track's start | D03.14, D06.10, D06.16, D06.20, D06.21, D09.26, D10.12, D10.13, D11.19, D12.25 | Day 12 | the spec-auditor's check 8, one line for each test, and its recheck of what the spec change rewrote; `seen-red.py --expect` at the track's start |
+| A test the spec does not list reads what the Day changes | D07.25, D11.20 | Day 11 | the spec-auditor's check 14 |
+| Red by an error, not an assertion | D07.29, D07.32, D08.67, D10.14, D12.33 | Day 12 | `seen-red.py --expect`; "Red for another reason" above |
+| A PR over 400 changed lines | D06.5, D07.15, D07.17, D07.20, D07.33 | Day 07 | CI, "Diff stays reviewable" |
+| A brief names a name's wrong home or misses a caller | D07.24, D08.77, D09.28 | Day 09 | `brief-check.py`; the track-reviewer, on the brief |
+| A brief's fake or expected count is wrong | D08.74, D09.22, D09.23, D11.24 | Day 11 | the track-reviewer, on the brief, before the implementer starts |
+| A branch no test sees | D07.21, D07.28 | Day 07 | "A branch no test sees" above |
+| A new name collides with an old one | D09.25, D11.28 | Day 11 | `brief-check.py` callers; "Collisions" above |
+| Evidence worded so the replay cannot read it | D10.26, D11.33 | Day 11 | `close-evidence.py --rehearse` |
+| A branch started from a stale `main` | D06.7, D06.9 | Day 06 | none |
+| Output crashed on the cp1252 console | D02.11, D12.30 | Day 12 | none |
+
+A repeat's text names what failed, its cause and the Day that made it, as a line without
+`same-as:` would: `relabel.py` gives the blind rater only "It repeats a defect recorded on Day
+NN", and Day 12's three repeats that named neither (D12.34 to D12.36) made 9 of its 12
+disagreements (#212, S22).
+
 ## Size of change
 
 Take the lowest rung that qualifies, and say which in the PR.
 
 | Rung | Branch | Qualifies | Keeps |
 |---|---|---|---|
-| area branch | `<area>/<slug>` | no product behaviour changes: kit tooling, docs, dashboard, CI, plan | the branch and title rules, the diff limit, a seen-red test and a `broken:` line when the PR has a check |
+| area branch | `<area>/<slug>` | no product behaviour changes: kit tooling, docs, dashboard, CI, plan; a fix that changes only tests (a flaky test made steady), which has no `new` criterion for a short spec to hold | the branch and title rules, the diff limit, a seen-red test and a `broken:` line when the PR has a check |
 | short spec | `change/<slug>` | one product behaviour, one PR, no contract test, frozen file or `Replaces:` | `S-<slug>.N` criteria tagged `new` or `hold`, seen red, breaks, `Defect` lines in its Notes, the behaviour index, the replay |
 | day spec | `day-NN/...` | plan work, and anything the rows above exclude | the auditors, tracks, the close, the blind relabel, the replay |
 
-The areas are those `scripts/pr-names.py` accepts (`workflow`, `tooling`, `dashboard`, `docs`,
+The areas are those `tooling/gates/pr-names.py` accepts (`workflow`, `tooling`, `dashboard`, `docs`,
 `specs`, `plan`, `ci`), plus any the project file lists. A docs-only area PR with no check
 records `broken: none`.
 
@@ -35,7 +130,7 @@ On `change/<slug>` (lowercase letters, numbers and single hyphens), write
 `specs/changes/<slug>.md` using [`_short-template.md`](_short-template.md). Its criteria use
 `S-<slug>.N` IDs, `new` or `hold` tags and `Test:` fields, as in a day spec. Spec and code
 land together: no separate spec-change or closing PR. Put the `seen red:` line and the
-`broken:` lines in the PR. Run `python scripts/track-red.py --branch change/<slug> --runner
+`broken:` lines in the PR. Run `python tooling/breaks/track-red.py --branch change/<slug> --runner
 <runner>` (the project's: `unittest`, `pytest`, `maven` or `npm`) to check each new criterion's
 test against base code and the head; CI runs it when `TRACK_RED_RUNNER` names the runner, and
 fails a `new` criterion when unset. Hold checks must also
@@ -68,7 +163,7 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
     stashed, CLAUDE.md "The implementer") and says what it reported, "FAILED (failures=2)";
     the closing PR copies it into the Evidence as "seen red first on `<sha>`'s code". In
     wordtally, Days 4 and 5 recorded their breaks but not this, and each close had to run it.
-    `scripts/seen-red.py` does that run for tests under `tests/` (CLAUDE.md "The implementer").
+    `tooling/breaks/seen-red.py` does that run for tests under `tests/`, `dashboard/tests/` or `tooling/tests/` (CLAUDE.md "The implementer").
     Give every `new` criterion a `Test:` field with backticked test names immediately after
     the colon, for example Test: `ExampleTest.test_new_behavior`. Replace the template's
     example with a real test. Separate multiple names with commas or "and". `Evidence:`
@@ -85,7 +180,7 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   - The record is one line of its own: `broken: <what was broken> → <what the check reported>`,
     or `broken: none → <why>` in a PR that broke nothing. The PR that ran the break carries it
     in its description; the closing PR copies it under the criterion it ticks. `spec-drift.py`
-    reads no other wording as a break. `scripts/break.py` runs one break and
+    reads no other wording as a break. `tooling/breaks/break.py` runs one break and
     prints the line.
   - A ticked criterion carries its evidence under it, each piece with the PR it landed in; a
     copied `broken:` line ends with the PR that ran it:
@@ -107,13 +202,28 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   - A check whose break bites on one system only (a carriage return on Windows) says so, and
     that a local run there guards it, not CI: CI's Linux run passes either way. In wordtally,
     Days 2 and 4 had one each.
+  - A break's report must be one any run prints again, on Windows and on Linux: no pid, session
+    id, commit hash, time, temporary name, absolute path or path separator. The test prints a
+    fixed word in its place (`<uuid>`, `<head>`). In the driver, up to its Day 7, 21 Defect lines
+    were reports that did not replay, 12 of them the same problem come back (its D03.17 to
+    D07.40). `tooling/breaks/break.py` runs the check twice with the break in and refuses a report
+    that differs between the runs, or that holds a pid, a uuid, a commit hash or an absolute
+    path, a fixture's fixed one included: it cannot tell that from a real one.
+  - Red today is the failure at the start of the criterion's track, on `main` with the tracks
+    before it merged, not on the day the spec was written: an earlier track that adds the
+    module or the argparse choice changes it (the driver's D06.16, D06.20). A behaviour an
+    earlier track already makes true is a `hold` (its D03.14).
+  - What the spec takes `gh`, `git`, the `claude` CLI or the operating system to do is an
+    `Assumed` line in its Notes, with the command that shows it and what it printed, or who
+    runs it and before which track when the auditor cannot (a command that writes). In the
+    driver, three such claims were read from source and never run, and were wrong or unchecked
+    on Days 5 and 6 (its D05.12, D06.13, D06.14).
   - The closing PR copies breaks; it does not run the first one. A criterion whose only
     `broken:` lines the close itself ran was a check no track had shown can fail: record it as a
     `Defect` (`found: close`). In jobmatch-microservices, four of the paper's six spec escapes
-    were these. After the merge,
-    the dashboard lists them under "Criteria first broken at the close".
-- **A contract test's timing is part of what it expects.** A test in <!-- PROJECT: the frozen
-  tests' path --> is frozen in its expected values and in when it expects them. One that asserted
+    were these.
+- **A contract test's timing is part of what it expects.** A test in a file `dashboard/config.json` lists as
+  `frozen` (none yet) is frozen in its expected values and in when it expects them. One that asserted
   an effect at once and now waits for it, or waits longer than it did, expects something else,
   even with every value unedited. In jobmatch-microservices, Day 25 did this to
   `AccountDeletionIT`: the saved jobs came to go by the `user.deleted` event,
@@ -122,7 +232,7 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   approved, but read as values only, and no test asserted that count until #441 (paper, §4.1).
   So a new or longer wait, poll bound or timeout in a contract test is a departure: the
   spec-change PR names it before the work, with the bound and what the API shows until it
-  passes; the maintainer approves it; and a test outside <!-- PROJECT: the frozen tests' path -->
+  passes; the maintainer approves it; and a test outside the frozen files
   pins that public effect within the bound, as, in jobmatch-microservices,
   `SavedCountAfterDeletionIT` does. A wait raised to quiet a flaky test is
   the same change.
@@ -130,26 +240,66 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   track merged; never stack branches. Track 0 lands first. Dependencies may change the table's
   order; explain that in the PR. Day N assumes N-1 is merged.
 - **Record every defect in the day's *Notes* when it is found**, one `Defect` line each, with
-  an ID and three fields:
+  an ID and five fields, and `same-as:` when it repeats one:
   - the ID, after `**Defect**`: `D<NN>.<n>`, the day's defects numbered from 1 in the order they
     are written (`- **Defect** D28.1 — found: …`). A short spec's Defect lines take none.
-  - `found:` where, exactly one of `auditor`, `spec-change PR` (before any code); `review`,
-    `seen red` (a new test that passed on `main`'s code), `break on purpose`, `self`, `Track <X>`
-    (before merge); `close`, `evidence replay` (the close's rehearsal or the replay after its
-    merge failed), `dashboard`, `Day <NN> review` (after the track merged: an escape). The
-    dashboard sets the defects each gate found (`auditor`, `seen red`, `break on purpose`,
-    `evidence replay`, and the hooks' refusals) beside the tokens it cost (`gates.json`).
+  - `found:` where, exactly one of `auditor`, `spec-change PR` (before any code);
+    `track-reviewer` (the agent's reading of a track's brief or diff), `review`,
+    `seen red` (a new test that passed on `main`'s code), `break on purpose`, `self`, `Track <X>`,
+    `CI` (a required check that failed on the open pull request and showed a real fault; the
+    close's rehearsal failing stays `rehearsal`) and `driver reviewer` (where a driver runs the
+    project: its reviewer, on a pull request it read) (before merge); `close`, `rehearsal` (the
+    close's rehearsal failed, before its merge), `evidence replay` (the replay after its merge
+    failed), `dashboard`, `Day <NN> review` (after the track merged: an escape). The list is
+    closed: `spec-drift.py` prints any other value as "not on the list". `driver reviewer` is
+    not `review`, the main session's own reading, nor `track-reviewer`. `spec-drift.py` reads `self` and `Track <X>`
+    as one stage, the work, and counts, per Day, the Defect lines per criterion, the late ones
+    (any stage after the two before any code) and the escapes. The dashboard sets the defects
+    each gate found (`auditor`, `seen red`, `break on purpose`, `evidence replay` with
+    `rehearsal`, and the hooks' refusals) beside the tokens it cost (`gates.json`). These
+    values hold from Day 1. A project that took one up after closing Days names the first Day
+    that uses it in `dashboard/config.json` (`counted_from`: `rehearsal`; `pr_checks` for `CI`
+    and `driver reviewer`; `track_reviewer`), since closed Notes are not rewritten: before that Day
+    `evidence replay` is read as either replay, and `CI` or `driver reviewer` as off the list.
+    `dashboard/build/pipeline/sources/spec_drift_common.py` lists what else `counted_from`
+    takes.
+  - `at:`, right after `found:`: the step of the Day the defect was caught at, exactly one of
+    `audit`, `recheck` (the spec-auditor's first reading of the Day, and its rechecks);
+    `spec-change PR`; `Track <X> brief`, `Track <X> build`, `Track <X> diff`, `Track <X> PR`
+    (the brief before the implementer starts; the work and its tests; the reading of the diff
+    and the breaks; the open pull request, where `CI` and `driver reviewer` catch); `close`,
+    `rehearsal`, `replay`. `found:` says who or what caught it and `at:` when:
+    `found: track-reviewer · at: Track B brief`. A line without one is placed from `found:`
+    where that names the step (`auditor`, `spec-change PR`, `Track <X>`, `close`, `rehearsal`,
+    `evidence replay`); `dashboard` and `Day <NN> review` are after the Day; any other value
+    takes no step. `spec-drift.py` prints how many lines take no step, a count and not a gate.
+    It prints an `at:` it does not use, and places that line from `found:`: one off the list or
+    empty, or one naming a step the Day has not (a track, or a spec change before any merged).
+    Nothing checks that `at:` and `found:` agree, nor where among the fields `at:` stands.
   - `cause:` exactly one of `spec` (wrong, missing a case, or not meetable as written),
     `implementation` (the spec was right, the code did not do it), `process` (the workflow and
     the record around the code: branch names, Jira keys, a break run wrong, a track announced
     and never opened) or `environment` (tooling, CI, the machine, a library).
   - `made:` the day whose work holds the defect, merged or not (`Day 21`, or `none` for work outside any
     day). When it is not this day, the defect is an escape from that day, whatever `found:` says.
+  - `catchable:` the earliest layer that could have caught it, one of the `found:` values above,
+    after `made:`: the same value as `found:` when no earlier layer could have (`found: close ·
+    … · catchable: auditor` says the spec-auditor could have counted it). Every Defect line has
+    one. `spec-drift.py` counts, per Day, the lines an earlier layer could have caught, and
+    reports a value off the list. A project that took up `at:` or `catchable:` after closing
+    Days names the first Day of each in `counted_from` (`defect_step`, `catchable`): earlier
+    lines have none and are not given one.
   - `same-as:`, only when the defect repeats one an earlier Defect line records: that line's ID
-    (`same-as: D21.2`), after `made:` and before the text. `scripts/spec-drift.py` counts it as
-    a recurrence, in the dashboard's defect-tag table, and reports an ID it cannot place
-    (malformed, unknown, used twice, or not earlier); `scripts/relabel.py` strips it with the
-    tags, so the blind rater does not read the earlier defect's.
+    (`same-as: D21.2`), after `made:` and before the text. `dashboard/build/spec-drift.py` counts it as
+    a recurrence, ringed in the dashboard's graph of defects, and reports an ID it cannot place
+    (malformed, unknown, used twice, or not earlier); `tooling/close/relabel.py` strips it with the
+    other tags (`at:` and `catchable:` too), so the blind rater does not read the earlier defect's.
+
+  A pull request made to stop a kind of defect coming back (a gate, a rule, a brief's
+  checklist) adds its own row to [`fixes.json`](fixes.json), `{"pr": N, "stops": [IDs]}`,
+  with the IDs of the Defect lines it names. `spec-drift.py` reports a row it cannot place,
+  and counts, per fix, the times its problems (their `same-as:` chains) happened before the
+  first Day whose spec merged after it, and from that Day on.
 
   Two tags are easy to get wrong; in wordtally, Days 1 and 3 got both wrong and Day 2 the
   first, and the blind rater's pass corrected each:
@@ -168,12 +318,23 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   jobmatch-microservices, these are the counts `docs/paper/success-criteria.md` judges H1–H3 by; its
   amendment maps `process` and the `found:` values above.
 
-  At the close, a reader who wrote none of it labels them again, blind
-  ([`scripts/relabel.py`](../scripts/relabel.py), the `defect-rater` agent): the tagger has also
-  written the work, and in jobmatch-microservices, on Days 21–28 a blind rater disagreed with 11 of 82 causes and 16 stages,
-  mostly defects made on one day and found on another. The closing PR lists each disagreement
-  and decides it: the tag kept, with the reason, or changed in the Notes. A tag is never changed
-  without a line in the PR.
+  The Defect lines are the one record; the close's views of them are printed, not written:
+  `python tooling/close/close-views.py specs/day-NN-slug.md` prints the Defects bullet of the Day's
+  entry in `docs/lab-notebook.md`, its "Escapes per day" cell and the closing PR's "## Defects"
+  section, counted as `spec-drift.py` counts them. Paste them unchanged; a tag changes in the
+  Notes, and the script runs again. Written by hand, the driver's Day 12 entry counted 4 escapes
+  where its Notes held 5 (its D12.39).
+
+  At a phase's last close, a reader who wrote none of it labels the defects of every Day of the
+  phase again, blind ([`tooling/close/relabel.py`](../tooling/close/relabel.py), the `defect-rater` agent):
+  the tagger has also written the work, and in jobmatch-microservices, on Days 21–28 a blind
+  rater disagreed with 11 of 82 causes and 16 stages, mostly defects made on one day and found on
+  another. Once a phase, not at every close: the rater reads a phase's Days in one run, and the
+  defects made on one Day and found on another sit in the same file. `relabel.py compare` prints
+  one block per Day, headed `Day NN:`, and the closing PR pastes them unchanged: the dashboard
+  counts each Day from its own block. The closing PR lists each disagreement and decides it: the
+  tag kept, with the reason, or changed in that Day's Notes. A tag is never changed without a
+  line in the PR.
 - **IDs.** Each criterion starts with its ID, `C28.3` for Day
   28's third, and keeps it when others are added or dropped. Each item a day leaves for later is
   a `Hand-off` line in its Notes with an ID, `H28.1`, and the day or the maintainer it goes to.
@@ -183,9 +344,35 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
 - **When a criterion changes behaviour in force, name what it replaces.** Put
   `Replaces: C12.3 — was: <the old behaviour, quoted or in one sentence>` inside the new
   criterion's block, in the spec-change PR like any criterion wording. A reviewer then sees the
-  old and the new behaviour, and `python scripts/behaviour-index.py` retires the old criterion
+  old and the new behaviour, and `python tooling/start/behaviour-index.py` retires the old criterion
   once the new one is ticked; a `Replaces:` line without an ID or `— was:` fails it. Never edit
   the replaced criterion's file.
+- **Each criterion names what of `plan.md` it serves.** `specs/plan/promises.json` lists the
+  plan's commitments (`P01` on from the plan as first approved, `N01` on from later plan
+  changes), each with a quote that stands in `plan.md`; it is `[]` until the project writes
+  them. Under each criterion, before its `Evidence:`, put one `Plan:` line:
+  `Plan: P27 "words quoted from P27"; N03 "words quoted from N03"`, each ID followed by words
+  copied literally from that commitment's `text` (or its `change`), or `Plan: none — <why>`
+  when it serves none. It may wrap onto indented lines. `python tooling/gates/plan-links.py` (CI:
+  "Plan links quote the plan's words") fails a criterion with no `Plan:` line, two of them, one
+  in neither form, an unknown ID or a quote it cannot find, and warns when more than a third of
+  a Day's criteria say `Plan: none`: the plan may need a change. A `Plan:` line is criterion
+  wording: write and change it in the spec-change PR. The dashboard's plan graph draws from
+  these lines. A project that takes the lines up after closing Days names the first Day that
+  carries them in `dashboard/config.json` (`counted_from.plan_lines`) and links the earlier
+  Days' criteria in `specs/plan/links-days-01-NN.json`, `NN` the last Day before it (the
+  driver's is `links-days-01-10.json`, its lines starting at its Day 11): closed specs are not
+  edited.
+- **Overdue commitments come before additions.** A commitment is overdue when its `owner_day`
+  in `specs/plan/promises.json` is at or before the current Day and no criterion in force names
+  it: `plan-links.py` fails, until a `Plan:` line names it or `specs/plan/overdue.json` records
+  it with the Day that settles it (`settled_by`) and why. A Day's spec takes the overdue
+  commitments before any commitment added since (the `N` IDs), or says why not in one line
+  under its Goal: `Overdue: P25, P37 wait — <why>`. In the driver, Day 11 spent 21 of its 23
+  criteria on additions while eight commitments came due uncovered.
+- **At most 24 criteria a Day.** A plan change that would give a Day more is split over two
+  Days, and the first Day's spec names the second and what it takes. The driver's Days 1 to 12
+  had 7 to 23, except Day 10's 32, where a plan change landed at once.
 - Changing a spec is normal. Change it in a PR *before* the work, not after.
   Criterion wording, tags and IDs change only in a spec-change PR on `day-NN/spec-<slug>`.
   CI's "Criteria keep their wording" job enforces this against the branch's merge base on
@@ -220,19 +407,65 @@ prints them as `manifest: {...}` above its `broken:` line, and a track PR record
 beside the `broken:` line, so the close copies each entry instead of rebuilding it from the
 merged code. Copy it from the raw body (`gh pr view <n> --json body`), not the rendered page,
 which drops a level of backslashes, and check that each entry parses. A break run with `--cwd`, or on a file outside the directory it ran from, prints
-`manifest: none` with the reason: run it from the repository root. Optional
+`manifest: none` with the reason: run it from the repository root. `break.py --record` writes
+the entry into the manifest itself (`specs/breaks/day-NN.json` on a `day-NN/` branch,
+`specs/breaks/<slug>.json` on `change/<slug>`, or the path given), with two more keys the
+replay ignores: `report`, the `broken:` line's report, and `blob`, the `git hash-object` of the
+file before the break. A second run with the same `what` replaces its entry. A track records
+each break so and commits the manifest with its code: `python tooling/breaks/break-lines.py`
+prints the `manifest:` and `broken:` lines of the entries the branch added, to paste into the PR
+body unretyped, and CI's "A track's breaks replay" runs the recorded entries in place of a body
+line of the same `what`. At the close, `python tooling/breaks/break-lines.py --spec specs/day-NN-slug.md`
+fails a spec `broken:` line with no entry, a name recorded twice, or a report other than the
+recorded one, and prints each recorded entry the spec does not cite as the line to put under its
+criterion; it runs nothing, which the rehearsal does. Optional
 `at` names the historical commit when the close no longer contains the text to edit;
 `passes: true` marks a near miss that must pass with the mutation in; `expect_stdout` holds
 the regex the break gave `break.py --expect-stdout`, for a check judged by what it prints
 (`grep -c`): without it, the replay goes by the exit code and that check passes with the
 break in. On Windows, `bash` in
-the command means Git's Bash. See [`scripts/evidence.py`](../scripts/evidence.py) for the format.
+the command means Git's Bash. See [`tooling/close/evidence.py`](../tooling/close/evidence.py) for the format.
 Write `[]` when there are no mutations to replay, and retain the reasons for inapplicable checks.
 Give each break a `what` of its own: the replay finds an entry by it, and fails a name recorded
 twice. The `broken:` line's report may end in a PR number in brackets, "(#12)", and nothing
 else: the replay strips only that, so "(close, D10.19)" makes the line differ. A break that
 cannot replay (on another repository, or replaced by a later one) is written as a sentence
 that says why, not as a `broken:` line.
+
+**CI's Linux report is the one the record keeps.** When "A track's breaks replay" says a recorded
+entry `differs`, it saves Linux's report as the run's `linux-reports` artifact:
+`gh run download <run-id> -n linux-reports`, then `python tooling/breaks/break.py --take-reports
+linux-reports.json` writes each into its entry, and `break-lines.py` prints the lines again. Its
+output names both commands. Never retype a report into the record.
+
+**A later PR re-records or retires an earlier Day's break.** CI checks every closed Day's in-force
+break on every PR, and fails one whose find no longer occurs exactly once, in its file or in the
+one a split listed in `tooling/path-map.json` took it to ("no longer applies"; its line names both
+commands). The fix lands in the PR that moved the code:
+
+- **Re-record** when the break still makes sense on the new code: `break.py --record
+  specs/breaks/day-NN.json` under the same `--what` and command, with a find that occurs once both
+  here and at Day NN's close (the Day's replay runs the entry there; break.py refuses a find the
+  close lacks). The entry replaces the old one. If its report differs from the Day's `broken:`
+  line, change that line in the Day's spec too, and say so in the PR.
+- **Retire** when no find fits both: `break.py --retire specs/breaks/day-NN.json --what "<what>"`
+  pins the entry with `at`, the commit where HEAD left `main` (or `--at <commit>`), after checking
+  its find occurs once there. It runs nothing. The Day's replay runs it there, and track-breaks
+  reports it "pinned". The re-check after a merge still shows it as "break no longer applies":
+  this code has no break proving the test, and the dashboard says so. A later re-record replaces it.
+
+Either way, `python tooling/breaks/break-lines.py --spec specs/day-NN-slug.md` checks the Day's spec
+against the record, and the PR says which breaks it re-recorded or retired, and why. A break
+under a criterion a later Day replaced (`Replaces:`) is not checked, and needs neither.
+
+**A file that moves keeps its records readable.** `tooling/path-map.json` lists each move,
+`{"from": <old path>, "to": <new path>, "pr": <n>}`, a file or a folder, and each split, the same
+three keys with one item for each new file a file gave text to, files only.
+`tooling/path_map.py` reads a path an old manifest, test name or freeze line names at its new
+place, when the commit read lacks the old path and holds the new one: the replay finds a moved
+test folder, a break follows its find into the file a split took it to, and "Frozen files stay
+unedited" passes a pure move of a frozen path to where the map says it went. The kit ships the
+map empty; the pull request that makes a move or a split adds its item.
 
 A box the close leaves unticked needs its reason under it, indented like the criterion's other
 lines: `Not proven: <why>`. The replay reports each unticked criterion as "not proven" and passes
@@ -259,20 +492,24 @@ run for that merge commit with `gh run list --workflow evidence.yml --commit <sh
 `gh run view <run-id> --exit-status`. Require a completed successful run before the next step;
 a failed, missing, pending or cancelled run blocks advancement. Inspect the checks and retain
 the evidence artifact. For a local run on fresh `main`, use
-`python scripts/evidence.py specs/day-NN-slug.md --ref main --json evidence.json`.
-Retain the report and inspect each result: named tests are checked for existence under `tests/`,
+`python tooling/close/evidence.py specs/day-NN-slug.md --ref main --json evidence.json`.
+Retain the report and inspect each result: named tests are checked for existence under `tests/` and the folders `tooling/path-map.json` moved tests to,
 Verify commands are executed, and recorded breaks are replayed at historical commits.
 Replay finds a **merged closing commit**; the post-merge gate cannot block its own closing PR's
 merge. What can is the rehearsal: on a pull request the same check, "A closed day's evidence
 replays", replays a closing branch (`day-NN/close-the-day`, `change/<slug>`) as its merge would
 be, and passes any other branch with "not a closing branch"; required in branch protection, it
-blocks a close whose evidence does not replay. Run it before opening the PR, on the committed
-branch: `python scripts/close-evidence.py --rehearse day-NN/close-the-day`. A rehearsal does not
+blocks a close whose evidence does not replay. Before opening the PR, on the committed branch,
+`pre-push.py --skip-tests` runs `close-evidence.py --rehearse` with `--text-only`: it reads the
+spec's `broken:` lines against the manifest and replays nothing. CI runs the whole of it; run that by
+hand (`python tooling/close/close-evidence.py --rehearse day-NN/close-the-day`) only when CI's fails
+and its lines do not say why. Unlike the replay after the merge, a rehearsal also fails a ticked `new`
+criterion with no break to replay. A rehearsal does not
 replace the replay after the merge: `main` can move in between, and a squash merge is found by its
 title, which a rehearsal never sees. The workflow's manual dispatch accepts an optional
 day number to replay a previously closed day on `main`. A short spec replays the same way at its
 `change/<slug>` merge (or the squash that added it), its breaks in `specs/breaks/<slug>.json`:
-`python scripts/evidence.py specs/changes/<slug>.md --ref main`.
+`python tooling/close/evidence.py specs/changes/<slug>.md --ref main`.
 
 Keep three evidence states separate: **missing** means required evidence or its report is absent;
 **stale** means a saved report's spec, break inputs or closing commit no longer match;
@@ -287,18 +524,30 @@ specs/
   README.md        this file
   _template.md     start a new day from this
   day-NN-slug.md   one file per day
+  fixes.json       one row per pull request made to stop a kind of defect coming back
+  plan/            promises.json: what plan.md commits to, named by the criteria's Plan: lines
 ```
 
 ## Map to plan.md
 
 | Days | Phase | Outcome | Status |
 |---|---|---|---|
-<!-- PROJECT: one row per phase: its days, its number and name, its outcome, and its status -->
+| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word file and shows its count; the dashboard is under `/dashboard/` | not started |
+| 2-4 | 1 Practice | A daily session on the phone: the rules, the practice screen, the Today screen | not started |
+| 5-6 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
 
 ## Provisional specs
 
-<!-- PROJECT: which specs were written from plan.md before their phase, and when each is re-read against the code -->
+None yet: no day spec is written. A spec written from `plan.md` before its phase starts is listed
+here, with the point at which it is re-read against the code: for Days 2-4 the stop after Day 1,
+for Days 5-6 the stop after Day 4, and in every case the spec-auditor at the start of its day.
 
 ## Stopping points
 
-<!-- PROJECT: the days that end a phase, and what each leaves standing on its own -->
+- **Day 1 ends Phase 0, and is a stop** (`plan.md`). It leaves the kit's workflow running on
+  JavaScript, a published page that reads the word file and shows its count, and the dashboard
+  under `/dashboard/`.
+- **Day 4 ends Phase 1, and is a stop.** It leaves a daily session the maintainer can use on the
+  phone; stopping there is a valid end.
+- **Day 6 ends Phase 2 and the plan.** It leaves an app that keeps progress through a new word
+  file, a cleared browser and a lost connection.

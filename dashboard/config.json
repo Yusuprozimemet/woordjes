@@ -1,0 +1,14 @@
+{
+  "renamed": [],
+  "moved": [],
+  "verify_bases": [],
+  "package_root": "",
+  "services": {},
+  "infra_workflow": "",
+  "areas": [],
+  "frozen": [],
+  "test_count": {"files": "^tests/[^/]*\\.test\\.js$", "test": "^ *(test|it)\\("},
+  "code_under_tests": [],
+  "counted_from": {},
+  "abilities": []
+}

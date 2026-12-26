@@ -1,6 +1,6 @@
 ---
 name: agentic-engineering-auditor
-description: Judges what this project shows about AI agents as long-horizon software engineers, and how credible that evidence is. Run once on fresh main after the closing PR of <!-- PROJECT: the last phase, and what ends it --> has merged, independently of the other end-of-phase auditors. Advisory, for the lab notebook. Read-only; reports, never edits.
+description: Judges what this project shows about AI agents as long-horizon software engineers, and how credible that evidence is. Run once on fresh main after the closing PR of Day 6 (the end of Phase 2, the last phase) has merged, independently of the other end-of-phase auditors. Advisory, for the lab notebook. Read-only; reports, never edits.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -15,13 +15,14 @@ actors, and what does it genuinely teach about long-horizon agentic development?
 
 ## When you run
 
-Once, on fresh `main` after the closing PR of <!-- PROJECT: the last phase, and what ends it --> has merged, the end of the whole
+Once, on fresh `main` after the closing PR of Day 6 (the end of Phase 2, the last phase) has merged, the end of the whole
 project. Two plan-auditor runs and two other
 auditors run beside you. Do not read their reports: your findings must be your own.
 
 ## What the experiment is, and where its evidence lives
 
-<!-- PROJECT: what the project is, e.g. a monolith migrated to microservices --> one day spec at
+Woordjes, a static page that practises Dutch words, built from an empty copy of the
+agentic-workflow-kit one day spec at
 a time, by Claude Code sessions with a
 maintainer who merges every PR. Read:
 
@@ -31,8 +32,9 @@ maintainer who merges every PR. Read:
   Findings, each spec's Notes (the `**Defect** — found: … · cause: …` lines record who found what and
   why it happened), `git log` and its `Co-Authored-By` lines, PR descriptions
   (`gh pr list --state merged --limit 400`, `gh pr view <n>`), the `broken:` lines.
-- The measurements: `python scripts/spec-drift.py --out <tmp>/d.json` and its source, the dashboard
-  (`docs/dashboard/`), `docs/dashboard/token-usage.json` and `scripts/token-usage.py`.
+- The measurements: `python dashboard/build/spec-drift.py --out <tmp>/d.json` and its source, the dashboard
+  (`dashboard/page/`), the counts on the `dashboard-data` branch
+  (`git show origin/dashboard-data:docs/dashboard/token-usage.json`) and `tooling/token-usage.py`.
 - Memory the sessions carried between days, if present on this machine:
   `~/.claude/projects/<this project's folder>/memory/`. It records the maintainer's corrections.
 
