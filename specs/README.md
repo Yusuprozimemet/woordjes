@@ -532,22 +532,22 @@ specs/
 
 | Days | Phase | Outcome | Status |
 |---|---|---|---|
-| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word file and shows its count; the dashboard is under `/dashboard/` | not started |
-| 2-4 | 1 Practice | A daily session on the phone: the rules, the practice screen, the Today screen | not started |
-| 5-6 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
+| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | not started |
+| 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | not started |
+| 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
 
 ## Provisional specs
 
 None yet: no day spec is written. A spec written from `plan.md` before its phase starts is listed
-here, with the point at which it is re-read against the code: for Days 2-4 the stop after Day 1,
-for Days 5-6 the stop after Day 4, and in every case the spec-auditor at the start of its day.
+here, with the point at which it is re-read against the code: for Days 2-5 the stop after Day 1,
+for Days 6-7 the stop after Day 5, and in every case the spec-auditor at the start of its day.
 
 ## Stopping points
 
 - **Day 1 ends Phase 0, and is a stop** (`plan.md`). It leaves the kit's workflow running on
-  JavaScript, a published page that reads the word file and shows its count, and the dashboard
+  JavaScript, a published page that reads the word, group and link files and shows their counts, and the dashboard
   under `/dashboard/`.
-- **Day 4 ends Phase 1, and is a stop.** It leaves a daily session the maintainer can use on the
+- **Day 5 ends Phase 1, and is a stop.** It leaves a daily session the maintainer can use on the
   phone; stopping there is a valid end.
-- **Day 6 ends Phase 2 and the plan.** It leaves an app that keeps progress through a new word
+- **Day 7 ends Phase 2 and the plan.** It leaves an app that keeps progress through a new word
   file, a cleared browser and a lost connection.
