@@ -3,8 +3,9 @@
 <!-- plan.md says what and why; the day specs in specs/ say how. It changes rarely, and only in a
 plan-change PR. Keep it short. -->
 
-Woordjes is a page on a phone that asks its one user a few Dutch words every day and brings each
-word back just before it would be forgotten. It has no server, no sign-in and no cost, and it
+Woordjes is a page on a phone that teaches its one user Dutch words by their links: a group of
+related words is met on a map, practised a few cards a day, each brought back just before it would
+be forgotten, and words that are easily confused are compared in pairs. It has no server, no sign-in and no cost, and it
 works without a connection. It is also the first app to carry the dashboard built
 in agentic-workflow-driver, which came with the kit (see "The dashboard").
 
@@ -24,6 +25,8 @@ word file is replaced, and what is left when the phone's browser clears its data
 | **The word file changes** | Rows are added, removed and corrected while progress exists for the old rows | Phase 2: a word is known by its `Dutch` cell; an added row is new, a removed row is retired with its progress kept, a corrected spelling is a new word |
 | **Progress lives only on the phone** | A browser can clear a site's saved data, and a change of the saved format can make old progress unreadable | Phase 2: a backup file saved and loaded from the page; the saved format carries a version from the first day it is written (Phase 1) |
 | **An old page served from the cache** | A page that works offline keeps its files, so a new word file or a fix may not arrive | Phase 2: the cache is named by a version the publishing sets, and a new version replaces the old one |
+| **A map on a phone** | A group holds up to 22 words, and a graph of that size cannot be read on a small screen | Phase 1: a group is drawn as its linked pairs, and the word map shows one word with its neighbours, a tap moving to the next |
+| **The links are data too** | A link can name a word that was renamed or removed, or be wrong about the language | Phase 0: a check refuses a link or a group that names no word of the list; the maintainer reads the links before Day 1 merges them |
 | **One site, two pages** | GitHub Pages gives a repository one site, and the kit's dashboard takes it | Phase 0: one workflow publishes both, the app at the address itself and the dashboard under `/dashboard/` |
 
 ## Decisions made before the work
@@ -35,7 +38,12 @@ Decided by the maintainer on 26 Dec 2026:
   maintainer's word list. To add words the file is replaced in a pull request. Words are never
   added or edited in the app.
 - **Progress is kept on the phone only.** No server, no account, no sync between devices.
-- **One way of practising: a flashcard the user judges.** Two buttons, "knew it" and "did not".
+- **Words are learned by their links** (decided later the same day, see "Course corrections"): word
+  maps, and pairs that are compared. The flashcard the user judges, with two buttons, "knew it" and
+  "did not", stays the daily practice.
+- **GitHub Pages, no server.** The maps and pairs are fixed data that the phone draws itself. A
+  server is weighed again only if progress must be the same on two devices, words must be added in
+  the app, or the list must be private.
 
 Proposed with the plan and accepted with it the same day; each can be overturned in a plan-change
 PR:
@@ -48,13 +56,32 @@ PR:
   days, 30 days. "Did not" puts it in box 1, due the next day, and adds one to its misses. A word
   is shown once in a session, whatever the answer.
 - **A day's session** is every word due on that day or earlier, the longest overdue first, then
-  new words: 8 a day (a setting), less those already started that day, the oldest `Learned` date
-  first, then the file's order. A topic chosen on the Today screen narrows both to that `Topic`.
+  new words: 8 a day (a setting), less those already started that day. New words come group by
+  group, in the order of the groups file, so a group is finished before the next begins; a word in
+  no group comes after them, the oldest `Learned` date first, then the file's order. A topic chosen
+  on the Today screen narrows both to that `Topic`.
+- **Groups and links are two files beside the word list.** `words/groups.csv` (`Group`, `Dutch`)
+  puts a word in at most one group. `words/links.csv` (`From`, `To`, `Kind`, `Note`, `Sentence`,
+  `Other`) holds the links; `Kind` is `opposite`, `same root`, `similar` or `easy to confuse`. Both
+  are made once, by a script, from the maintainer's Mermaid graphs, and changed in a pull request
+  after that.
+- **Two maps.** The group map draws a group as its linked pairs. The word map puts one word in the
+  middle with its linked words around it, and a tap on one moves there. The back of a card lists the
+  word's links. Colours follow `Category` and the line follows `Kind`, as in the maintainer's
+  graphs; the kind is also written beside the line. The page draws them itself, without Mermaid.
+- **The pair drill.** A pair is a link `easy to confuse`. It is ready when both its words are in box
+  2 or higher, so that lookalikes are not met for the first time together. It shows `Sentence`
+  with a gap and two buttons: the right form, marked `[ken]` in the sentence, and `Other`, the wrong
+  one. After the answer both words stand side by side with the `Note`. A pair has a box of its own
+  with the same intervals; a wrong answer also puts the right word back in box 1. One sentence a
+  pair. A pair without one, such as two words that both fit, is only shown side by side.
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
 - **A bad word file cannot merge.** `node app/check-words.js words/words.csv` names each refused
   row by its number and exits 1, and CI runs it; so the app never meets a file it would refuse.
+  It also reads the two files beside it, and refuses a group or a link that names a word not in the
+  list, a word in two groups, an unknown `Kind` and a pair given twice.
 - **A word is known by its `Dutch` cell.** Progress is saved under it.
 - **Plain JavaScript modules, no framework and no build step.** The files in the repository are
   the files the phone loads. Nothing the phone loads comes from a package: `package.json` has no
@@ -76,6 +103,7 @@ manifest.webmanifest  what the phone needs to put the page on its home screen (P
 sw.js                 keeps the page's files for use without a connection (Phase 2)
 app/
   words.js            reads and checks the word file
+  links.js            reads and checks the groups and the links
   check-words.js      the command CI runs on words/words.csv
   schedule.js         the rules: the boxes, what is due, a day's session, what a press does
   progress.js         the saved progress: its format and version, a new word file, the backup file
@@ -83,6 +111,8 @@ app/
   main.js             the only file that touches the page, the storage and the clock
 words/
   words.csv           the maintainer's word list
+  groups.csv          which words are learned together, in order
+  links.csv           opposites, same roots, similar words and pairs easily confused
 tests/                Node tests, one file for each file of app/
 dashboard/            the dashboard, which came with the kit (see "The dashboard")
 tooling/ specs/ docs/ .claude/ .github/    the kit's workflow
@@ -102,19 +132,26 @@ phone, and the word file read.
   commas and line breaks inside quotes, a byte-order mark, CRLF endings, the columns by name.
   `app/check-words.js` refuses a row with an empty `Dutch` or `English` cell and a `Dutch` cell
   seen in an earlier row, naming the row's number.
-- A page at the site's address that reads the word file and shows how many words it holds. The
+- `words/groups.csv` and `words/links.csv`, made from the maintainer's Mermaid graphs, and
+  `app/links.js` that reads them. `app/check-words.js` refuses what does not match the word list.
+- A page at the site's address that reads the files and shows how many words, groups and links they
+  hold. The
   kit's dashboard is published under `/dashboard/` by the same workflow.
 - **Done when:** `npm test` passes in CI; `python tooling/start/setup-check.py` exits 0;
-  `node app/check-words.js words/words.csv` exits 0 and prints a count of words, and the page at
-  the site's address shows the same count.
+  `node app/check-words.js words/words.csv` exits 0 and prints the counts of words, groups and
+  links, and the page at the site's address shows the same counts.
 
 ### Phase 1 — Practice
 **Goal:** a daily session the maintainer can use on the phone.
 - Day 2, the rules, with no screen: the boxes and their intervals, which words are due on a
-  given day, a day's session and its order, what each press does to a word.
-- Day 3, the practice screen: the day's cards one at a time, turn, two buttons, the end of the
-  session; progress saved after every press, with its version.
-- Day 4, the Today screen: how many words are due, how many are new, how many are in each box,
+  given day, a day's session and its order by group, what each press does to a word, when a pair is ready and
+  what its answer does.
+- Day 3, the maps: the list of topics and groups, the group map, and the word map with a tap to
+  each linked word.
+- Day 4, the practice screen: the day's cards one at a time, turn, two buttons, the end of the
+  session; the back of a card with the word's links; progress saved after every press, with its
+  version.
+- Day 5, the pair drill, and the Today screen: the next group, the pairs that are ready, how many words are due, how many are new, how many are in each box,
   and a topic to narrow the session; the setting that turns the card round and the setting for
   new words a day.
 - **Done when:** `npm test` passes in CI, and one of its tests plays 40 days of presses on a
@@ -125,12 +162,12 @@ phone, and the word file read.
 ### Phase 2 — Safe to rely on
 **Goal:** the maintainer can add words, change phones and lose the connection without losing
 progress.
-- Day 5, a new word file: an added row is a new word; a removed row is retired, in no session
+- Day 6, a new word file: an added row is a new word; a removed row is retired, in no session
   and no count, its progress kept and taken up again if the row returns; a changed `Dutch` cell
   is a new word and the old one retired. The backup file: a button saves the progress as one
   file, and loading one shows what it holds before it replaces anything; a file that is not a
   backup, or one of a later version than the page knows, is refused and nothing changes.
-- Day 6, without a connection: the page, its scripts and the word file are kept on the phone,
+- Day 7, without a connection: the page, its scripts and the word file are kept on the phone,
   under a cache named by a version the publishing sets; the page can be put on the home screen.
   The Words screen: every word with its box and the day it is next due, a search, and the words
   missed three times or more with their notes.
@@ -145,7 +182,7 @@ progress.
   maintainer opens the page on the phone, and the plan-auditor reads the plan against what Day 1
   showed about the kit's checks on this stack, before any rule is written. The
   dashboard is checked at this stop, not built (see "The dashboard").
-- **Day 4 (Phase 1) is a stopping point.** The maintainer uses the app for a week. What that week
+- **Day 5 (Phase 1) is a stopping point.** The maintainer uses the app for a week. What that week
   shows decides what Phase 2 builds and in what order; stopping here, with a working daily
   session, is a valid end.
 
@@ -164,7 +201,7 @@ progress.
 
 ## What we are not doing
 
-- **No typed answers, no multiple choice, no gap to fill.** One way of practising in this plan.
+- **No typed answers.** The pair drill's two buttons are the only choice and the only gap to fill.
 - **No other subject than Dutch words.**
 - **No server, account or sync.** A static page and a file.
 - **No LLM.**
@@ -183,15 +220,20 @@ public `dashboard-data` branch.
   project file (`dashboard/config.json`) and its tables. A second app then takes the folder as it
   is.
 - **Checked, not built, at the stops:** at the Day 1 stop the page under `/dashboard/` draws Day 1
-  as git and GitHub have it, and its tests pass in CI; at the Day 4 stop, the same for
-  Days 2 to 4. A fault found there is fixed in the kit's repository.
+  as git and GitHub have it, and its tests pass in CI; at the Day 5 stop, the same for
+  Days 2 to 5. A fault found there is fixed in the kit's repository.
 
 ## Unverified
 
 Written on 26 Dec 2026 without these being checked:
 
-- **The word file was not read for this plan.** Its columns are taken from an earlier plan of
-  19 Dec 2026, and the list held 636 words on 26 Dec. Day 1's spec reads the real export: the
+- **The links were not checked as Dutch.** Four seen so far look wrong: `beweren` and `bewijzen`,
+  `sterven` and `dood`, `ontslagen worden` and `werkloos` as `same root`, and `eenvoudig` and
+  `onmogelijk` as `opposite`. The maintainer reads the links before Day 1 merges them.
+- **The pairs' sentences are not written.** The graphs hold 26 pairs and no gap sentence. They are
+  drafted for Day 5 and read by the maintainer.
+- **The word file was not read in full for this plan.** Its columns were seen in
+  the maintainer's sheet on 26 Dec 2026, which holds 636 words. Day 1's spec reads the real export: the
   format of `Learned`, rows without it, and whether any `Dutch` cell is there twice.
 - **The kit's checks on a JavaScript project.** The style check and the count of tests in
   `dashboard/config.json` have run on this one, on its set-up files only; `TRACK_RED_RUNNER=npm`
@@ -212,10 +254,14 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **26 Dec 2026, before Day 1: words are learned by their links.** The plan treated each word as a
+  card of its own; the maintainer learns from graphs of related words and pairs, and saw mockups of
+  both. The maintainer chose GitHub Pages over a server on Railway. The plan gained the groups, the
+  links, the maps and the pair drill, and one Day: seven, with the second stop after Day 5.
 - **26 Dec 2026, before Day 1: the kit was copied again at `kit-v3`** (PR #1), and it brought the
   dashboard this plan meant to port at the Day 1 stop. The maintainer chose: no port from
   agentic-workflow-driver; Day 1 publishes the page under `/dashboard/`; the stops after Day 1 and
-  Day 4 check it and build nothing. The paths in this plan are the new copy's.
+  Day 4 (now Day 5) check it and build nothing. The paths in this plan are the new copy's.
 
 ## Day-by-day specs
 
@@ -223,5 +269,5 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 [`specs/README.md`](specs/README.md) for the workflow.
 
 1. Phase 0: Day 1. **Stop and evaluate.**
-2. Phase 1: Days 2-4. **Stop and evaluate.**
-3. Phase 2: Days 5-6.
+2. Phase 1: Days 2-5. **Stop and evaluate.**
+3. Phase 2: Days 6-7.

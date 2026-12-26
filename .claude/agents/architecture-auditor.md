@@ -1,6 +1,6 @@
 ---
 name: architecture-auditor
-description: Judges whether this project built a strong enough deterministic system (specs, contracts, gates, measurements) around probabilistic AI agents. Run once on fresh main after the closing PR of Day 6 (the end of Phase 2, the last phase) has merged, independently of the other end-of-phase auditors. Advisory. Read-only; reports, never edits.
+description: Judges whether this project built a strong enough deterministic system (specs, contracts, gates, measurements) around probabilistic AI agents. Run once on fresh main after the closing PR of Day 7 (the end of Phase 2, the last phase) has merged, independently of the other end-of-phase auditors. Advisory. Read-only; reports, never edits.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -15,7 +15,7 @@ around a probabilistic AI agent?
 
 ## When you run
 
-Once, on fresh `main` after the closing PR of Day 6 (the end of Phase 2, the last phase) has merged, the end of the whole
+Once, on fresh `main` after the closing PR of Day 7 (the end of Phase 2, the last phase) has merged, the end of the whole
 project. Two plan-auditor runs and two other
 auditors run beside you. Do not read their reports: your findings must be your own.
 
