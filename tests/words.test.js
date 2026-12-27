@@ -69,6 +69,17 @@ test("C01.2: a quoted cell keeps its commas, its doubled quotes and its line bre
   assert.equal(words.length, 2);
   assert.equal(words[0].example, 'Een huis, een "tuin"\nen een boom.');
   assert.equal(words[1].row, 3);
+
+  // A blank line is a row whose cells are all empty: skipped, and its number still counted.
+  const blank = readWords("Dutch,English\nhuis,house\n\nboom,tree\n");
+  assert.deepEqual(blank.problems, []);
+  assert.deepEqual(
+    blank.words.map((w) => [w.row, w.dutch]),
+    [
+      [2, "huis"],
+      [4, "boom"],
+    ],
+  );
 });
 
 test("C01.3: empty, spaces-only, repeated and one-cell rows give four problems in row order", async () => {
