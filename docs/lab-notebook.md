@@ -19,10 +19,26 @@
   piped output is TAP unless `--test-reporter=spec` is given (D01.7), and a CRLF working tree fails
   Prettier on files no track touched.
 
+### Day 02: the rules, boxes, days, sessions and pairs (Phase 1)
+
+- Merged: the spec change (#7) and tracks A to C (#23, #24, #25); this close is the fifth PR, as the
+  spec expected. All 12 criteria ticked: 11 `new`, each seen red on the code before its track, and one `hold`.
+- Breaks on purpose: 24, all recorded by the tracks with `break.py --record` in `specs/breaks/day-02.json`.
+- Defects: 26. auditor 7, track-reviewer 17, review 2.
+  Causes: process 10, implementation 9, spec 7. Escapes: 0.
+  Catchable earlier: 0 of 26.
+- Not a phase's last close: no blind relabel.
+- Token figures: not recorded. The `dashboard-data` branch still does not exist on the remote, and
+  `publish-counts.py` stops with an `IndexError` when it finds no rows on this machine.
+- What Day 2 showed: the spec-auditor's seven faults were all checks a wrong rule would pass, and the
+  track-reviewer found 17 more, 10 in the briefs and 7 in the diffs, most of them cases a wrong rule
+  would pass (a tie that was alphabetical too, a missing word only ever as `From`); twice a break's
+  report held a line of Node's runner.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief |
 
 ## Retrospective
