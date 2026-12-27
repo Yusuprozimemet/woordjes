@@ -554,5 +554,5 @@ case the spec-auditor at the start of its day.
   under `/dashboard/`.
 - **Day 5 ends Phase 1, and is a stop.** It leaves a daily session the maintainer can use on the
   phone; stopping there is a valid end.
-- **Day 7 ends Phase 2, and Day 8 is Phase 3, the last.** It leaves an app that keeps progress through a new word
-  file, a cleared browser and a lost connection.
+- **Day 7 ends Phase 2.** It leaves an app that keeps progress through a new word
+  file, a cleared browser and a lost connection. Day 8 is Phase 3, after it.

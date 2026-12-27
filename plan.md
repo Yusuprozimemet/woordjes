@@ -249,7 +249,8 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 27 Dec 2026, after Day 7. Each is for the week of use, except the progress file, which comes before Day 8:
+Still open on 27 Dec 2026, after Day 7. Each is for the week of use, except the
+progress file, which comes before Day 8:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
