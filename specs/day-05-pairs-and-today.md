@@ -13,7 +13,8 @@ pair is drilled with one sentence and two buttons. The app is ready for the main
   the `today` and `pairs` screens in place of `practise`.
 - `app/views.js`: Today, the list of pairs, the drill; the card turned round; the tabs.
 - `app/progress.js`: `firstState` opens on Today. `app/main.js`: the new actions reach `act`.
-- The tests Day 5 changes: C01.8's fixture (`tests/links.test.js`); C04.14's, C04.16's and
+- The tests Day 5 changes: C01.8's fixture row and its expected `sentence`
+  (`tests/links.test.js`); C04.14's, C04.16's and
   C04.18's tests, which C05.12, C05.15 and C05.14 replace. C04.13's test stays as it is and must
   pass: it picks the `Maps` tab by `<button class="tab" data-to="…"…>Maps</button>`, so the tabs
   keep that markup.
@@ -25,7 +26,7 @@ pair is drilled with one sentence and two buttons. The app is ready for the main
 
 | Track | Owner | Work |
 |---|---|---|
-| A | | the sentences, their check and C01.8's fixture: C05.1, C05.2; C05.13's links break |
+| A | | the sentences, their check, and C01.8's fixture row and expected `sentence`: C05.1, C05.2; C05.13's links break |
 | B | | the drill and the Pairs screens in `act` (`compare`, `choose`, `nextPair`, `pairs`, `both`): C05.4 |
 | C | | what Today counts, the topic and the settings in `act`: C05.7–C05.9; C05.13's clock break |
 | D | | the drill's views and the Pairs screen: C05.3, C05.5, C05.6 |
@@ -52,8 +53,10 @@ with no single right answer (`tijdens` and `gedurende` mean the same) has no `Se
 | a `Sentence` on another kind | `row 4: only "easy to confuse" has a Sentence` |
 
 C01.8's fixture has an `easy to confuse` row with `Ik _ op bed.` and `leggen`, which the first
-problem refuses. Track A turns its `Sentence` into `Ik [lig] op bed.`; C01.8's text and assertions
-stay as they are.
+problem refuses. Track A turns its `Sentence` into `Ik [lig] op bed.` in the fixture row and, in
+the same test, the expected link's `sentence: "Ik _ op bed."` into `sentence: "Ik [lig] op bed."`:
+the test deep-equals the parsed link, so the row alone would fail it. Nothing else of C01.8's test
+changes, and C01.8's text stays as it is.
 
 ## The shapes, exactly
 
@@ -258,7 +261,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 14 15; do grep -rq "C05\.$i:" tests || { ech
 - **The spec change before the tracks.** The spec-auditor found 12 things; all are taken but one
   part of the first. It suggested `Replaces: C01.8`; C01.8's text says nothing of what a `Sentence`
   holds, and replacing it would retire its "missing columns read as empty" too, so only its fixture
-  changes, and no `Replaces:` is written. Departure from the auditor's advice, recorded here. Its
+  row and the expected `sentence` change, and no `Replaces:` is written. Departure from the auditor's advice, recorded here. Its
   recheck found one more thing that had to be fixed and four that should be (D05.12, D05.13, and
   the unsaid inputs of C05.4 and C05.9); all are taken. A third, narrow recheck found nothing that
   had to be fixed and three literals that should be (`progress` in C05.4's `pairs` and `both`
@@ -277,3 +280,4 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 14 15; do grep -rq "C05\.$i:" tests || { ech
 - **Defect** D05.12 — found: auditor · at: recheck · cause: spec · made: Day 05 · catchable: auditor · The first fix retired C04.14 without its check that `pageView` draws each screen's own view with the day, so a drill drawn as the maps list would pass; C05.12 now holds it.
 - **Defect** D05.13 — found: auditor · at: recheck · cause: spec · made: Day 05 · catchable: auditor · The first fix misquoted C04.16 in C05.15's `was:`, left `pairs` and `both` in `act` to no track, and wrote `""` for every topic where `session` takes only `undefined`.
 - **Defect** D05.11 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor · Two of four tracks were likely over 400 lines, with no estimate, and By hand did not check that the bracketed form is of the `From` word.
+- **Defect** D05.14 — found: driver reviewer · at: spec-change PR · cause: spec · made: Day 05 · catchable: auditor · The fix for D05.1 changed C01.8's fixture row only and said its assertions stay, but the test deep-equals the parsed link with `sentence: "Ik _ op bed."`, so Track A could not follow it and pass; the expected `sentence` is now named too.
