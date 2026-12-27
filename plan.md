@@ -180,8 +180,9 @@ progress.
 
 ## Stopping points
 
-Both are lifted in advance for one test run of the driver ("Course corrections", 27 Dec 2026). What
-follows is what each stop is for when it holds.
+Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
+corrections", 27 Dec 2026). What follows is what each stop was for; what
+was left unchecked belongs to the week of use, the current step.
 
 - **Day 1 (Phase 0) is a stopping point.** No project from the kit has been JavaScript. The
   maintainer opens the page on the phone, and the plan-auditor reads the plan against what Day 1
@@ -201,8 +202,10 @@ follows is what each stop is for when it holds.
 - A press is saved before the next card is shown.
 - The kit's files in this repository (`tooling/`, `dashboard/`, `.claude/`, `.github/`,
   `specs/README.md`) stay as copied, except the `PROJECT:` placeholders, what the kit leaves to
-  the project, and the publishing workflow. A fault of the kit found here is recorded in the
-  day's Notes and fixed in the kit's repository.
+  the project, the publishing workflow, and fixes of the kit's own faults. A fault of the kit may be
+  fixed here first; its pull request says that it changes the kit's files, and the fix is listed
+  under "Course corrections" until the kit has it. The kit is not copied here again while a fix on
+  that list is missing from it: the copy would undo the fix.
 
 ## What we are not doing
 
@@ -226,32 +229,21 @@ public `dashboard-data` branch.
   is.
 - **Checked, not built, at the stops:** at the Day 1 stop the page under `/dashboard/` draws Day 1
   as git and GitHub have it, and its tests pass in CI; at the Day 5 stop, the same for
-  Days 2 to 5. A fault found there is fixed in the kit's repository.
+  Days 2 to 5. A fault found there follows the rule on the kit's files ("Constraints").
 
 ## Unverified
 
-Written on 26 Dec 2026 without these being checked:
+Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
-  the other 113 is recorded. The maintainer reads the links before Day 1 merges them.
-- **The pairs' sentences are not written.** The graphs hold 26 pairs and no gap sentence. They are
-  drafted for Day 5 and read by the maintainer.
-- **The word file was not read in full for this plan.** Its columns were seen in
-  the maintainer's sheet on 26 Dec 2026, which holds 636 words. Day 1's spec reads the real export: the
-  format of `Learned`, rows without it, and whether any `Dutch` cell is there twice.
-- **The kit's checks on a JavaScript project.** The style check and the count of tests in
-  `dashboard/config.json` have run on this one, on its set-up files only. The `TRACK_RED_RUNNER`
-  command told a red test from a passing one in a scratch clone, and has not yet run on a track.
-  The Day 1 stop is for what they show.
-- **How a criterion names a JavaScript test.** The replay after a close
-  (`tooling/close/evidence.py`) finds a named test only as a Python class, so a criterion cannot
-  yet cite a JavaScript test by name. Open: Day 1's spec settles it before the first close.
+  the other 113 is recorded.
+- **The pairs' sentences are not known to be read.** `words/links.csv` holds 30 pairs, 14 of them
+  with a sentence, drafted for Day 5. No read of the 14 by the maintainer is recorded.
 - **How long a phone's browser keeps a site's saved data,** and whether putting the page on the
-  home screen changes it. To be checked on the maintainer's phone before Phase 2; the backup
-  file is the guard either way.
-- **The dashboard has not drawn a Day here.** It builds and publishes on this project, but no Day
-  spec exists yet; the Day 1 stop is the first look at one.
+  home screen changes it. It was to be checked before Phase 2 and was not. The page opened from the
+  home screen may not see progress made in the browser, so it goes on the home screen before the
+  week starts. The backup file is the guard either way.
 
 ## Course corrections
 
@@ -260,6 +252,23 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **27 Dec 2026, after Day 7: the run is over, and the current step is the week of use.** All seven
+  Days are closed and no Day follows. The maintainer uses the app on the phone for a week, and in it
+  does what the lifted stops left: the "By hand" checks of Days 1 and 3 to 7, which hold the phone's
+  part of each phase's "Done when"; the look at the dashboard with Days 2 to 5 drawn, which the
+  Day 5 stop asked for; and what "Unverified" lists. The plan-auditor's read came after the run, at
+  the end of Phase 2. The driver stays parked (issue #73), since it has no next step.
+  A Phase 3 is written only if the week gives a reason: the phone loses progress, or one of the
+  reasons this plan names to weigh a server again ("GitHub Pages, no server"). A fault found in the
+  week needs no phase: it is fixed on the rung of the size-of-change ladder it needs
+  (`specs/README.md`), a Day of its own when a Day's criteria cover it. Without a reason, the plan
+  ends here.
+- **27 Dec 2026, after Day 7: faults of the kit were fixed here.** Pull requests #74, #75, #76 and #77
+  changed the kit's code in `dashboard/` and `tooling/`, against the rule that it stays as copied.
+  The rule now allows it ("Constraints"). To send to the kit: the fixes in all four, and one from
+  PR #1, in `test_the_projects_tests_run_before_the_dashboards`, which the kit's #123 does not have.
+  What names this project's own files stays here: `dashboard/config.json` and the list `READS` with
+  its test in #74, and the `app/` entry of `dashboard/page/file-stations.json` with its test in #76.
 - **Phase 0 stop:** lifted on 27 Dec 2026, before Day 1. The maintainer chose to test
   agentic-workflow-driver on this project at its level 3, Days 1 to 7 in one run, and to let it run:
   the test succeeds or it fails. The run does not wait after Day 1 for the page to be opened on the
