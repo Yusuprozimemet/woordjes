@@ -366,6 +366,7 @@ def main(argv=None):
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--transcripts", default=os.path.join(os.path.expanduser("~"), ".claude", "projects"))
     ap.add_argument("--repo", default=ROOT)
+    ap.add_argument("--container", help="also the driver's sessions: its <state>/claude/projects, as token-usage.py reads it")
     ap.add_argument("--first", type=int, default=FIRST)
     a = ap.parse_args(argv)
     kept = {}
@@ -376,7 +377,7 @@ def main(argv=None):
 
     def read_sessions(since):
         # Every main transcript here is over a thousand files: only those written since two days before.
-        paths = [p for p in reader.transcripts(a.transcripts, a.repo) if readable(reader, p, since)]
+        paths = [p for p in reader.transcripts(a.transcripts, a.repo, a.container) if readable(reader, p, since)]
         return [s for s in map(read_or_skip, paths) if s is not None]
 
     def ci_of(pr):

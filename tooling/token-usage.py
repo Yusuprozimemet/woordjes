@@ -106,9 +106,9 @@ def transcripts(root, repo=None, container=None):
         base = os.path.basename(folder).lower()
         if base == name or base.startswith(name + "--"):
             yield from glob.glob(os.path.join(folder, "**", "*.jsonl"), recursive=True)
-    # container is the driver's <state>/claude/projects (--container); its Claude Code runs in /work, so its sessions are under -work.
-    if container:
-        yield from glob.glob(os.path.join(long_path(container), "-work", "**", "*.jsonl"), recursive=True)
+    # container is the driver's <state>/claude/projects (--container): sessions run in /work, so under -work, a reviewer's in <state>/reviews/<id>.
+    for folder in (container, os.path.join(container, "..", "..", "reviews", "*", "claude", "projects")) if container else ():
+        yield from glob.glob(os.path.join(long_path(folder), "-work", "**", "*.jsonl"), recursive=True)
 
 
 def agent(path):
@@ -834,7 +834,7 @@ def main():
     ap.add_argument("--repo", metavar="PATH",
                     help="with --compare or --tools: read that repository's transcripts and merged pull requests, not this one's")
     ap.add_argument("--container", metavar="DIR",
-                    help="with --compare or --tools: also read the driver container's transcripts, under DIR/-work (its <state>/claude/projects)")
+                    help="also read the driver container's transcripts, under DIR/-work (its <state>/claude/projects), and its reviewers'")
     ap.add_argument("--since", type=moment, metavar="DATE",
                     help="with --simulate or --tools: count only the sessions started at or after this date or time")
     args = ap.parse_args()
@@ -844,8 +844,6 @@ def main():
         ap.error("--split needs --compare")
     if args.repo and not (args.compare or args.tools):
         ap.error("--repo needs --compare or --tools: token-usage.json counts this repository only")
-    if args.container and not (args.compare or args.tools):
-        ap.error("--container needs --compare or --tools: token-usage.json counts this repository only")
     if args.compare:
         splits = tuple(sorted({HOOKS_DAY, args.split or HOOKS_DAY}))
         sides = compare([p for p in transcripts(args.transcripts, args.repo, args.container) if agent(p) == "main"], splits)
@@ -860,7 +858,9 @@ def main():
         report(simulate(paths))
         report_route(route(paths))
         return
-    files = list(transcripts(args.transcripts))
+    files = list(transcripts(args.transcripts, None, args.container))
+    if not files:  # not this project's machine, such as the driver's container: 3 tells publish-counts.py to push nothing
+        sys.exit(3)
     totals = count(files)
     if os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as f:

@@ -1,5 +1,5 @@
 """token-usage.py reads the driver container's transcripts with --container: its Claude Code runs in /work,
-so its sessions are under -work, and --container is refused without --compare or --tools (C14.2, C14.3)."""
+so its sessions are under -work, and a count that finds no session there or here writes nothing."""
 
 import datetime
 import importlib.util
@@ -96,7 +96,7 @@ class ContainerTest(unittest.TestCase):
             self.assertEqual(s["after"]["contexts"], [50_000, 60_000])
             self.assertEqual(s["before"]["contexts"], [])
 
-    def test_container_without_compare_or_tools_is_refused(self):
+    def test_a_container_with_no_session_is_no_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             empty = os.path.join(tmp, "empty")
             container = os.path.join(tmp, "container")
@@ -118,17 +118,7 @@ class ContainerTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(run.returncode, 2)
-            # A short, fixed report: argparse's usage text and the temp path differ by option and OS.
-            said = (
-                "unrecognized arguments"
-                if "unrecognized arguments" in run.stderr
-                else "another error"
-            )
-            self.assertTrue(
-                "--container needs --compare or --tools" in run.stderr,
-                "stderr lacks the sentence: " + said,
-            )
+            self.assertEqual(run.returncode, 3)
             self.assertFalse(os.path.exists(out))
 
 

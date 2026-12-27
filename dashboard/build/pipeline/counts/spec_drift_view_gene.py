@@ -5,7 +5,7 @@ from spec_drift_view_common import FINISHED, _quote
 
 
 # The gene's classes, one per commitment, in the order the page shows them.
-GENE_CLASSES = ("proved", "unproved", "unreplayable", "repair", "fails", "unbuilt", "spliced", "untranscribed")
+GENE_CLASSES = ("proved", "unproved", "unreplayable", "repair", "fails", "unchecked", "unbuilt", "spliced", "untranscribed")
 
 
 def _class(states):
@@ -16,7 +16,8 @@ def _class(states):
     for state, cls in (("proven", "proved"), ("unproven", "unproved"), ("skipped", "unreplayable"), ("repair", "repair")):
         if state in s:
             return cls
-    return "unbuilt"
+    # built only when every criterion is: one on an open Day, or left unticked, is still to come
+    return "unchecked" if s == {"unchecked"} else "unbuilt"
 
 
 def gene(plan, index, days):

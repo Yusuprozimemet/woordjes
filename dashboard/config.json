@@ -10,5 +10,6 @@
   "test_count": {"files": "^tests/[^/]*\\.test\\.js$", "test": "^ *(test|it)\\("},
   "code_under_tests": [],
   "counted_from": {},
-  "abilities": []
+  "abilities": [],
+  "driver": {"state": "../woordjes-run/state", "counter": "../agentic-workflow-driver/tooling/counts/driver-runs.py"}
 }
