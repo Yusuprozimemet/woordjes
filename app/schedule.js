@@ -247,7 +247,7 @@ function stop(state) {
 }
 
 // The form a pair's sentence wants: the text between its brackets, trimmed.
-function rightForm(link) {
+export function rightForm(link) {
   return link.sentence.slice(link.sentence.indexOf("[") + 1, link.sentence.indexOf("]")).trim();
 }
 

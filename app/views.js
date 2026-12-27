@@ -1,7 +1,7 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
-import { answerWord, INTERVALS, session } from "./schedule.js";
+import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, session } from "./schedule.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -86,7 +86,7 @@ function lineOf(link) {
 }
 
 // One pair of a group: two boxes with its kind written on the line between them.
-function pairView(link, byDutch) {
+function linkView(link, byDutch) {
   return `<div class="pair">${box(link.from, byDutch)}${lineOf(link)}${box(link.to, byDutch)}</div>`;
 }
 
@@ -112,12 +112,84 @@ export function groupView(name, data) {
   const group = data.groups.find((g) => g.name === name) ?? { name, words: [] };
   const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
   const { pairs, alone } = groupMap(group, data.links);
-  const drawn = pairs.map((link) => pairView(link, byDutch)).join("");
+  const drawn = pairs.map((link) => linkView(link, byDutch)).join("");
   const loose =
     alone.length > 0
       ? `<div class="alone">${alone.map((dutch) => box(dutch, byDutch)).join("")}</div>`
       : "";
   return `<button class="back" data-to="maps">Back</button><h2>${escape(name)}</h2>${drawn}${loose}`;
+}
+
+// The two words of a link side by side, each with its English and example, then its note. A word
+// the list does not hold has no English and no example.
+function sideBySide(link, byDutch) {
+  const side = (dutch) => {
+    const { word, english } = looks(dutch, byDutch);
+    const { example: text = "" } = word ?? {};
+    const shown = text === "" ? "" : `<p class="example" lang="nl">${escape(text)}</p>`;
+    return `<div class="side"><h3 lang="nl">${escape(dutch)}</h3><p class="english">${english}</p>${shown}</div>`;
+  };
+  const note = link.note ? `<p class="note">${escape(link.note)}</p>` : "";
+  return `<div class="both">${side(link.from)}${side(link.to)}</div>${note}`;
+}
+
+// One choice of the drill: a form and the word it is of. Both choices are written by this function.
+function choiceView(form, dutch) {
+  return `<button class="choice" data-to="choose" data-form="${escape(form)}"><span lang="nl">${escape(form)}</span> <span class="word" lang="nl">${escape(dutch)}</span></button>`;
+}
+
+// The drill on one pair: the sentence with its gap and the two forms in Dutch order. After the
+// answer, whether it was right, the whole sentence, both words side by side and Next.
+export function pairView(state, data) {
+  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
+  const link = data.links.find((l) => pairKey(l) === state.pairs[state.at]);
+  const form = rightForm(link);
+  const place = `<p class="place">Pair ${state.at + 1} of ${state.pairs.length}</p>`;
+  const message = state.message !== "" ? `<p class="message">${escape(state.message)}</p>` : "";
+  if (state.chosen === "") {
+    const gap = link.sentence.replace(/\[[^\]]*\]/, "____");
+    const choices = [
+      [form, link.from],
+      [link.other, link.to],
+    ]
+      .sort(([a], [b]) => a.localeCompare(b, "nl"))
+      .map(([f, dutch]) => choiceView(f, dutch))
+      .join("");
+    return `${place}<p class="sentence" lang="nl">${escape(gap)}</p>${message}${choices}`;
+  }
+  const verdict = state.chosen === form ? `Right: it is ${form}.` : `Not this one: it is ${form}.`;
+  const sentence = link.sentence.replace(/[[\]]/g, "");
+  return `${place}<p class="verdict">${escape(verdict)}</p><p class="sentence" lang="nl">${escape(sentence)}</p>${sideBySide(link, byDutch)}${message}<button class="next" data-to="nextPair">Next</button>`;
+}
+
+// The two words of a link as the Pairs screen writes them, each in lang="nl".
+function pairWords(link) {
+  return `<span lang="nl">${escape(link.from)}</span> – <span lang="nl">${escape(link.to)}</span>`;
+}
+
+// The Pairs screen: the pairs ready to compare with the button that starts it, then the pairs that
+// both fit (easy to confuse, with no sentence), each a button that opens the two side by side.
+export function pairsView(state, data, day) {
+  const { problem, progress } = state;
+  if (problem) return `<p class="problem">${escape(problem)}</p>`;
+  const ready = readyPairs(data, progress, day);
+  const readyText =
+    ready.length > 0
+      ? `<ul class="ready">${ready.map((link) => `<li>${pairWords(link)}</li>`).join("")}</ul><button class="compare" data-to="compare">Compare them</button>`
+      : `<p class="none">No pair is ready. A pair is ready when you know both words.</p>`;
+  const fits = data.links.filter((link) => link.kind === "easy to confuse" && !link.sentence);
+  const both =
+    fits.length > 0
+      ? `<h2>Both can fit</h2>${fits.map((link) => `<button class="both-pair" data-to="both" data-name="${escape(pairKey(link))}">${pairWords(link)}</button>`).join("")}`
+      : "";
+  return `<h2>Ready to compare</h2>${readyText}${both}`;
+}
+
+// The two words of a pair that both fit, side by side, and a button back to the Pairs screen.
+export function bothView(state, data) {
+  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
+  const link = data.links.find((l) => !l.sentence && pairKey(l) === state.name);
+  return `<button class="back" data-to="pairs">Back</button>${sideBySide(link, byDutch)}`;
 }
 
 // The box a Knew it leads to, written as the days it waits. The box does not depend on the day, so
