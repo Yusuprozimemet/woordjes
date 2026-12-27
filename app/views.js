@@ -2,6 +2,7 @@
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
 import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, today } from "./schedule.js";
+export { backupView } from "./backup-view.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
