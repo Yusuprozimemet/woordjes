@@ -262,3 +262,21 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
 - **Defect** D01.18 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no test pinned that a refused row ends the group before it, or that a row refused for its cell count ends none; C01.7's rows 8 to 11 now do.
 - **Defect** D01.19 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the only word linked to itself was a known word given once, so deleting either `from !== to` guard failed nothing; C01.9's rows 9 and 10 (`x,x` unknown, `c,c` again) now do.
 - **Defect** D01.20 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no repeated pair had another problem, so D01.16's rule was not pinned; C01.9's row 8 is now `a,c,synonym` and gives both strings.
+- **Track C's choices beyond the spec's words:** C01.10 and C01.11 are red today by the test's own
+  `app/check-words.js is not there` (it checks the file before it runs Node), not by Node's "cannot
+  find": Node's message holds an absolute path. Problems go to stderr, the counts to stdout. When
+  `words.csv` cannot be read, or gives a column problem (no word read), `groups.csv` and `links.csv`
+  are not checked, so that one problem does not print a line for every row of the other two; a
+  missing one still says `cannot be read`. With no argument it prints a usage line and exits 1, the
+  plan naming only 0 and 1. Each is pinned in C01.11. Not tested: a word file named other than
+  `words.csv` (the name printed is the given file's). Not checking groups and links without a word
+  list is pinned only by a crash: without that guard, the command throws.
+- **Hand-off to Track E:** `app/check-words.js` imports `node:fs`, `node:path` and `node:process`.
+  C01.15's check of "every `import` of `app/`" must leave this file, or `node:` imports, out:
+  the page never loads it.
+- **Defect** D01.21 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief asked for a usage line with no argument, beyond the spec, and no test checked it; C01.11 now does, with exit 1.
+- **Defect** D01.22 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 · catchable: track-reviewer · no case had two missing files, so skipping groups and links without a word list, and the order of `cannot be read` lines, were not pinned; C01.11's fourth case now is.
+- **Defect** D01.23 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief changed the spec's Red today (Node's "cannot find") to the test's own message without saying it is a departure; it is recorded above.
+- **Defect** D01.24 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief left a word file with a column problem checking groups and links against no words, a line for every row; they are not checked then, and C01.11's fifth case pins it.
+- **Defect** D01.25 — found: self · at: Track C diff · cause: implementation · made: Day 01 · catchable: self · the command built its counts line even with problems, reading `undefined` there; it builds it only when there are none.
+- **Defect** D01.26 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 01 · catchable: track-reviewer · C01.10's groups and links counts were both 2, so printing one in the other's place failed nothing; C01.10 now also reads `3 words, 1 groups, 2 links`.
