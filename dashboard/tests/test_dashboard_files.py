@@ -151,6 +151,16 @@ class FileMapTest(unittest.TestCase):
         self.assertEqual(home(m, "src/decide.py")[0]["label"], "src/")
         self.assertEqual([g["label"] for g in table() if "driver" in json.dumps(g.get("paths", []))], [])
 
+    def test_every_file_the_phone_loads_is_the_apps_code(self):
+        # The table named src/ alone, and the page said "the app's code (0)" of a project whose code is in app/.
+        groups, _ = files.load_table()
+        served = ["app/main.js", "index.html", "sw.js", "manifest.webmanifest", "icons/icon-192.png", "words/words.csv"]
+        for path in served:
+            with self.subTest(path=path):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, path)))
+                at = files.place(path, groups)
+                self.assertEqual(files.kind_of(path, groups[at] if at is not None else None), "code")
+
     def test_a_script_is_placed_by_the_table_and_its_test_follows_it(self):
         m = drawn(FILES)
         kinds = [k["key"] for k in m["kinds"]]

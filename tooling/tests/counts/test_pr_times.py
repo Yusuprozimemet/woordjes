@@ -229,7 +229,8 @@ class PrTimesTest(unittest.TestCase):
                  ("tooling/y", "x", "Intro.\n\nSize of change: area branch (`docs/`), light: documents only", "light"),
                  ("tooling/y", "x", BODY_A, "code"), ("tooling/y", "x", None, "code"),
                  ("tooling/y", "x", "A light touch.\nSize of change: short spec", "code"),
-                 ("tooling/spec-auditor-cases", "x", None, "code")]
+                 ("tooling/spec-auditor-cases", "x", None, "code"),
+                 ("tooling/recheck-before-the-close", "x", None, "code"), ("day-07/closest-words", "x", None, "code")]
         for head, title, body, kind in cases:
             with self.subTest(head=head, title=title, body=body):
                 self.assertEqual(pt.kind(dict(headRefName=head, title=title, body=body)), kind)
@@ -248,6 +249,13 @@ class PrTimesTest(unittest.TestCase):
                         kept, 435, names())
         self.assertEqual(rows, [{"number": 300, "mark": 2}, {"number": 434, "mark": 3},
                                 {"number": 500, "sessions": 1, "mark": 1}])
+
+    def test_a_kept_rows_kind_is_read_again_while_github_lists_it(self):
+        old = {"number": 300, "sessions": 1, "kind": "close"}  # past the 50 merged() lists: nothing to read it from
+        kept = {300: old, 500: {"number": 500, "sessions": 1, "kind": "close", "mark": 1}}
+        rows = self.pt().count([pull()], self.must_not_call("read_sessions"), self.must_not_call("ci_of"), kept, 435, names())
+        self.assertEqual([(row["number"], row["kind"]) for row in rows], [(300, "close"), (500, "code")])
+        self.assertEqual(rows[1]["mark"], 1)
 
     def test_a_background_command_with_no_end_notice_is_lost_not_timed(self):
         rows = self.count([pull()], [self.write("a.jsonl", transcript_a(without=(16,)))])
