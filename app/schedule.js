@@ -132,3 +132,80 @@ export function go(state, action, data) {
   }
   return state;
 }
+
+// The message of a save the phone refused. The card stays up, so the same answer can be sent again.
+const NOT_SAVED = "Not saved. The phone refused to store it.";
+
+// The presses: the taps that change a session. A problem leaves all of them out.
+const PRESSES = ["start", "turn", "knew", "didNot", "stop"];
+
+// The counts of a session that has answered nothing yet. A new object each time, so that no
+// session shares a count with another.
+const zeroCounts = () => ({ knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 });
+
+// The result of a move that is not a press: its screen, with the progress carried over. A
+// problem replaces the progress with null and keeps the problem, so no page shows a card of it.
+function carry(state, next) {
+  if (state.problem) return { ...next, progress: null, problem: state.problem };
+  return { ...next, progress: state.progress };
+}
+
+// The first card of a session, or the done screen when the day has no words to deal.
+function begin(state, data, day) {
+  const { progress } = state;
+  const cards = session(data, progress, day, { newPerDay: progress.settings.newPerDay });
+  if (cards.length === 0) return { screen: "done", of: 0, counts: zeroCounts(), progress };
+  const counts = zeroCounts();
+  return { screen: "card", cards, at: 0, side: "front", message: "", counts, progress };
+}
+
+// The counts after one saved answer: the answer, whether the word is due again tomorrow or later,
+// and whether the word was new to the progress.
+function tally(counts, progress, dutch, knew, next, day) {
+  const counted = { ...counts };
+  counted[knew ? "knew" : "didNot"] += 1;
+  counted[next.words[dutch].due === addDays(day, 1) ? "tomorrow" : "later"] += 1;
+  if (!progress.words?.[dutch]) counted.started += 1;
+  return counted;
+}
+
+// One answer to the card's word, on a back (no other screen has a side). The answer is saved before the next card comes up: when the
+// save is refused, or throws, the card stays up with the message and nothing is counted.
+function answer(state, knew, day, save) {
+  if (state.side !== "back") return state;
+  const { progress, cards, at, counts } = state;
+  const dutch = cards[at];
+  const next = answerWord(progress, dutch, knew, day);
+  let stored;
+  try {
+    stored = save(next) === true;
+  } catch {
+    stored = false;
+  }
+  if (!stored) return { ...state, message: NOT_SAVED };
+  const counted = tally(counts, progress, dutch, knew, next, day);
+  if (at + 1 === cards.length) {
+    return { screen: "done", of: cards.length, counts: counted, progress: next };
+  }
+  return { ...state, at: at + 1, side: "front", message: "", counts: counted, progress: next };
+}
+
+// Stopping ends the session where it stands: the number of cards, the counts so far and the progress.
+function stop(state) {
+  if (state.screen !== "card") return state;
+  return { screen: "done", of: state.cards.length, counts: state.counts, progress: state.progress };
+}
+
+// The screen after one tap. A press saves through `save`, which answers true when the progress
+// is stored; a problem leaves every press out. The day is passed in: this function reads no clock.
+export function act(state, action, data, day, save) {
+  if (state.problem && PRESSES.includes(action.to)) return state;
+  if (action.to === "practise") return carry(state, { screen: "practise" });
+  if (action.to === "start") return begin(state, data, day);
+  if (action.to === "turn") return state.screen === "card" ? { ...state, side: "back" } : state;
+  if (action.to === "knew" || action.to === "didNot") {
+    return answer(state, action.to === "knew", day, save);
+  }
+  if (action.to === "stop") return stop(state);
+  return carry(state, go(state, action, data));
+}
