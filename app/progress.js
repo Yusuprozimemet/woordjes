@@ -21,7 +21,8 @@ function isCard(card) {
     Number.isInteger(card.box) &&
     card.box >= 1 &&
     card.box <= 5 &&
-    isDay(card.due)
+    typeof card.due === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(card.due)
   );
 }
 
@@ -72,13 +73,13 @@ export function backupOf(progress, day) {
   const text = JSON.stringify({
     app: "woordjes",
     saved: day,
-    progress: { ...progress, version: 1 },
+    progress: JSON.parse(writeProgress(progress)),
   });
   return { name: `woordjes-${day}.json`, text };
 }
 
 // What a backup file holds, or the sentence that says why it is refused. Its progress is held to
-// what saved progress is held to, by readProgress.
+// what saved progress is held to, by readProgress, which refuses a missing one too.
 export function readBackup(text) {
   let value;
   try {
@@ -86,12 +87,7 @@ export function readBackup(text) {
   } catch {
     return { problem: notBackup };
   }
-  if (
-    !isObject(value) ||
-    value.app !== "woordjes" ||
-    !isDay(value.saved) ||
-    !("progress" in value)
-  ) {
+  if (!isObject(value) || value.app !== "woordjes" || !isDay(value.saved)) {
     return { problem: notBackup };
   }
   const read = readProgress(JSON.stringify(value.progress));

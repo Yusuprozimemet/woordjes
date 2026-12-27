@@ -140,6 +140,8 @@ test("C06.7: backup opens the Backup screen; pickBackup and keep change no progr
   assert.equal("picked" in kept, false, "keep leaves no picked");
 
   assert.deepEqual(act(today, { to: "pickBackup", text: goodText }, DATA, DAY, save), today);
+  const offScreen = { ...today, picked: good.picked };
+  assert.deepEqual(act(offScreen, { to: "keep" }, DATA, DAY, save), offScreen);
   assert.deepEqual(calls, [], "no save");
   assert.deepEqual(P, held());
 });
@@ -188,5 +190,7 @@ test("C06.8: replace saves the backup's progress once and gives Today, or keeps 
   assert.deepEqual(act(B, { to: "replace" }, DATA, DAY, none.save), B);
   const refusedPick = { ...B, picked: { problem: NOT_BACKUP } };
   assert.deepEqual(act(refusedPick, { to: "replace" }, DATA, DAY, none.save), refusedPick);
+  const offScreen = { screen: "today", topic: "", message: "", progress: P, picked };
+  assert.deepEqual(act(offScreen, { to: "replace" }, DATA, DAY, none.save), offScreen);
   assert.deepEqual(none.calls, []);
 });
