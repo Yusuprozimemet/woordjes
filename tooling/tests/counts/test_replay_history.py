@@ -77,6 +77,23 @@ class Classify(unittest.TestCase):
         self.assertEqual(self.state(gone, pre=True), ("not yet in force", "CliTest.test_gone not defined"))
         self.assertEqual(self.state(None, [("CliTest", "test_gone")])[0], "test weakened")
 
+    def test_a_check_that_fails_clean_before_the_close_is_not_yet_in_force(self):
+        # woordjes #57: Day 6's checks run a test file that #58 added, and six were called broken code
+        self.commit({"app.txt": "broken\nkeep\n"})
+        self.assertEqual(self.state(BREAK, pre=True)[0], "not yet in force")
+        self.commit({"tests/test_cli.py": "import unittest\n" + TEST.replace("pass", "self.fail()")})
+        self.assertEqual(self.state(None, [("CliTest", "test_a")])[0], "code broken")
+        self.assertEqual(self.state(None, [("CliTest", "test_a")], pre=True)[0], "not yet in force")
+
+    def test_a_check_that_cannot_see_its_break_before_the_close_is_not_yet_in_force(self):
+        # woordjes #45 to #50: fifteen checks of Day 5 were called weakened before the tests that see their breaks
+        blind = dict(BREAK, command=[sys.executable, "-c", "pass"])
+        self.assertEqual(self.state(blind, pre=True)[0], "not yet in force")
+
+    def test_a_near_miss_that_fails_before_the_close_is_not_yet_in_force(self):
+        self.assertEqual(self.state(dict(BREAK, passes=True)), ("code broken", "the near miss now fails"))
+        self.assertEqual(self.state(dict(BREAK, passes=True), pre=True), ("not yet in force", "the near miss now fails"))
+
     def test_edited_code_that_is_gone_no_longer_applies_and_before_the_close_is_not_yet_in_force(self):
         self.assertEqual(self.state(dict(BREAK, find="absent")), ("break no longer applies", "the find text occurs 0 times"))
         self.assertEqual(self.state(dict(BREAK, find="\n")), ("break no longer applies", "the find text occurs 2 times"))

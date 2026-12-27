@@ -30,7 +30,7 @@ Each check gets one state:
 - not runnable: no recorded arguments, `broken: none`, nothing to run, or break.py refused to run;
 - live only: `broken: none` under a criterion that names a variable ending in LIVE_CLI (the driver's
   DRIVER_LIVE_CLI), a check on an installed program that has no replay;
-- not yet in force: a merge before the day's close, where the named test or the edited code is not there yet.
+- not yet in force: a merge before the day's close, where a check would get one of the failing states above.
 
 A check is keyed by a hash of what it reads at the merge: the trees and files of READS (the
 tests, the app and what else they read), the file a break edits and the files the named test modules name under scripts/
@@ -240,30 +240,30 @@ def pinned(specs):
 def classify(entry, tests, report, worktree, sha, pre, env):
     """(state, detail) of one check at the worktree of sha; pre: the merge comes before the day's close.
     A check that holds has a detail only when it reported other than the spec's `broken:` line."""
-    missing = lambda why: ("not yet in force", why) if pre else ("test weakened", why)
+    unmet = lambda state, why: ("not yet in force" if pre else state, why)
     if entry is None and not tests:
         return "not runnable", "no test or break to replay"
     if entry is None:
         for cls, name in tests:
             if not ev.test_exists(sha, cls, name):
-                return missing(f"{cls}.{name} not defined")
+                return unmet("test weakened", f"{cls}.{name} not defined")
         names = [f"{test_module(sha, cls)}.{cls}.{name}" for cls, name in tests]
         run = subprocess.run([sys.executable, "-m", "unittest", *names], cwd=worktree, env=env,
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode == 0:
             return NEVER_BROKEN, "teeth unchecked: no broken: line"
-        return "code broken", ev.normal(run.stderr.strip().splitlines()[-1] if run.stderr.strip() else "failed")
+        return unmet("code broken", ev.normal(run.stderr.strip().splitlines()[-1] if run.stderr.strip() else "failed"))
     for arg in entry["command"]:
         m = DOTTED.match(arg)
         if m and not ev.test_exists(sha, m.group(3), m.group(4)):
-            return missing(f"{m.group(3)}.{m.group(4)} not defined")
+            return unmet("test weakened", f"{m.group(3)}.{m.group(4)} not defined")
     path = os.path.join(worktree, entry["file"])
     if not os.path.isfile(path):
-        return ("not yet in force" if pre else "break no longer applies"), f"{entry['file']} is gone"
+        return unmet("break no longer applies", f"{entry['file']} is gone")
     with open(path, "rb") as f:
         count = break_.occurrences(entry["find"], f.read())  # in the file's own line endings, as break.py runs it
     if count != 1:
-        return ("not yet in force" if pre else "break no longer applies"), f"the find text occurs {count} times"
+        return unmet("break no longer applies", f"the find text occurs {count} times")
     if entry.get("posix_only") and os.name == "nt":
         return "not applicable on this platform", "a POSIX-only break"
     command = [ev.bash(), *entry["command"][1:]] if entry["command"][0] == "bash" else entry["command"]
@@ -274,13 +274,13 @@ def classify(entry, tests, report, worktree, sha, pre, env):
     lines = (run.stdout + run.stderr).strip().splitlines() or [f"break.py exited {run.returncode}"]
     said = ev.normal(lines[-1].split(" → ", 1)[-1] if run.returncode == 0 else lines[0])
     if run.returncode == 1 and lines[0].startswith(ev.PASSED):
-        return ("holds", None) if entry.get("passes") else ("test weakened", said)
+        return ("holds", None) if entry.get("passes") else unmet("test weakened", said)
     if run.returncode == 0:
         if entry.get("passes"):
-            return "code broken", "the near miss now fails"
+            return unmet("code broken", "the near miss now fails")
         return "holds", None if report is None or said == ev.normal(report) else f"reported {said}"
     if "the check fails without the break" in lines[0]:
-        return "code broken", said
+        return unmet("code broken", said)
     return "not runnable", said
 
 
