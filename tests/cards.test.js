@@ -240,6 +240,14 @@ test("C05.11: with the front set to Dutch, the front shows the word and nothing 
     !english.includes('<h2 class="dutch"'),
     "the English front shows the word as a heading",
   );
+
+  const tricky = { ...data, words: [...data.words, word("a<b>&c", "x")] };
+  const odd = cardView(
+    cardState({ progress: dutchProgress, cards: ["a<b>&c"], at: 0, message: "Not saved." }),
+    tricky,
+  );
+  assert.ok(odd.includes(">a&lt;b&gt;&amp;c</h2>"), "the Dutch front does not escape the word");
+  assert.ok(odd.includes('<p class="message">Not saved.</p>'), "the Dutch front drops the message");
 });
 
 test("C04.11: the back lists the linked words as text, not as buttons", async () => {
