@@ -336,7 +336,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 14 15; do grep -rq "C05\.$i:" tests || { ech
   them, with `{ to: "today" }` resetting the topic, and no auditor read them after.
 - **The blind relabel of Phase 1** (Days 2 to 5, none relabelled at its own close; `relabel.py
   compare`'s lines are in the closing PR). Agree: Day 2 stage 19, cause 15, made 26 of 26; Day 3 30,
-  24, 35 of 35; Day 4 27, 24, 33 of 33; Day 5 42, 39, 44 of 54. Every tag is kept, by kind:
+  24, 35 of 35; Day 4 27, 24, 33 of 33; Day 5 42, 39, 44 of 54 (run before D05.55). Every tag is kept, by kind:
   - *Stage, rater `unclear`* (27): the audit's lines say what the spec lacked, not who found it, and
     the blind file strips `found:`; the tags are the audit's.
   - *Stage, `before_merge` against `before_code`* (D04.7, D05.14, D05.15): the driver reviewer found
@@ -448,3 +448,4 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 14 15; do grep -rq "C05\.$i:" tests || { ech
 - **Defect** D05.52 — found: track-reviewer · at: Track F diff · cause: process · made: Day 05 · catchable: self · The PR draft's `Oversized:` line gave the old and new tests' lengths (200, about 270) as diff lines; the diff's are 147 and 214.
 - **Defect** D05.54 — found: CI · at: Track F PR · cause: process · made: Day 05 · catchable: self · I read `specs/README.md`'s "a break under a replaced criterion needs neither" as true during the Day. CI's breaks replay checks them until the close ticks the replacement, so ten Day 4 breaks failed and were then retired.
 - **Defect** D05.53 — found: review · at: Track F breaks · cause: process · made: Day 05 · catchable: self · The first "today keeps the topic" break spread the whole state and failed on the group's `name`, not the topic; it was re-recorded to fail at the case with a topic.
+- **Defect** D05.55 — found: driver reviewer · at: close · cause: process · made: Day 05 · catchable: self · The close changed D03.15's and D03.18's causes in Day 3's Notes but left Day 3's notebook entry at "spec 6, environment 1"; `close-views.py` was not run again on Day 3, so the notebook disagreed with the Notes and the dashboard.

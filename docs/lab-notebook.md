@@ -41,9 +41,10 @@
   spec expected. All 12 criteria ticked: 11 `new`, each seen red on the code before its track, and one `hold`.
 - Breaks on purpose: 42, all recorded by the tracks with `break.py --record` in `specs/breaks/day-03.json`.
 - Defects: 35. auditor 5, spec-change PR 1, track-reviewer 24, review 4, driver reviewer 1.
-  Causes: process 18, implementation 10, spec 6, environment 1. Escapes: 0.
+  Causes: process 18, implementation 10, spec 7. Escapes: 0.
   Catchable earlier: 1 of 35 (D03.25 found by driver reviewer, catchable by track-reviewer).
-- Not a phase's last close: no blind relabel.
+- Not a phase's last close: no blind relabel. Relabelled blind at Day 5's close, the end of Phase 1:
+  D03.15 `environment` → `process`, D03.18 `process` → `spec`; the Causes line above is printed again.
 - Token figures: not recorded. The `dashboard-data` branch still does not exist on the remote.
 - By hand: not yet seen. The maintainer's look at the maps on the phone is not reported; the listener
   and `main.js`'s `actionOf` have no test, so that look is their only check.
@@ -78,9 +79,9 @@
   one `hold`.
 - Breaks on purpose: 52, all recorded by the tracks with `break.py --record` in `specs/breaks/day-05.json`,
   one of them C04.13's break moved onto Today; Track F pinned eleven of Day 4's at `e7021dc`.
-- **Defects:** 54. auditor 13, track-reviewer 30, review 7, break on purpose 1, driver reviewer 2, CI 1.
-  Causes: process 30, spec 14, implementation 10. Escapes: 11, from Day 01 (D05.1, D05.3, D05.4, D05.5, D05.6, D05.7, D05.8, D05.9, D05.10, D05.11), Day 04 (D05.2).
-  Catchable earlier: 11 of 54 (D05.14 found by driver reviewer, catchable by auditor; D05.15 found by driver reviewer, catchable by self; D05.26 found by review, catchable by self; D05.27 found by review, catchable by self; D05.33 found by review, catchable by self; D05.34 found by break on purpose, catchable by self; D05.35 found by review, catchable by track-reviewer; D05.46 found by review, catchable by track-reviewer; D05.49 found by review, catchable by self; D05.54 found by CI, catchable by self; D05.53 found by review, catchable by self).
+- **Defects:** 55. auditor 13, track-reviewer 30, review 7, break on purpose 1, driver reviewer 3, CI 1.
+  Causes: process 31, spec 14, implementation 10. Escapes: 11, from Day 01 (D05.1, D05.3, D05.4, D05.5, D05.6, D05.7, D05.8, D05.9, D05.10, D05.11), Day 04 (D05.2).
+  Catchable earlier: 12 of 55 (D05.14 found by driver reviewer, catchable by auditor; D05.15 found by driver reviewer, catchable by self; D05.26 found by review, catchable by self; D05.27 found by review, catchable by self; D05.33 found by review, catchable by self; D05.34 found by break on purpose, catchable by self; D05.35 found by review, catchable by track-reviewer; D05.46 found by review, catchable by track-reviewer; D05.49 found by review, catchable by self; D05.54 found by CI, catchable by self; D05.53 found by review, catchable by self; D05.55 found by driver reviewer, catchable by self).
 - The blind relabel of Phase 1 (Days 2 to 5): stage agreed on 118 of 148, cause on 102, made on 138.
   The rater put 36 brief and fixture faults under `implementation` where the Days put `process`, and
   could not place 27 audit lines without `found:`. Two tags changed (D03.15, D03.18); the rest kept,
@@ -90,7 +91,7 @@
   the phone, and the Assumed `change` events were not tried (no session had a browser); `main.js`
   has no test.
 - What Day 5 showed: the auditor's 13 and the driver reviewer's 2 on the spec held 11 escapes, 10
-  of them from Day 1, where the spec was written; the track-reviewer found 30 of 54, 15 of them on a
+  of them from Day 1, where the spec was written; the track-reviewer found 30 of 55, 15 of them on a
   brief. Five defects were code that moved a recorded break, four of them an earlier Day's, and one
   rule about replaced criteria (D05.54) cost Track F a CI round.
 
@@ -98,6 +99,6 @@
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 54, 15 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief |
 
 ## Retrospective
