@@ -74,7 +74,7 @@ export function readWords(text) {
   return { words, problems: sorted };
 }
 
-function rowOf(problem) {
+export function rowOf(problem) {
   return Number(/^row (\d+):/.exec(problem)?.[1] ?? 0);
 }
 
