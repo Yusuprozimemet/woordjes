@@ -128,14 +128,26 @@ const card = (cards) => ({
 test("C05.7: today counts the due words, the new words of the day, the boxes and the next group", async () => {
   const { today } = await load();
   assert.equal(typeof today, "function", "no today");
-  assert.deepEqual(today(data, progress, DAY, ""), ALL);
-  assert.deepEqual(today(data, progress, DAY, undefined), ALL);
+  assert.deepEqual(
+    today(data, progress, DAY, ""),
+    ALL,
+    'today with the topic "" counts every topic',
+  );
+  assert.deepEqual(
+    today(data, progress, DAY, undefined),
+    ALL,
+    "today with no topic counts every topic",
+  );
 });
 
 test("C05.7: today gives next null once every group's words are started", async () => {
   const { today } = await load();
   assert.equal(typeof today, "function", "no today");
-  assert.equal(today(data, started, DAY, "").next, null);
+  assert.equal(
+    today(data, started, DAY, "").next,
+    null,
+    "next is null once every group is started",
+  );
 });
 
 test("C05.8: chooseTopic narrows Today's counts to the topic, and the empty topic undoes it", async () => {
@@ -147,9 +159,9 @@ test("C05.8: chooseTopic narrows Today's counts to the topic, and the empty topi
     { screen: "today", topic: "Werk", message: "", progress },
     "chooseTopic narrows Today to Werk",
   );
-  assert.deepEqual(today(data, werk.progress, DAY, werk.topic), WERK);
+  assert.deepEqual(today(data, werk.progress, DAY, werk.topic), WERK, "today counts Werk's words");
   const huis = act(today0, { to: "chooseTopic", topic: "Huis" }, data, DAY, save);
-  assert.deepEqual(today(data, huis.progress, DAY, huis.topic), HUIS);
+  assert.deepEqual(today(data, huis.progress, DAY, huis.topic), HUIS, "today counts Huis's words");
   const undone = act(werk, { to: "chooseTopic", topic: "" }, data, DAY, save);
   assert.deepEqual(undone, today0, 'chooseTopic "" undoes the topic');
   assert.equal(calls.length, 0, "chooseTopic saves nothing");
