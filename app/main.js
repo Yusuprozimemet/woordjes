@@ -121,11 +121,10 @@ document.getElementById("app").addEventListener("change", async (event) => {
 });
 
 // A search typed in the Words screen's field moves the state at each key. Drawing replaces the field,
-// so the focus and the caret go back to its end (the spec's "The search keeps its focus"). While a
-// phone keyboard is still composing a word, the field is left alone; its compositionend sends it.
+// so the focus and the caret go back to its end (the spec's "The search keeps its focus").
 function typeSearch(event) {
   const el = event.target.closest('input[data-to="search"]');
-  if (el === null || event.isComposing) return;
+  if (el === null) return;
   state = act(state, { to: "search", text: el.value }, data, today(), save);
   draw();
   const field = document.querySelector('#app input[data-to="search"]');
@@ -135,7 +134,6 @@ function typeSearch(event) {
 }
 
 document.getElementById("app").addEventListener("input", typeSearch);
-document.getElementById("app").addEventListener("compositionend", typeSearch);
 
 // A page left open comes back on the new day's count. An open card is left as it is.
 document.addEventListener("visibilitychange", () => {
