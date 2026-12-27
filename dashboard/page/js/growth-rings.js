@@ -102,13 +102,17 @@ function rngDraw(R, get, onDay) {
   if (O.length) { el("path", { class: "bark", d: `M${f(lowEnd + 2.5)} ${LOW} Q${f(lowEnd + 12.5)} ${LOW + G.h / 2} ${f(lowEnd + 2.5)} ${LOW + G.h}` });
     el("text", { class: "t-end", x: 1195, y: LOW + G.h + 17, "text-anchor": "end" }, "bark · today"); }
 
-  // the two columns at the top right: the whole project by kind, inside the Days and outside; the narrower is 24 px
+  // the two columns at the top right: the whole project by kind, inside the Days and outside; the narrower is 24 px,
+  // or less where both columns and their labels (5.6 px a letter) would not fit side by side
   const sides = [[R.inside, `The ${n(R.inside.n_days, "Day", "Days")}`, "all", false], ...(R.out.lines ? [[R.out, "Outside any Day", "out", true]] : [])];
-  const x1 = Math.max(bark, 300) + 41.5, x2 = (x1 + 1196) / 2 - 4.4, narrow = Math.min(...sides.map(s => s[0].lines)) || 1;
+  const x1 = Math.max(bark, 300) + 41.5, narrow = Math.min(...sides.map(s => s[0].lines)) || 1;
+  const says = ([S]) => 12 + 5.6 * Math.max(0, ...S.k.filter(k => k[1]).map(([k, lines, share]) => `${RNG_NAME[k]} ${comma(lines)} · ${share}`.length));
+  const room = 1196 - x1 - sum(sides, says) - 12 * (sides.length - 1), unit = Math.min(24 / narrow, Math.max(10, room) / (sum(sides, s => s[0].lines) || 1));
+  const x2 = sides.length < 2 ? 1196 : Math.max(x1 + unit * sides[0][0].lines + says(sides[0]) + 12, Math.min((x1 + 1196) / 2 - 4.4, 1196 - unit * sides[1][0].lines - says(sides[1])));
   const ht = el("text", { class: "t-head", x: f(x1), y: 10 }, "The whole project ");
   el("tspan", { class: "t-note" }, `· ${n(R.drawn, "line", "lines")}, by what the file is`, ht);
   sides.forEach(([S, name, key, hatched], i) => {
-    const x = i ? x2 : x1, w = 24 * S.lines / narrow, right = x + w;
+    const x = i ? x2 : x1, w = Math.max(2, unit * S.lines), right = x + w;
     el("text", { class: "t-day", x: f(x), y: 28 }, name); el("text", { class: "t-lines", x: f(x), y: 40 }, `${comma(S.lines)} · ${S.share}`);
     const b = el("g", { class: hatched ? "b out" : "b", tabindex: 0, role: "img", "data-k": key, "aria-label": `${name}: ${n(S.lines, "line", "lines")} changed. ` + S.k.map(k => `${lower(RNG_NAME[k[0]])} ${k[2]}`).join(", ") });
     let y = G.up; const marks = [];

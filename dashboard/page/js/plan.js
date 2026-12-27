@@ -33,12 +33,23 @@ function planBar(m, box, tip, panel, forDays, resets) {
     if (!arms[s.arm]) arms[s.arm] = { x0: x, n: 0 };
     s.x = x; x += U; arms[s.arm].x1 = x; arms[s.arm].n++; prev = s.arm;
   });
+  // each arm's title stands over its arm's middle, about 6.1 px a letter. Where two would touch, the left one gives way
+  // as far as the picture's edge, and then the right one moves on; the right column starts clear of the last
+  const TITLE = { ref: n => `The original plan · ${n} commitments`, add: n => `Added later · ${n}`, off: n => `Criteria no commitment asks for · ${n}` };
+  const titles = [];
+  ["ref", "add", "off"].filter(a => arms[a]).forEach(a => {
+    const words = TITLE[a](arms[a].n), w = words.length * 6.1, last = titles[titles.length - 1];
+    let x0 = Math.max(0, (arms[a].x0 + arms[a].x1 - w) / 2);
+    if (last) {
+      const floor = titles.length > 1 ? titles[titles.length - 2].x0 + titles[titles.length - 2].w + 12 : 0;
+      last.x0 = Math.max(floor, Math.min(last.x0, x0 - 12 - last.w)); x0 = Math.max(x0, last.x0 + last.w + 12);
+    }
+    titles.push({ words, w, x0 });
+  });
+  const titled = titles.length ? titles[titles.length - 1].x0 + titles[titles.length - 1].w : 0;
   // the right column's title is wider than its bars: the picture is as wide as the title needs
-  const PER = "Criteria in force per Day", SX = x + 40, W = Math.max(x + 128, SX - 18 + PER.length * 6.8 + 6), SW = 2.5, maxN = Math.max(1, ...slots.filter(s => s.arm === "ref").map(s => s.n));
-  const mid = a => (arms[a].x0 + arms[a].x1) / 2;
-  if (arms.ref) el("text", { x: mid("ref"), y: 14, "text-anchor": "middle", class: "strong" }, `The original plan · ${arms.ref.n} commitments`);
-  if (arms.add) el("text", { x: mid("add"), y: 14, "text-anchor": "middle", class: "strong" }, `Added later · ${arms.add.n}`);
-  if (arms.off) el("text", { x: mid("off"), y: 14, "text-anchor": "middle", class: "strong" }, `Criteria no commitment asks for · ${arms.off.n}`);
+  const PER = "Criteria in force per Day", SX = Math.max(x + 40, titled + 12 + 18), W = Math.max(SX + 88, SX - 18 + PER.length * 6.8 + 6), SW = 2.5, maxN = Math.max(1, ...slots.filter(s => s.arm === "ref").map(s => s.n));
+  titles.forEach(t => el("text", { x: +(t.x0 + t.w / 2).toFixed(1), y: 14, "text-anchor": "middle", class: "strong" }, t.words));
   el("text", { x: SX - 18, y: 14, class: "strong" }, PER);
   RW.forEach(d => el("line", { x1: X0, x2: SX + 84, y1: rowY(d) - 3, y2: rowY(d) - 3, stroke: "var(--c-out)", "stroke-width": 1, "stroke-dasharray": "4 3" }));
 

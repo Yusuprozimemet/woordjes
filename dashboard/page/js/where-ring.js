@@ -63,7 +63,6 @@ function ringDraw(W, get, onDay, press) {
   fig.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   fig.setAttribute("aria-label", `The plan as a ring read clockwise from the top: ${n(W.numbered, "Day", "Days")} in ${n(W.phases.length, "phase", "phases")}, ${W.closed} closed. Now: ${where}. Next step: ${W.next_step}`);
   el("path", { class: "start", d: `M${CX - 4}.0 ${CY - 125}.0 l0 12 l8 -6 z` });
-  el("text", { class: "t-sub", x: CX, y: 13, "text-anchor": "middle" }, "start");
   const groups = [], labels = [];
   const group = (k, extra) => { const g = el("g", Object.assign({ class: "b", tabindex: 0, role: "img", "aria-label": said(k), "data-k": k }, extra || {})); groups.push(g); return g; };
   // the phases: an arc outside their Days, and their name beside it
@@ -107,6 +106,8 @@ function ringDraw(W, get, onDay, press) {
   });
   // where the work stands: in the middle of the Day in progress, or before the first Day not finished
   const na = W.now.day != null ? mid(W.now.slot) : gateAt(W.now.slot), ng = group("now", { transform: `rotate(${na.toFixed(2)} ${CX} ${CY})` });
+  // "start" stands over the ring's top, or inside the ring under the hand's end and a stop's bar when the hand's pin is there
+  el("text", { class: "t-sub", x: CX, y: Math.min(na, 360 - na) < 10 ? 91 : 13, "text-anchor": "middle" }, "start");
   el("rect", { class: "hit", x: CX - 9, y: "2.0", width: 18, height: "72.0", rx: 4 }, null, ng);
   el("path", { class: "hand", d: `M${CX} 17.0 V70.0` }, null, ng);
   el("path", { class: "pin", d: `M${CX - 6.5} 5.0 h13 l-6.5 11 z` }, null, ng);

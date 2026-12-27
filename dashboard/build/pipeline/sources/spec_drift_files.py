@@ -135,9 +135,27 @@ def ring(sizes, x, y):
     """Dots on a circle under a label at y, the first at the top: the dots, and the circle (cy, r, bottom)."""
     around = max(14.0, sum(2 * r + GAP for r in sizes) / (2 * math.pi))
     cy = y + 20 + around
-    turn = 2 * math.pi / max(1, len(sizes))
-    dots = [(x + around * math.sin(k * turn), cy - around * math.cos(k * turn), r) for k, r in enumerate(sizes)]
+    # each dot takes as much of the circle as it is wide, so a long file's dot does not run into the next one
+    turn, dots, at = 2 * math.pi / max(1.0, sum(2 * r + GAP for r in sizes)), [], 0.0
+    for k, r in enumerate(sizes):
+        at += r + GAP + sizes[k - 1] if k else 0.0
+        dots.append((x + around * math.sin(at * turn), cy - around * math.cos(at * turn), r))
     return dots, dict(cy=round(cy, 1), r=round(around + 13, 1), bottom=cy + around + 31)
+
+
+def ring_place(sizes, at, bottoms):
+    """Where a ring stands, (x, y): under its own column, moved left to clear its zone's last column where the zone
+    has the room, and below every column its circle would reach."""
+    around = ring(sizes, 0, 0)[1]["r"]
+    zone = {k: c for k, c in COLUMNS.items() if c["zone"] == COLUMNS[at]["zone"]}
+    left = {k: c["x"] - c.get("w", WIDTH) / 2 for k, c in zone.items()}
+    right = {k: c["x"] + c.get("w", WIDTH) / 2 for k, c in zone.items()}
+    x, last = COLUMNS[at]["x"], max(left.values())
+    if at != max(left, key=left.get):
+        x = max(min(x, last - 6 - around), min(x, min(left.values()) + around))
+    under = [bottoms[k] for k in zone
+             if bottoms[k] is not None and left[k] < x + around + 5.9 and x - around - 5.9 < right[k]]
+    return x, max(under) + RING_GAP if under else FIRST_Y
 
 
 def load_table(path=TABLE):
@@ -225,16 +243,16 @@ def file_map(counts, groups, head=None, why=None, briefs=None):
         mine = sorted(members[i], key=lambda j: (-files[j][1], files[j][0]))
         sizes, below = [radius(files[j][1]) for j in mine], bottoms[g["at"]]
         if g.get("ring"):
-            y = FIRST_Y if below is None else below + RING_GAP
-            dots, plasmid = ring(sizes, col["x"], y)
-            plasmid.update(x=col["x"])
+            x, y = ring_place(sizes, g["at"], bottoms)
+            dots, plasmid = ring(sizes, x, y)
+            plasmid.update(x=round(x, 1))
             bottom = plasmid.pop("bottom")
         else:
             y = FIRST_Y if below is None else below + GROUP_GAP
             dots, bottom = hang(sizes, col["x"], y, col.get("w", WIDTH))
         bottoms[g["at"]] = bottom
         drawn[i] = dict(label=g["label"], what=g["what"], at=RING_AT if g.get("ring") else col["at"],
-                        zone=col["zone"], ring=bool(g.get("ring")), x=col["x"], y=round(y, 1), files=len(mine),
+                        zone=col["zone"], ring=bool(g.get("ring")), x=plasmid["x"] if g.get("ring") else col["x"], y=round(y, 1), files=len(mine),
                         folder=g["label"] in g.get("paths", ()),  # a folder that places itself, under its own name
                         lines=sum(files[j][1] for j in mine),
                         dots=[[j, round(cx, 1), round(cy, 1), round(r, 1)] for j, (cx, cy, r) in zip(mine, dots)])
