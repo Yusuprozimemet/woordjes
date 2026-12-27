@@ -337,7 +337,7 @@ def sample(n, sha, subject, mode, items, known, pre_of, jobs=1, moves=None, spli
                "sample": mode, "day": day, "criterion": cid, "check": what, "platform": PLATFORM}
         rows.append(row)
         if moved:
-            row.update(state="break no longer applies", detail="its paths moved: " + ", ".join(moved))
+            row.update(state="not yet in force" if pre else "break no longer applies", detail=f"its paths moved: {', '.join(moved)}")
         elif entry is None and what == "none" and live:
             row.update(state="live only", detail=f"broken: none; the criterion names {live}")
         elif entry is None and what != "tests":
