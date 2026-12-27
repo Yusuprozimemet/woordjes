@@ -70,8 +70,21 @@ test("C07.8: the Words screen lists every word with its box and the day it is du
   const { wordsView } = await load("wordsView");
   const state = opened();
   assert.equal(state.screen, "words", "the words action does not open the Words screen");
+  const rows = texts(wordsView(state, DATA, DAY), "word-row");
+  const row = (dutch) => rows.find((text) => text.startsWith(`${dutch} `));
+  assert.equal(
+    row("huis"),
+    "huis house Box 3 due 2 Jan",
+    "a later due day is not its day and month",
+  );
+  assert.equal(
+    row("lopen"),
+    "lopen to walk Box 2 due today",
+    "a word due earlier is not due today",
+  );
+  assert.equal(row("weg"), "weg road New not started", "a new word is not New and not started");
   assert.deepEqual(
-    texts(wordsView(state, DATA, DAY), "word-row"),
+    rows,
     [
       "huis house Box 3 due 2 Jan",
       "café coffee house Box 1 due today",
@@ -108,9 +121,14 @@ test("C07.9: a search keeps the words whose Dutch or English holds the text", as
   assert.deepEqual(dutchOf(findWords(WORDS, "cafe")), ["café"], "cafe does not find café");
   assert.deepEqual(dutchOf(findWords(WORDS, "CAFÉ")), ["café"], "the search minds case or accents");
   assert.deepEqual(
-    dutchOf(findWords(WORDS, "  BICYC ")),
+    dutchOf(findWords(WORDS, "bicyc")),
     ["fiets"],
-    "the search does not look in the English, or keeps the spaces",
+    "the search does not look in the English",
+  );
+  assert.deepEqual(
+    dutchOf(findWords(WORDS, "  fiets ")),
+    ["fiets"],
+    "the search keeps the spaces around it",
   );
   assert.deepEqual(
     dutchOf(findWords(WORDS, "o")),
@@ -130,11 +148,33 @@ test("C07.9: a search keeps the words whose Dutch or English holds the text", as
   const none = wordsView(search("xyz"), DATA, DAY);
   assert.deepEqual(texts(none, "word-row"), [], "a search that finds nothing shows a word");
   assert.ok(none.includes("No word matches."), "a search that finds nothing does not say so");
+  const field = /<input type="search"[^>]* data-to="search"[^>]* value="cafe">/;
+  assert.match(
+    wordsView(search("cafe"), DATA, DAY),
+    field,
+    "the screen has no field with the search",
+  );
+  const today = { screen: "today", topic: "", message: "", progress: PROGRESS };
+  const elsewhere = act(today, { to: "search", text: "cafe" }, DATA, DAY, save);
+  assert.deepEqual(elsewhere, today, "the search changes a screen other than Words");
 });
 
 test("C07.10: the words missed three times or more are above the list, most first", async () => {
   const { wordsView } = await load("wordsView");
   const html = wordsView(opened(), DATA, DAY);
+  const missed = texts(html, "missed-word").map((text) => text.split(" ")[0]);
+  const atLeastThree = ["boom", "café", "lopen", "zee"];
+  assert.deepEqual(
+    [...missed].sort(),
+    atLeastThree,
+    "the missed words are not those with 3 or more",
+  );
+  assert.deepEqual(missed, ["boom", "café", "zee", "lopen"], "the missed words are not most first");
+  assert.ok(html.includes('<p class="notes">Say ka-fee.</p>'), "a missed word has no notes");
+  assert.ok(
+    !html.includes('<p class="notes"></p>'),
+    "a missed word without notes has an empty one",
+  );
   assert.deepEqual(
     texts(html, "missed-word"),
     [
