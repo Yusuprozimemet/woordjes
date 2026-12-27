@@ -76,12 +76,32 @@ class Classify(unittest.TestCase):
         self.assertEqual(self.state(gone), ("test weakened", "CliTest.test_gone not defined"))
         self.assertEqual(self.state(gone, pre=True), ("not yet in force", "CliTest.test_gone not defined"))
         self.assertEqual(self.state(None, [("CliTest", "test_gone")])[0], "test weakened")
+        self.assertEqual(self.state(None, [("CliTest", "test_gone")], pre=True)[0], "not yet in force")
+
+    def test_a_check_that_fails_clean_before_the_close_is_not_yet_in_force(self):
+        # woordjes #57: Day 6's checks run a test file that #58 added, and six were called broken code
+        self.commit({"app.txt": "broken\nkeep\n"})
+        self.assertEqual(self.state(BREAK, pre=True)[0], "not yet in force")
+        self.commit({"tests/test_cli.py": "import unittest\n" + TEST.replace("pass", "self.fail()")})
+        self.assertEqual(self.state(None, [("CliTest", "test_a")])[0], "code broken")
+        self.assertEqual(self.state(None, [("CliTest", "test_a")], pre=True)[0], "not yet in force")
+
+    def test_a_check_that_cannot_see_its_break_before_the_close_is_not_yet_in_force(self):
+        # woordjes #45 to #50: five checks of Day 5, on fifteen rows, were called weakened before
+        # the tests that see their breaks were there
+        blind = dict(BREAK, command=[sys.executable, "-c", "pass"])
+        self.assertEqual(self.state(blind, pre=True)[0], "not yet in force")
+
+    def test_a_near_miss_that_fails_before_the_close_is_not_yet_in_force(self):
+        self.assertEqual(self.state(dict(BREAK, passes=True)), ("code broken", "the near miss now fails"))
+        self.assertEqual(self.state(dict(BREAK, passes=True), pre=True), ("not yet in force", "the near miss now fails"))
 
     def test_edited_code_that_is_gone_no_longer_applies_and_before_the_close_is_not_yet_in_force(self):
         self.assertEqual(self.state(dict(BREAK, find="absent")), ("break no longer applies", "the find text occurs 0 times"))
         self.assertEqual(self.state(dict(BREAK, find="\n")), ("break no longer applies", "the find text occurs 2 times"))
         self.assertEqual(self.state(dict(BREAK, file="gone.txt")), ("break no longer applies", "gone.txt is gone"))
         self.assertEqual(self.state(dict(BREAK, find="absent"), pre=True)[0], "not yet in force")
+        self.assertEqual(self.state(dict(BREAK, file="gone.txt"), pre=True)[0], "not yet in force")
 
     def test_a_posix_only_break_is_not_applicable_on_windows_and_runs_elsewhere(self):
         want = "not applicable on this platform" if os.name == "nt" else "holds"
@@ -163,6 +183,8 @@ class Classify(unittest.TestCase):
         self.assertEqual([r["state"] for r in rows], ["holds", "break no longer applies"])
         self.assertEqual(rows[0].get("detail"), None)
         self.assertEqual(rows[1].get("detail"), "its paths moved: app.txt -> driver/app.txt")
+        early = rh.sample(5, sha, "Merge pull request #9 from me/x", "day", items[1:], {}, {"01": 6})
+        self.assertEqual(early[0]["state"], "not yet in force")  # the day closes at 6, after this merge
 
     def test_a_pinned_freeze_whose_paths_moved_is_left_to_the_close_s_replay(self):
         # pinned (`at`) first, as track-breaks.py reads it: its own commit says more than a later one
