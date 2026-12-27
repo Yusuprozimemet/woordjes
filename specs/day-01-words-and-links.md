@@ -64,86 +64,151 @@ sentence, other }`. A problem is one string.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C01.1 **new** — `readWords` on bytes that start with a byte-order mark, end their lines with
+- [x] C01.1 **new** — `readWords` on bytes that start with a byte-order mark, end their lines with
       CRLF, hold the columns in another order and one unknown column, gives the same words as the
       plain file, with no problem. Red today: `app/words.js` does not exist.
       Test: `C01.1:`
       Plan: P05 "columns are found by name, in any order"
-- [ ] C01.2 **new** — A quoted cell keeps its commas, its doubled quotes as one quote each, and its
+      Evidence: `grep -c "C01.1:" tests/words.test.js` (#9); `npm test` (#9); seen red first on `0b753a3`'s code: AssertionError [ERR_ASSERTION]: no file of app/ to read (#9).
+      broken: readWords keeps the byte-order mark → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#9)
+- [x] C01.2 **new** — A quoted cell keeps its commas, its doubled quotes as one quote each, and its
       line break; the row after it has the next number. Red today: no `app/words.js`.
       Test: `C01.2:`
       Plan: P06 "commas and line breaks inside quotes"
-- [ ] C01.3 **new** — A file with an empty `Dutch`, an `English` of spaces only, a repeated `Dutch`
+      Evidence: `grep -c "C01.2:" tests/words.test.js` (#9); `npm test` (#9); seen red first on `0b753a3`'s code: AssertionError [ERR_ASSERTION]: no file of app/ to read (#9).
+      broken: a doubled quote stays doubled → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#9)
+      broken: a blank line is read as a row → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#9)
+- [x] C01.3 **new** — A file with an empty `Dutch`, an `English` of spaces only, a repeated `Dutch`
       and a row one cell short gives exactly those four problems, in row order, as the table above
       writes them. `Huis` and `huis` are two words. Red today: no `app/words.js`.
       Test: `C01.3:`
       Plan: P07 "refuses a row with an empty `Dutch` or `English` cell and a `Dutch` cell seen in an earlier row"
-- [ ] C01.4 **new** — A missing `English` column, a `Dutch` column there twice, a quote never closed
+      Evidence: `grep -c "C01.3:" tests/words.test.js` (#9); `npm test` (#9); seen red first on `0b753a3`'s code: AssertionError [ERR_ASSERTION]: no file of app/ to read (#9).
+      broken: Huis and huis are one word → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#9)
+- [x] C01.4 **new** — A missing `English` column, a `Dutch` column there twice, a quote never closed
       and an empty file (`column Dutch is missing`, `column English is missing`) each give their
       problem and no exception. Red today: no `app/words.js`.
       Test: `C01.4:`
       Plan: P07 "naming the row's number"
-- [ ] C01.5 **new** — No file of `app/` but `main.js` holds `Date.now`, `new Date()`, `document.`,
+      Evidence: `grep -c "C01.4:" tests/words.test.js` (#9); `npm test` (#9); seen red first on `0b753a3`'s code: AssertionError [ERR_ASSERTION]: no file of app/ to read (#9).
+      broken: an open quote is read as a row → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#9)
+- [x] C01.5 **new** — No file of `app/` but `main.js` holds `Date.now`, `new Date()`, `document.`,
       `window.`, `localStorage` or `fetch(`; the test fails when it finds no file to read. Red
       today: there is no `app/`.
       Test: `C01.5:`
       Plan: P03 "No file of `app/` except `main.js` reads the clock, the page or the storage"
-- [ ] C01.6 **new** — `readGroups` gives the groups in the file's order, and each group's words in
+      Evidence: `grep -c "C01.5:" tests/words.test.js` (#9); `npm test` (#9); seen red first on `0b753a3`'s code: AssertionError [ERR_ASSERTION]: no file of app/ to read (#9).
+      broken: words.js reads the page → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#9)
+- [x] C01.6 **new** — `readGroups` gives the groups in the file's order, and each group's words in
       the file's order. Red today: `app/links.js` does not exist.
       Test: `C01.6:`
       Plan: N01 "puts a word in at most one group"
-- [ ] C01.7 **new** — An unknown word, a word in two groups and a group that starts again each give
+      Evidence: `grep -c "C01.6:" tests/links.test.js` (#10); `npm test` (#10); seen red first on `88a8eca`'s code: AssertionError [ERR_ASSERTION]: app/links.js cannot be loaded: ERR_MODULE_NOT_FOUND (#10).
+      broken: groups come last first → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+- [x] C01.7 **new** — An unknown word, a word in two groups and a group that starts again each give
       the table's string. Red today: no `app/links.js`.
       Test: `C01.7:`
       Plan: N03 "a word in two groups"
-- [ ] C01.8 **new** — `readLinks` gives one link of each of the four kinds with its six fields; a
+      Evidence: `grep -c "C01.7:" tests/links.test.js` (#10); `npm test` (#10); seen red first on `88a8eca`'s code: AssertionError [ERR_ASSERTION]: app/links.js cannot be loaded: ERR_MODULE_NOT_FOUND (#10).
+      broken: a group starts again unrefused → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: a refused row names no word → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: a refused row ends no group → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: readGroups drops the table's problems → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+- [x] C01.8 **new** — `readLinks` gives one link of each of the four kinds with its six fields; a
       file without the `Sentence` and `Other` columns reads them as empty. Red today: no
       `app/links.js`.
       Test: `C01.8:`
       Plan: N02 "`Kind` is `opposite`, `same root`, `similar` or `easy to confuse`"
-- [ ] C01.9 **new** — An unknown word in `From` and one in `To`, an unknown kind, a pair given again
+      Evidence: `grep -c "C01.8:" tests/links.test.js` (#10); `npm test` (#10); seen red first on `88a8eca`'s code: AssertionError [ERR_ASSERTION]: app/links.js cannot be loaded: ERR_MODULE_NOT_FOUND (#10).
+      broken: Sentence reads the Other column → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+- [x] C01.9 **new** — An unknown word in `From` and one in `To`, an unknown kind, a pair given again
       the other way round with another kind, and a word linked to itself each give the table's
       string. Red today: no `app/links.js`.
       Test: `C01.9:`
       Plan: N03 "an unknown `Kind` and a pair given twice"
-- [ ] C01.10 **new** — In a folder the test writes, `node app/check-words.js <folder>/words.csv`
+      Evidence: `grep -c "C01.9:" tests/links.test.js` (#10); `npm test` (#10); seen red first on `88a8eca`'s code: AssertionError [ERR_ASSERTION]: app/links.js cannot be loaded: ERR_MODULE_NOT_FOUND (#10).
+      broken: a pair the other way round is new → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: a refused row names no pair → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: a row with a problem is not checked for its pair → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: a word linked to itself is named twice → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+      broken: readLinks drops the table's problems → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#10)
+- [x] C01.10 **new** — In a folder the test writes, `node app/check-words.js <folder>/words.csv`
       reads the two files beside it, prints `3 words, 2 groups, 2 links` and nothing else, and
       exits 0. Red today: Node cannot find `app/check-words.js`.
       Test: `C01.10:`
       Plan: P08 "exits 0 and prints the counts"
-- [ ] C01.11 **new** — With a problem in each file it prints every one, each after its file's name
+      Evidence: `grep -c "C01.10:" tests/check-words.test.js` (#11); `npm test` (#11); seen red first on `5c66b33`'s code: AssertionError [ERR_ASSERTION]: app/check-words.js is not there (#11).
+      broken: the groups count read from the links → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+- [x] C01.11 **new** — With a problem in each file it prints every one, each after its file's name
       (`links.csv: row 4: unknown Kind "synonym"`), prints no counts, and exits 1. A file that is
       not there prints `groups.csv: cannot be read` and exits 1. Red today: no `app/check-words.js`.
       Test: `C01.11:`
       Plan: P07 "names each refused row by its number and exits 1"
-- [ ] C01.12 **new** — `node scripts/import-graphs.js <graphs.md> <folder>` on a graph written in the
+      Evidence: `grep -c "C01.11:" tests/check-words.test.js` (#11); `npm test` (#11); seen red first on `5c66b33`'s code: AssertionError [ERR_ASSERTION]: app/check-words.js is not there (#11).
+      broken: the word list's problems not printed → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: a problem without its file's name → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: a missing file read as empty → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: a row problem stops the other files' check → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: a column problem still checks the others → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: problems on stdout → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: exit 0 on problems → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+      broken: the usage line on stdout → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#11)
+- [x] C01.12 **new** — `node scripts/import-graphs.js <graphs.md> <folder>` on a graph written in the
       test writes the exact `groups.csv` and `links.csv` beside it, by the rules under "The import".
       The graph holds each case those rules name. Red today: no `scripts/import-graphs.js`.
       Test: `C01.12:`
       Plan: N02 "are made once, by a script, from the maintainer's Mermaid graphs"
-- [ ] C01.13 **new** — The check of C01.10 passes on the repository's own `words/words.csv`. The test
+      Evidence: `grep -c "C01.12:" tests/import-graphs.test.js` (#12); `npm test` (#12); seen red first on `012ad98`'s code: AssertionError [ERR_ASSERTION]: scripts/import-graphs.js is not there (#12).
+      broken: a ghost box puts its word in the group → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: easy to confuse does not win over the first kind → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: CRLF lines keep their carriage return → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: the folder is made before a refusal → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: a Note keeps its &amp; → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: a group's heading keeps its &amp; → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: a blank line in a graph is refused → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: a quotation mark in a cell is not doubled → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+      broken: three arguments are taken → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+- [x] C01.13 **new** — The check of C01.10 passes on the repository's own `words/words.csv`. The test
       asserts exit 0 and the line's form, not its numbers, so that a longer list does not fail it;
       Verify holds the numbers of this close. Red today: there is no `words/`.
       Test: `C01.13:`
       Plan: P01 "The words come from one file in the repository"; P07 "A bad word file cannot merge"
-- [ ] C01.14 **new** — `countsView({ words: 636, groups: 70, links: 121 })` gives text holding
+      Evidence: `grep -c "C01.13:" tests/check-words.test.js` (#12); `npm test` (#12); seen red first on `012ad98`'s code: AssertionError [ERR_ASSERTION]: words/words.csv is not there (#12).
+      broken: a link of an unknown kind in the repository's own links → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#12)
+- [x] C01.14 **new** — `countsView({ words: 636, groups: 70, links: 121 })` gives text holding
       `636 words, 70 groups, 121 links`; `problemView` gives the problem it is handed, with `<`, `&`
       and `"` escaped. Red today: `app/views.js` does not exist.
       Test: `C01.14:`
       Plan: P04 "a screen is a function from the state to text"
-- [ ] C01.15 **new** — `node scripts/site.js <folder>` copies the app's files, and in the copy every
+      Evidence: `grep -c "C01.14:" tests/views.test.js` (#16); `npm test` (#16); seen red first on `4102b8b`'s code: AssertionError [ERR_ASSERTION]: app/views.js cannot be loaded: ERR_MODULE_NOT_FOUND (#16).
+      broken: countsView swaps groups and links → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#16)
+      broken: & is escaped after the others → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#16)
+      broken: > is not escaped → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#16)
+- [x] C01.15 **new** — `node scripts/site.js <folder>` copies the app's files, and in the copy every
       path that `index.html` names, every `import` of `app/` and every file `main.js` fetches is
       there. None starts with `/` or names another host. Red today: no `scripts/site.js`.
       Test: `C01.15:`
       Plan: P09 "The files in the repository are the files the phone loads"
-- [ ] C01.16 **new** — `dashboard.yml` runs `node scripts/site.js site` and builds the dashboard to
+      Evidence: `grep -c "C01.15:" tests/site.test.js` (#16); `npm test` (#16); seen red first on `4102b8b`'s code: AssertionError [ERR_ASSERTION]: scripts/site.js is not there (#16).
+      broken: site.js reads the current directory → AssertionError [ERR_ASSERTION]: site.js failed (#16)
+      broken: site.js copies no word list → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#16)
+      broken: the usage line exits 0 → AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: (#16)
+      broken: main.js fetches from the host's root → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#16)
+      broken: main.js imports by an absolute path → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#16)
+      broken: index.html loads the script from the host's root → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#16)
+- [x] C01.16 **new** — `dashboard.yml` runs `node scripts/site.js site` and builds the dashboard to
       `site/dashboard/index.html`; nothing in it still builds to `site/index.html`. Red today: it
       builds to `site/index.html`.
       Test: `C01.16:`
       Plan: P10 "the app at the address itself and the dashboard under `/dashboard/`"
-- [ ] C01.17 **hold** — `package.json` has no `dependencies` and `npm test` is `node --test`
+      Evidence: `grep -c "C01.16:" tests/dashboard-workflow.test.js` (#16); `npm test` (#16); seen red first on `4102b8b`'s code: AssertionError [ERR_ASSERTION]: dashboard.yml builds to site/index.html (#16).
+      broken: the dashboard is built to the site's root → AssertionError [ERR_ASSERTION]: dashboard.yml builds to site/index.html (#16)
+      broken: nothing makes site/dashboard → AssertionError [ERR_ASSERTION]: nothing makes site/dashboard, and the build does not (#16)
+- [x] C01.17 **hold** — `package.json` has no `dependencies` and `npm test` is `node --test`
       (`tests/package.test.js`, there today). To break: add a dependency to `package.json`.
       Plan: P02 "`package.json` has no `dependencies`, and there is no build step"
+      Evidence: `grep -c "has no dependencies" tests/package.test.js` (#1); `npm test` (#16).
+      broken: package.json has a dependency → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#16)
 
 ## The import
 
@@ -341,10 +406,37 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
 - **Defect** D01.38 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief asked for a usage line beyond the spec with no test, as Track C's did (D01.21); C01.15's second test pins it.
 - **Defect** D01.39 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief's page showed `<name> cannot be read` without the colon and checked groups and links after a column problem, both unlike `app/check-words.js`; it now follows it.
 - **Defect** D01.40 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief changed the spec's Red today to the tests' messages without saying so, as D01.23; recorded above.
-- **Defect** D01.41 — found: track-reviewer · at: Track E brief · cause: spec · made: Day 01 · catchable: spec-auditor · the spec's Note has Track E edit `CLAUDE.md`, which a driver's session may not; recorded above as a departure and a hand-off.
+- **Defect** D01.41 — found: track-reviewer · at: Track E brief · cause: spec · made: Day 01 · catchable: auditor · the spec's Note has Track E edit `CLAUDE.md`, which a driver's session may not; recorded above as a departure and a hand-off.
 - **Defect** D01.42 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · nothing kept a local `site/` out of the style check, where its `check-words.js` fails `no-undef`; `site/` is now ignored by git, ESLint and Prettier.
 - **Defect** D01.43 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · `mkdir -p site/dashboard` could be removed from the workflow with every test green, and the build, which makes no folder, would fail on `main`; C01.16 now requires it between the copy and the build.
 - **Defect** D01.44 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · C01.15's failure messages printed the script's stderr, a stack trace with temporary paths that `break.py` refuses; they are fixed words now.
 - **Defect** D01.45 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the page fetched groups and links only when the words had no column problem, so a missing sheet went unsaid where `app/check-words.js` says it; it now fetches all three.
 - **Defect** D01.46 — found: track-reviewer · at: Track E diff · cause: process · made: Day 01 · catchable: track-reviewer · the Notes gave no cause for `eslint.config.js` failing Prettier, where `git ls-files --eol` shows its working copy was CRLF like 12 others, and counted five places changed where there are four.
 - **Defect** D01.47 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · `problemView`'s `>` escape could be removed with every test green; C01.14 now checks it.
+- **At the close (27 Dec 2026).** Verify run on `main` at `f42e3b5`, Node 22.24.0: `npm test` 24 tests,
+  24 pass; `node app/check-words.js words/words.csv` printed `636 words, 70 groups, 121 links`; a
+  test is titled `C01.1:` to `C01.16:`. `break-lines.py --spec` agrees on 48 of 48 `broken:` lines,
+  all recorded by the tracks with `break.py --record`; the close ran no break of its own.
+  C01.17's `Evidence:` cites `tests/package.test.js`, which came with the kit's copy (#1), not a
+  Day 1 track; its break ran in #16.
+- **The breaks of C01.10, C01.11 and C01.14 to C01.17 run a whole test file,** not one criterion's
+  test, so the close placed each under the criterion its name describes: of `tests/check-words.test.js`'s
+  nine, "the groups count read from the links" under C01.10 and the other eight under C01.11.
+  The replay checks the report, not the placement.
+- **By hand: not yet seen.** The maintainer's look at the site on the phone (`636 words, 70 groups,
+  121 links`, and `/dashboard/` with Day 1) is not reported in this session, which runs unwatched;
+  the publishing workflow `dashboard.yml` passed on `f42e3b5`. The plan's stop after Day 1 is where
+  it is seen.
+- **D01.41's `catchable:` was `spec-auditor`,** off the `found:` list (`close-views.py`: "off the
+  found: list"); the close made it `auditor`, the value that names the spec-auditor.
+- **Relabelled blind at the close** (Day 1 is Phase 0's last close): the defect-rater, on the 47 Defect lines
+  before D01.48 (added after the review of the close), agreed with the tags on stage 43 of 47, cause 25 of 47, made 46 of 47. 19 of the 22 cause disagreements are one
+  pattern: a fault in a track's brief, found before any code, that the Notes tag `process` and the
+  rater `implementation`. The tags are kept: a brief is the record around the code, and no code
+  held the fault. `specs/README.md` does not say where a brief's fault belongs.
+- **Hand-off** to the maintainer: `specs/README.md`'s `cause:` list could say whether a fault in a
+  track's brief, found before code, is `process` or `implementation`; the blind rater and the Notes
+  read it apart 19 times on Day 1.
+- `plan.md` names `node --test --test-name-pattern {test}` since #5, so the first Note's "`plan.md` still
+  names `npm`" is out of date; no change is left for it.
+- **Defect** D01.48 — found: driver reviewer · at: close · cause: process · made: Day 01 · catchable: self · the close counted the brief faults among the blind relabel's cause disagreements as 18, leaving out D01.3 (Track A brief), which the PR's own list named beside them; they are 19.
