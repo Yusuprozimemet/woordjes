@@ -280,3 +280,32 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
 - **Defect** D01.24 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief left a word file with a column problem checking groups and links against no words, a line for every row; they are not checked then, and C01.11's fifth case pins it.
 - **Defect** D01.25 — found: self · at: Track C diff · cause: implementation · made: Day 01 · catchable: self · the command built its counts line even with problems, reading `undefined` there; it builds it only when there are none.
 - **Defect** D01.26 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 01 · catchable: track-reviewer · C01.10's groups and links counts were both 2, so printing one in the other's place failed nothing; C01.10 now also reads `3 words, 1 groups, 2 links`.
+- **Track D's choices beyond the spec's words:** where a pair's lines differ in kind and none is
+  `easy to confuse`, the first line's kind stays; a merged link keeps its first line's place, From and
+  To, and takes the first Note that is not empty (`groot`/`lang` in C01.12: `mix-up!` first, a label
+  later). `&amp;` is decoded in topics and Notes too, and the `''` rule is applied to every name the
+  graphs give, not only words; a label's surrounding double quotes are not part of it. The import
+  refuses, with one line on stderr, exit 1 and no file written: not two arguments (a usage line), a
+  graph file it cannot read, a line naming a box its own graph has not, and any line of a graph it
+  does not understand (an arrow other than the four, a box without `<b>`), stopping at the first.
+  On the real graphs it refuses nothing. It reads `\r\n` ends as `\n` (the graphs are CRLF in a
+  Windows checkout) and writes `\n`, without a byte-order mark. Each is pinned in C01.12 (a Note's
+  and a heading's `&amp;`, a blank line in a graph, a doubled quotation mark and three arguments
+  since the diff's review), except a box without `<b>`, the `''` rule on anything but a word, and a
+  graph block left open at the end of the file, which is read as closed.
+- Track D's tests check the script and the word list with `existsSync` before running them, as
+  Track C's do, not with `.catch(() => ({}))`: a command is run, not imported. The refusal cases run
+  in the test's folder with relative paths, so that no absolute path reaches a failure's report.
+- Track D, on the real files: `node scripts/import-graphs.js docs/word-graphs.md words` printed
+  `70 groups, 121 links`; `node app/check-words.js words/words.csv` printed
+  `636 words, 70 groups, 121 links`; the kinds are 43 `similar`, 32 `same root`, 30
+  `easy to confuse`, 16 `opposite`, as "The import" counted. `words/words.csv` is `git mv`'d from
+  `docs/words.csv`, its blob unchanged.
+- **Defect** D01.27 — found: track-reviewer · at: Track D brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief said the import reads `\r\n` ends, and no fixture had one; a `\r` left on a `##` line would have made Easy to confuse's 26 headings groups. C01.12 now runs the graph with CRLF ends too.
+- **Defect** D01.28 — found: track-reviewer · at: Track D brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief marked only two of its choices as beyond the spec; the refusals, the decoding of topics and notes and the quotes taken off a label are now in the Notes above.
+- **Defect** D01.29 — found: track-reviewer · at: Track D brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief said to make the output folder "first", against "write no file" on a refusal; it now says after the whole file is read.
+- **Defect** D01.30 — found: track-reviewer · at: Track D brief · cause: process · made: Day 01 · catchable: track-reviewer · no fixture pinned the first kind kept when neither line is `easy to confuse`, nor stopping at the first refusal; C01.12 now holds both.
+- **Defect** D01.31 — found: self · at: Track D diff · cause: process · made: Day 01 · catchable: self · the breaks ran before the track-reviewer's read of the diff, against CLAUDE.md's order; five more were run after it, on the branches it found untested.
+- **Defect** D01.32 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the Notes said each choice was pinned in C01.12, but a Note's and a heading's `&amp;`, a blank line in a graph, a doubled quotation mark and three arguments could each be removed with every test green; the fixture now holds all five, each broken once.
+- **Defect** D01.33 — found: track-reviewer · at: Track D diff · cause: process · made: Day 01 · catchable: track-reviewer · the PR's draft cited a D01.31 that was in no Notes; it is above now.
+- **Defect** D01.34 — found: self · at: Track D diff · cause: process · made: Day 01 · catchable: self · the PR's `Oversized:` line first counted 1,018 lines of data where `git diff --numstat` gives 759; recounted.

@@ -10,7 +10,7 @@ export default defineConfig([
   js.configs.recommended,
   { files: ["app/**/*.js"], languageOptions: { globals: globals.browser } },
   {
-    files: ["tests/**/*.js", "app/check-words.js", "eslint.config.js"],
+    files: ["tests/**/*.js", "scripts/**/*.js", "app/check-words.js", "eslint.config.js"],
     languageOptions: { globals: globals.node },
   },
 ]);
