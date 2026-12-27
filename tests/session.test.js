@@ -112,6 +112,8 @@ test("C02.7: new words come in the groups' order, then the ungrouped ones by lea
     "q",
   ]);
   assert.deepEqual(session(data, progress, day, { newPerDay: 3 }), ["u", "t", "w"]);
+  // A progress with no words yet: every word is new.
+  assert.deepEqual(session(data, {}, day, { newPerDay: 3 }), ["u", "t", "w"]);
 });
 
 test("C02.8: with a topic, session holds only that topic's due and new words", async () => {
