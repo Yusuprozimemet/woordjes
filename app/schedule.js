@@ -107,10 +107,16 @@ export function answerPair(progress, link, right, day) {
 
 // The screen after one tap. A word's group is the group of `data.groups` that holds it: `next`
 // goes round that group's words, and `back` goes to the group or, for a word in none, the list.
-// A name or a word that `data` does not hold leaves the state as it is.
+// `pairs` gives the Pairs screen, and `both` a pair whose link has no sentence. A name or a word
+// that `data` does not hold leaves the state as it is.
 export function go(state, action, data) {
   const group = data.groups.find((g) => g.words.includes(state.dutch));
   if (action.to === "maps") return { screen: "maps" };
+  if (action.to === "pairs") return { screen: "pairs" };
+  if (action.to === "both") {
+    const link = data.links.find((l) => !l.sentence && pairKey(l) === action.name);
+    return link ? { screen: "both", name: action.name } : state;
+  }
   if (action.to === "group") {
     return data.groups.some((g) => g.name === action.name)
       ? { screen: "group", name: action.name }
@@ -136,8 +142,8 @@ export function go(state, action, data) {
 // The message of a save the phone refused. The card stays up, so the same answer can be sent again.
 const NOT_SAVED = "Not saved. The phone refused to store it.";
 
-// The presses: the taps that change a session. A problem leaves all of them out.
-const PRESSES = ["start", "turn", "knew", "didNot", "stop"];
+// The presses: the taps that change a session or a drill. A problem leaves all of them out.
+const PRESSES = ["start", "turn", "knew", "didNot", "stop", "compare", "choose", "nextPair"];
 
 // The counts of a session that has answered nothing yet. A new object each time, so that no
 // session shares a count with another.
@@ -169,6 +175,15 @@ function tally(counts, progress, dutch, knew, next, day) {
   return counted;
 }
 
+// Whether `save` stored `next`: a save that throws, or answers anything but true, did not.
+function stored(save, next) {
+  try {
+    return save(next) === true;
+  } catch {
+    return false;
+  }
+}
+
 // One answer to the card's word, on a back (no other screen has a side). The answer is saved before the next card comes up: when the
 // save is refused, or throws, the card stays up with the message and nothing is counted.
 function answer(state, knew, day, save) {
@@ -176,13 +191,7 @@ function answer(state, knew, day, save) {
   const { progress, cards, at, counts } = state;
   const dutch = cards[at];
   const next = answerWord(progress, dutch, knew, day);
-  let stored;
-  try {
-    stored = save(next) === true;
-  } catch {
-    stored = false;
-  }
-  if (!stored) return { ...state, message: NOT_SAVED };
+  if (!stored(save, next)) return { ...state, message: NOT_SAVED };
   const counted = tally(counts, progress, dutch, knew, next, day);
   if (at + 1 === cards.length) {
     return { screen: "done", of: cards.length, counts: counted, progress: next };
@@ -196,8 +205,40 @@ function stop(state) {
   return { screen: "done", of: state.cards.length, counts: state.counts, progress: state.progress };
 }
 
+// The form a pair's sentence wants: the text between its brackets, trimmed.
+function rightForm(link) {
+  return link.sentence.slice(link.sentence.indexOf("[") + 1, link.sentence.indexOf("]")).trim();
+}
+
+// The drill on the pairs ready on the day, the first one shown; the Pairs screen when none is ready.
+function compare(state, data, day) {
+  const pairs = readyPairs(data, state.progress, day).map(pairKey);
+  if (pairs.length === 0) return { screen: "pairs", progress: state.progress };
+  return { screen: "pair", pairs, at: 0, chosen: "", message: "", progress: state.progress };
+}
+
+// The answer to the pair shown, with the form pressed: right when it is the link's right form, and
+// the link's other form is wrong. The answer is saved first: when the save is refused, the pair
+// stays unanswered with the message.
+function choose(state, form, data, day, save) {
+  if (state.screen !== "pair" || state.chosen !== "") return state;
+  const link = data.links.find((l) => pairKey(l) === state.pairs[state.at]);
+  if (!link || (form !== rightForm(link) && form !== link.other)) return state;
+  const next = answerPair(state.progress, link, form === rightForm(link), day);
+  if (!stored(save, next)) return { ...state, message: NOT_SAVED };
+  return { ...state, chosen: form, message: "", progress: next };
+}
+
+// The pair after the one answered; after the last, the Pairs screen.
+function nextPair(state) {
+  if (state.screen !== "pair" || state.chosen === "") return state;
+  if (state.at + 1 === state.pairs.length) return { screen: "pairs", progress: state.progress };
+  return { ...state, at: state.at + 1, chosen: "", message: "" };
+}
+
 // The screen after one tap. A press saves through `save`, which answers true when the progress
-// is stored; a problem leaves every press out. The day is passed in: this function reads no clock.
+// is stored; a problem leaves every press out. `compare`, `choose` and `nextPair` run the drill.
+// The day is passed in: this function reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (action.to === "practise") return carry(state, { screen: "practise" });
@@ -207,5 +248,8 @@ export function act(state, action, data, day, save) {
     return answer(state, action.to === "knew", day, save);
   }
   if (action.to === "stop") return stop(state);
+  if (action.to === "compare") return compare(state, data, day);
+  if (action.to === "choose") return choose(state, action.form, data, day, save);
+  if (action.to === "nextPair") return nextPair(state);
   return carry(state, go(state, action, data));
 }
