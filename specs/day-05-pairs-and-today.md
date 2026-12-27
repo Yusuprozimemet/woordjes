@@ -91,7 +91,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C05.9:`
       Plan: P24 "the setting that turns the card round and the setting for new words a day"
 - [ ] C05.10 **new** — The Today screen holds every number of C05.7 with its name; `Start repeating`,
-      left out when nothing is due and nothing is new; the next group with a button to its map;
+      left out when nothing is due and nothing is new, and when the saved progress cannot be read
+      (C04.13); the next group with a button to its map;
       `Compare them`, left out when no pair is ready; the topics to choose from; and the two settings.
       One due word is `1 word to repeat`. Red today: no `todayView`.
       Test: `C05.10:`
@@ -105,7 +106,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `aria-current="page"`, on every screen but a card and a drill; the page opens on `Today`. Red
       today: the tabs are `Practise` and `Maps`.
       Test: `C05.12:`
-      Replaces: C04.14 — was: the tabs `Practise` and `Maps`, the page opening on `Practise`
+      Replaces: C04.14 — was: `pageView`'s tabs `Practise` and `Maps`, and `firstState` opening
+      on the Practise screen for every text, with its count of cards waiting and `Start`
       Plan: P23 "the Today screen"
 - [ ] C05.13 **hold** — C01.5's, C01.13's and C01.15's tests pass with the new code and the new links
       file. To break: put a second `[form]` in one row of `words/links.csv`.
