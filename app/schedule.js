@@ -175,7 +175,8 @@ function tally(counts, progress, dutch, knew, next, day) {
   return counted;
 }
 
-// Whether `save` stored `next`: a save that throws, or answers anything but true, did not.
+// Whether `save` stored the drill's answer `next`: a save that throws, or answers anything but true,
+// did not. (`answer` keeps its own, which Day 4's breaks name.)
 function stored(save, next) {
   try {
     return save(next) === true;
@@ -191,7 +192,13 @@ function answer(state, knew, day, save) {
   const { progress, cards, at, counts } = state;
   const dutch = cards[at];
   const next = answerWord(progress, dutch, knew, day);
-  if (!stored(save, next)) return { ...state, message: NOT_SAVED };
+  let stored;
+  try {
+    stored = save(next) === true;
+  } catch {
+    stored = false;
+  }
+  if (!stored) return { ...state, message: NOT_SAVED };
   const counted = tally(counts, progress, dutch, knew, next, day);
   if (at + 1 === cards.length) {
     return { screen: "done", of: cards.length, counts: counted, progress: next };
@@ -221,7 +228,8 @@ function compare(state, data, day) {
 // the link's other form is wrong. The answer is saved first: when the save is refused, the pair
 // stays unanswered with the message.
 function choose(state, form, data, day, save) {
-  if (state.screen !== "pair" || state.chosen !== "") return state;
+  // Off the drill there is no `chosen`, so only an unanswered drill goes on.
+  if (state.chosen !== "") return state;
   const link = data.links.find((l) => pairKey(l) === state.pairs[state.at]);
   if (!link || (form !== rightForm(link) && form !== link.other)) return state;
   const next = answerPair(state.progress, link, form === rightForm(link), day);
