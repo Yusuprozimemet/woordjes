@@ -228,3 +228,22 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
   beside it: not run: Track E, before its PR.
 - **Defect** D01.1 — found: spec-change PR · at: spec-change PR · cause: environment · made: none · catchable: spec-change PR · `TRACK_RED_RUNNER` was `npm`, whose summary line Node's test runner never prints: every `new` criterion would have failed "Track tests seen red".
 - **Defect** D01.2 — found: spec-change PR · at: spec-change PR · cause: spec · made: Day 01 · catchable: spec-change PR · these Notes said `CLAUDE.md` names `TRACK_RED_RUNNER=npm`; only `plan.md` does.
+- **Track A departs from the Note above on loading:** each test loads `app/words.js` through a helper
+  that fails by `assert.fail("app/words.js cannot be loaded: <code>")` instead of
+  `.catch(() => ({}))`, so the red names the missing file and holds no absolute path, where the
+  Note's form fails on a `TypeError`. Track A's other choices, beyond the spec's words: a refused row
+  still counts for a later repeated `Dutch` (`plan.md`: "a `Dutch` cell seen in an earlier row"); a
+  line break written `\r\n` inside a quoted cell reads as `\n`, so a CRLF file gives the same words;
+  any of the plan's eight columns there twice is refused, not only `Dutch` and `English`.
+- **Defect** D01.3 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · C01.1's fixture could not fail on its byte-order mark or CRLF halves: `trim()` removes `\uFEFF` and `\r`, so a reader that handled neither passed. Now a quoted first header cell catches the first, and a `\r\n` inside a quoted cell the second; a `\r` at a line's end outside quotes is still removed by `trim()` either way.
+- **Defect** D01.4 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief did not say that `readWords` sorts the table's problems with its own by row: put one after the other, C01.3's row 6 came first.
+- **Defect** D01.5 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief let a refused row not count for a later repeated `Dutch`, against `plan.md`'s "a `Dutch` cell seen in an earlier row", and its C01.3 fixture pinned that.
+- **Defect** D01.6 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief's loading helper departed from these Notes' `.catch(() => ({}))` without saying so.
+- **Defect** D01.7 — found: track-reviewer · at: Track A brief · cause: environment · made: Day 01 · catchable: track-reviewer · the seen-red command had no `--test-reporter=spec`: piped, Node 22 prints TAP, and the `seen red:` line ended on a duration.
+- **Defect** D01.8 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief wrote the byte-order mark as the invisible character itself, which ESLint refuses in a regular expression.
+- **Defect** D01.9 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief's C01.4 asked `words: []` of every case, and of its third case the row 2 word.
+- **Defect** D01.10 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief expected `tests 5` without saying the tests have no subtests, which Node counts.
+- **Defect** D01.11 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief did not say that an empty row is skipped before its cells are counted, so a blank line could be refused as `1 cells`.
+- **Defect** D01.12 — found: review · at: Track A diff · cause: implementation · made: Day 01 · catchable: review · `app/words.js` compared with the byte-order mark as the invisible character itself; it is written `\uFEFF` now.
+- **Defect** D01.13 — found: self · at: Track A diff · cause: process · made: Day 01 · catchable: self · Track A's breaks ran before the track-reviewer read the diff, not after.
+- **Defect** D01.14 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no test held a blank line, so deleting the skip of an empty row failed nothing; C01.2 now reads one.
