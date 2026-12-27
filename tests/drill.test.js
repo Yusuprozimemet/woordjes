@@ -48,30 +48,24 @@ const link = (from, to, sentence, other) => ({
 const KEN = link("ken", "weet", "Ik [ken] hem al tien jaar.", "weet");
 const LIG = link("lig", "leg", "Ik [ lig ] op bed.", "leg");
 const BOTH = link("tijdens", "gedurende", "", "");
+const DUTCH = ["ken", "weet", "lig", "leg", "tijdens", "gedurende"];
 const data = deepFreeze({
-  words: ["ken", "weet", "lig", "leg", "tijdens", "gedurende"].map(word),
+  words: DUTCH.map(word),
   groups: [],
   links: [KEN, LIG, BOTH],
 });
 const known = { box: 2, due: "2027-03-10", misses: 0 };
 const progress = deepFreeze({
   version: 1,
-  words: {
-    ken: known,
-    weet: known,
-    lig: known,
-    leg: known,
-    tijdens: known,
-    gedurende: known,
-  },
+  words: Object.fromEntries(DUTCH.map((dutch) => [dutch, known])),
   pairs: {},
   settings: { newPerDay: 8, front: "English" },
 });
 const today = deepFreeze({ screen: "today", topic: "", message: "", progress });
 
-test("C05.4: compare starts the drill on the ready pairs, or gives the Pairs screen when none is ready", async () => {
-  const { act, pairKey } = await load();
-  const drill = deepFreeze({
+// The drill compare starts on the fixture: KEN shown, nothing chosen yet.
+const drillOf = (pairKey) =>
+  deepFreeze({
     screen: "pair",
     pairs: [pairKey(KEN), pairKey(LIG)],
     at: 0,
@@ -79,6 +73,10 @@ test("C05.4: compare starts the drill on the ready pairs, or gives the Pairs scr
     message: "",
     progress,
   });
+
+test("C05.4: compare starts the drill on the ready pairs, or gives the Pairs screen when none is ready", async () => {
+  const { act, pairKey } = await load();
+  const drill = drillOf(pairKey);
   const { save, calls } = fakeSave(true);
   assert.deepEqual(
     act(today, { to: "compare" }, data, DAY, save),
@@ -88,12 +86,7 @@ test("C05.4: compare starts the drill on the ready pairs, or gives the Pairs scr
   assert.equal(calls.length, 0, "compare saves nothing");
 
   const box1 = { box: 1, due: "2027-03-10", misses: 0 };
-  const p1 = deepFreeze({
-    version: 1,
-    words: { ken: box1, weet: box1, lig: box1, leg: box1, tijdens: box1, gedurende: box1 },
-    pairs: {},
-    settings: { newPerDay: 8, front: "English" },
-  });
+  const p1 = deepFreeze({ ...progress, words: Object.fromEntries(DUTCH.map((d) => [d, box1])) });
   const second = fakeSave(true);
   assert.deepEqual(
     act(deepFreeze({ ...today, progress: p1 }), { to: "compare" }, data, DAY, second.save),
@@ -105,14 +98,7 @@ test("C05.4: compare starts the drill on the ready pairs, or gives the Pairs scr
 
 test("C05.4: choose saves the answer of the pair first, then holds the form pressed", async () => {
   const { act, pairKey, answerPair } = await load();
-  const drill = deepFreeze({
-    screen: "pair",
-    pairs: [pairKey(KEN), pairKey(LIG)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress,
-  });
+  const drill = drillOf(pairKey);
 
   const right = fakeSave(true);
   assert.deepEqual(
@@ -160,14 +146,7 @@ test("C05.4: choose saves the answer of the pair first, then holds the form pres
 
 test("C05.4: a choose that is not saved keeps the drill without the answer, with the message", async () => {
   const { act, pairKey } = await load();
-  const drill = deepFreeze({
-    screen: "pair",
-    pairs: [pairKey(KEN), pairKey(LIG)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress,
-  });
+  const drill = drillOf(pairKey);
   const refused = fakeSave(false);
   assert.deepEqual(
     act(drill, { to: "choose", form: "ken" }, data, DAY, refused.save),
@@ -187,14 +166,7 @@ test("C05.4: a choose that is not saved keeps the drill without the answer, with
 
 test("C05.4: choose after the answer, with another form or off the drill gives the state back", async () => {
   const { act, pairKey, answerPair } = await load();
-  const drill = deepFreeze({
-    screen: "pair",
-    pairs: [pairKey(KEN), pairKey(LIG)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress,
-  });
+  const drill = drillOf(pairKey);
   const built = act(drill, { to: "choose", form: "ken" }, data, DAY, fakeSave(true).save);
   assert.deepEqual(
     built,
@@ -203,57 +175,24 @@ test("C05.4: choose after the answer, with another form or off the drill gives t
   );
   const answered = deepFreeze(built);
 
-  const again = fakeSave(true);
-  assert.deepEqual(
-    act(answered, { to: "choose", form: "weet" }, data, DAY, again.save),
-    answered,
-    "a second form after the answer gives the answered drill back",
-  );
-  assert.equal(again.calls.length, 0, "a second form after the answer saves nothing");
-
-  const other = fakeSave(true);
-  assert.deepEqual(
-    act(drill, { to: "choose", form: "leg" }, data, DAY, other.save),
-    drill,
-    "a form of another pair gives the drill back",
-  );
-  assert.equal(other.calls.length, 0, "a form of another pair saves nothing");
-
-  const empty = fakeSave(true);
-  assert.deepEqual(
-    act(drill, { to: "choose", form: "" }, data, DAY, empty.save),
-    drill,
-    "an empty form gives the drill back",
-  );
-  assert.equal(empty.calls.length, 0, "an empty form saves nothing");
-
-  const none = fakeSave(true);
-  assert.deepEqual(
-    act(drill, { to: "choose" }, data, DAY, none.save),
-    drill,
-    "a choose with no form gives the drill back",
-  );
-  assert.equal(none.calls.length, 0, "a choose with no form saves nothing");
-
-  const off = fakeSave(true);
-  assert.deepEqual(
-    act(today, { to: "choose", form: "ken" }, data, DAY, off.save),
-    today,
-    "a choose off the drill gives the screen back",
-  );
-  assert.equal(off.calls.length, 0, "a choose off the drill saves nothing");
+  const cases = [
+    [answered, "weet", "a second form after the answer"],
+    [drill, "leg", "a form of another pair"],
+    [drill, "", "an empty form"],
+    [drill, undefined, "a choose with no form"],
+    [today, "ken", "a choose off the drill"],
+  ];
+  for (const [state, form, label] of cases) {
+    const { save, calls } = fakeSave(true);
+    const action = form === undefined ? { to: "choose" } : { to: "choose", form };
+    assert.deepEqual(act(state, action, data, DAY, save), state, `${label} gives the state back`);
+    assert.equal(calls.length, 0, `${label} saves nothing`);
+  }
 });
 
 test("C05.4: nextPair shows the next pair after the answer, and the Pairs screen after the last", async () => {
   const { act, pairKey, answerPair } = await load();
-  const drill = deepFreeze({
-    screen: "pair",
-    pairs: [pairKey(KEN), pairKey(LIG)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress,
-  });
+  const drill = drillOf(pairKey);
   const answered = deepFreeze({
     ...drill,
     chosen: "ken",
@@ -334,14 +273,7 @@ test("C05.4: with a problem the drill's presses give the state back and pairs an
   const { act, pairKey } = await load();
   const problem = "The saved progress cannot be read.";
   const bad = deepFreeze({ screen: "today", topic: "", message: "", progress: null, problem });
-  const drill = {
-    screen: "pair",
-    pairs: [pairKey(KEN), pairKey(LIG)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress,
-  };
+  const drill = drillOf(pairKey);
   const badDrill = deepFreeze({ ...drill, progress: null, problem });
   const badAnswered = deepFreeze({ ...drill, chosen: "ken", progress: null, problem });
 
