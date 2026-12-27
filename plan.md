@@ -37,7 +37,8 @@ Decided by the maintainer on 26 Dec 2026:
 - **The words come from one file in the repository,** `words/words.csv`, exported from the
   maintainer's word list. To add words the file is replaced in a pull request. Words are never
   added or edited in the app.
-- **Progress is kept on the phone only.** No server, no account, no sync between devices.
+- **Progress is kept on the phone only.** No server, no account, no sync between devices. A
+  downloaded copy put back from the repository (Phase 3) may become the one exception ("Unverified").
 - **Words are learned by their links** (decided later the same day, see "Course corrections"): word
   maps, and the linked words on the back of a card. The flashcard the user judges, with two buttons, "knew it" and
   "did not", stays the daily practice.
@@ -197,7 +198,7 @@ do not use.
 
 Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
 corrections", 27 Dec 2026). What follows is what each stop was for; what
-was left unchecked belongs to the week of use, the current step.
+was left unchecked belongs to the week of use.
 
 - **Day 1 (Phase 0) is a stopping point.** No project from the kit has been JavaScript. The
   maintainer opens the page on the phone, and the plan-auditor reads the plan against what Day 1
@@ -248,7 +249,7 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
+Still open on 27 Dec 2026, after Day 7. Each is for the week of use, except the progress file, which comes before Day 8:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
