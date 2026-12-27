@@ -32,7 +32,7 @@ test("C01.6: readGroups gives the groups and their words in the file's order", a
 
 test("C01.7: an unknown word, a word in two groups and a group that starts again give the table's strings", async () => {
   const { readGroups } = await load();
-  const words = list("huis", "deur", "boom");
+  const words = list("huis", "deur", "boom", "kat", "hond");
   const text = [
     "Group,Dutch",
     "Wonen,huis",
@@ -41,17 +41,27 @@ test("C01.7: an unknown word, a word in two groups and a group that starts again
     "Natuur,huis",
     "Wonen,deur",
     "Dieren,deur",
+    // Row 8 is one cell short: refused by the table, it ends no group, so row 9 is accepted.
+    "Fruit",
+    "Dieren,kat",
+    // Row 10 is refused, and still ends "Dieren".
+    "Planten,muis",
+    "Dieren,hond",
   ].join("\n");
   assert.deepEqual(readGroups(text, words), {
     groups: [
       { name: "Wonen", words: ["huis"] },
       { name: "Natuur", words: ["boom"] },
+      { name: "Dieren", words: ["kat"] },
     ],
     problems: [
       'row 3: "huiss" is not in the word list',
       'row 5: "huis" is already in group "Wonen"',
       'row 6: group "Wonen" already ended',
       'row 7: "deur" is already in group "Wonen"',
+      "row 8: 1 cells, the header has 2",
+      'row 10: "muis" is not in the word list',
+      'row 11: group "Dieren" already ended',
     ],
   });
 });
@@ -117,7 +127,10 @@ test("C01.9: unknown words, an unknown kind, a pair given again and a word linke
     "a,b,opposite,,,",
     "c,huiss,similar,,,",
     "c,c,similar,,,",
-    "a,c,similar,,,",
+    "a,c,synonym,,,",
+    "x,x,similar,,,",
+    "c,c,similar,,,",
+    "a,b",
   ].join("\n");
   assert.deepEqual(readLinks(text, words), {
     links: [{ from: "b", to: "a", kind: "similar", note: "", sentence: "", other: "" }],
@@ -127,7 +140,12 @@ test("C01.9: unknown words, an unknown kind, a pair given again and a word linke
       'row 5: "a" and "b" are already linked in row 2',
       'row 6: "huiss" is not in the word list',
       'row 7: "c" is linked to itself',
+      'row 8: unknown Kind "synonym"',
       'row 8: "a" and "c" are already linked in row 4',
+      'row 9: "x" is not in the word list',
+      'row 9: "x" is linked to itself',
+      'row 10: "c" is linked to itself',
+      "row 11: 2 cells, the header has 6",
     ],
   });
 });
