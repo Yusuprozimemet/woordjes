@@ -429,13 +429,14 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
   it is seen.
 - **D01.41's `catchable:` was `spec-auditor`,** off the `found:` list (`close-views.py`: "off the
   found: list"); the close made it `auditor`, the value that names the spec-auditor.
-- **Relabelled blind at the close** (Day 1 is Phase 0's last close): the defect-rater agreed with the
-  tags on stage 43 of 47, cause 25 of 47, made 46 of 47. 18 of the 22 cause disagreements are one
+- **Relabelled blind at the close** (Day 1 is Phase 0's last close): the defect-rater, on the 47 Defect lines
+  before D01.48 (added after the review of the close), agreed with the tags on stage 43 of 47, cause 25 of 47, made 46 of 47. 19 of the 22 cause disagreements are one
   pattern: a fault in a track's brief, found before any code, that the Notes tag `process` and the
   rater `implementation`. The tags are kept: a brief is the record around the code, and no code
   held the fault. `specs/README.md` does not say where a brief's fault belongs.
 - **Hand-off** to the maintainer: `specs/README.md`'s `cause:` list could say whether a fault in a
   track's brief, found before code, is `process` or `implementation`; the blind rater and the Notes
-  read it apart 18 times on Day 1.
+  read it apart 19 times on Day 1.
 - `plan.md` names `node --test --test-name-pattern {test}` since #5, so the first Note's "`plan.md` still
   names `npm`" is out of date; no change is left for it.
+- **Defect** D01.48 — found: driver reviewer · at: close · cause: process · made: Day 01 · catchable: self · the close counted the brief faults among the blind relabel's cause disagreements as 18, leaving out D01.3 (Track A brief), which the PR's own list named beside them; they are 19.
