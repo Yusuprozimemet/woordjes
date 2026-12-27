@@ -35,10 +35,27 @@
   would pass (a tie that was alphabetical too, a missing word only ever as `From`); twice a break's
   report held a line of Node's runner.
 
+### Day 03: the maps, topics, groups, and a word with its neighbours (Phase 1)
+
+- Merged: the spec change (#27) and tracks A to C (#28, #29, #32); this close is the fifth PR, as the
+  spec expected. All 12 criteria ticked: 11 `new`, each seen red on the code before its track, and one `hold`.
+- Breaks on purpose: 42, all recorded by the tracks with `break.py --record` in `specs/breaks/day-03.json`.
+- Defects: 35. auditor 5, spec-change PR 1, track-reviewer 24, review 4, driver reviewer 1.
+  Causes: process 18, implementation 10, spec 6, environment 1. Escapes: 0.
+  Catchable earlier: 1 of 35 (D03.25 found by driver reviewer, catchable by track-reviewer).
+- Not a phase's last close: no blind relabel.
+- Token figures: not recorded. The `dashboard-data` branch still does not exist on the remote.
+- By hand: not yet seen. The maintainer's look at the maps on the phone is not reported; the listener
+  and `main.js`'s `actionOf` have no test, so that look is their only check.
+- What Day 3 showed: the spec-auditor's five faults were inputs and owners a spec had left out (no
+  data for the views, no track for the listener, a check split across two tracks); the track-reviewer
+  found 24 more, 14 in the briefs and 10 in the diffs, two of them a recorded break whose report
+  a test's order or a shared helper would have changed.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief |
 
 ## Retrospective
