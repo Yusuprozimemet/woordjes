@@ -1,5 +1,5 @@
-// What the page opens on and what it shows on each tab (the spec's C04.13, C05.12 and C05.14): the
-// sentence for a saved text that cannot be used, the three tabs and the screen each names, and the
+// What the page opens on and what it shows on each tab (the spec's C04.13, C06.11 and C05.14): the
+// sentence for a saved text that cannot be used, the four tabs and the screen each names, and the
 // first state read from the saved text. Each test loads the module
 // inside itself, so that on a tree without a function the test fails by an assertion and not by an
 // import error.
@@ -112,7 +112,7 @@ test("C04.13: a saved text that cannot be used shows its sentence, and no Start"
   }
 });
 
-test("C05.12: the tabs are Today, Maps and Pairs, and the page ends with the screen's own view", async () => {
+test("C06.11: the tabs are Today, Maps, Pairs and Backup, and the page ends with the screen's own view", async () => {
   const views = await loadViews("pageView");
   const K = {
     from: "kennen",
@@ -144,15 +144,17 @@ test("C05.12: the tabs are Today, Maps and Pairs, and the page ends with the scr
   const p = progressWith(8);
   const labels = (html) => tabs(html).map((tab) => tab.replace(/^.*>([^<]*)<\/button>$/, "$1"));
   const maps = { screen: "maps", progress: p };
+  const backup = { screen: "backup", message: "", progress: p };
   const html = views.pageView(maps, dataP, day);
   assert.deepEqual(
     labels(html),
-    ["Today", "Maps", "Pairs"],
-    "the tabs are not Today, Maps and Pairs",
+    ["Today", "Maps", "Pairs", "Backup"],
+    "the tabs are not Today, Maps, Pairs and Backup",
   );
   assert.equal(tabTo(html, "Today"), "today", "the Today tab does not go to today");
   assert.equal(tabTo(html, "Maps"), "maps", "the Maps tab does not go to maps");
   assert.equal(tabTo(html, "Pairs"), "pairs", "the Pairs tab does not go to pairs");
+  assert.equal(tabTo(html, "Backup"), "backup", "the Backup tab does not go to backup");
 
   const openTab = [
     [
@@ -177,11 +179,12 @@ test("C05.12: the tabs are Today, Maps and Pairs, and the page ends with the scr
         { screen: "both", name: pairKey(T), progress: p },
       ],
     ],
+    ["Backup", [backup]],
   ];
   for (const [label, screens] of openTab) {
     for (const s of screens) {
       const page = views.pageView(s, dataP, day);
-      assert.equal(tabs(page).length, 3, `on ${s.screen} the page does not show three tabs`);
+      assert.equal(tabs(page).length, 4, `on ${s.screen} the page does not show four tabs`);
       assert.deepEqual(
         currentTabs(page),
         [label],
@@ -233,6 +236,7 @@ test("C05.12: the tabs are Today, Maps and Pairs, and the page ends with the scr
     [both, views.bothView(both, dataP)],
     [done, views.doneView({ of: 2, counts })],
     [maps, views.mapsView(dataP)],
+    [backup, views.backupView(backup)],
     [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", dataP)],
     [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", dataP)],
   ]) {
