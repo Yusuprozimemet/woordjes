@@ -41,6 +41,24 @@ export function readGroups(text, words) {
   return { groups, problems: sorted };
 }
 
+// One [form], not empty, and nothing else in square brackets.
+const oneForm = /^[^[\]]*\[([^[\]]*)\][^[\]]*$/;
+
+// The problems of a row's Sentence and Other (the spec's "The sentences, exactly").
+function sentenceProblems(row, kind, sentence, other) {
+  const problems = [];
+  const form = sentence.match(oneForm)?.[1].trim() ?? "";
+  if (sentence !== "" && form === "") problems.push(`row ${row}: Sentence needs one [form]`);
+  if ((sentence === "") !== (other === "")) {
+    problems.push(`row ${row}: Sentence and Other go together`);
+  }
+  if (form !== "" && other === form) problems.push(`row ${row}: Other is the right form`);
+  if (sentence !== "" && kind !== "easy to confuse") {
+    problems.push(`row ${row}: only "easy to confuse" has a Sentence`);
+  }
+  return problems;
+}
+
 // A link is a pair of words of the list with a kind, given once; a word is not linked to itself.
 export function readLinks(text, words) {
   const known = new Set(words.map((w) => w.dutch));
@@ -70,6 +88,7 @@ export function readLinks(text, words) {
         firstRow.set(pair, row);
       }
     }
+    own.push(...sentenceProblems(row, kind, cells.Sentence, cells.Other));
     problems.push(...own);
     if (own.length > 0) continue;
     links.push({
