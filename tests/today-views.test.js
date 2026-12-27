@@ -1,0 +1,269 @@
+// What app/views.js writes for the Today screen (C05.10): each count with its name, the start, the
+// next group, the pairs, the boxes, the topics, the settings, the message and the problem. The test
+// loads the module inside itself, so that a missing function fails by an assertion and not by an import.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { act, pairKey } from "../app/schedule.js";
+
+async function load(name) {
+  let mod;
+  try {
+    mod = await import("../app/views.js");
+  } catch (error) {
+    assert.fail(`app/views.js cannot be loaded: ${error.code ?? error.name}`);
+  }
+  assert.equal(typeof mod[name], "function", `no ${name}`);
+  return mod;
+}
+
+// The text of an attribute of a button's open tag, unescaped as the page's listener reads it.
+function attr(tag, name) {
+  const found = tag.match(new RegExp(`\\s${name}="([^"]*)"`));
+  if (found === null) return undefined;
+  return found[1]
+    .replaceAll("&quot;", '"')
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+}
+
+// The open tag of the button whose text starts with `label`; the test fails when there is none.
+function openTag(html, label) {
+  const found = new RegExp(`<button[^>]*>${label}`).exec(html);
+  assert.ok(found, `no button ${label}`);
+  return found[0];
+}
+
+// The options of the topic list, as [value, " selected" or undefined, text].
+function options(html) {
+  return [...html.matchAll(/<option value="([^"]*)"( selected)?>([^<]*)<\/option>/g)].map((m) => [
+    m[1],
+    m[2],
+    m[3],
+  ]);
+}
+
+const day = "2027-01-10";
+
+const word = (dutch, topic) => ({
+  dutch,
+  english: "e-" + dutch,
+  example: "",
+  category: "Noun",
+  topic,
+  grammar: "",
+  notes: "",
+});
+
+// An easy-to-confuse link with its sentence and its wrong form.
+const pair = (from, to, sentence, other) => ({
+  from,
+  to,
+  kind: "easy to confuse",
+  note: "",
+  sentence,
+  other,
+});
+
+const entry = (box, due, started = "2026-12-01") => ({ box, due, misses: 0, started });
+
+const data = {
+  words: [
+    word("kennen", "Werk"),
+    word("weten", "Werk"),
+    word("liggen", "Werk"),
+    word("leggen", "Werk"),
+    word("tafel", "Huis"),
+    word("stoel", "Huis"),
+    word("kast", "Huis"),
+    word("deur", "Huis"),
+  ],
+  groups: [
+    { name: "Werkwoorden", words: ["kennen", "weten", "liggen", "leggen"] },
+    { name: "Meubels", words: ["tafel", "stoel", "kast"] },
+  ],
+  links: [
+    pair("kennen", "weten", "Ik [ken] hem.", "weet"),
+    pair("liggen", "leggen", "Het [ligt] daar.", "legt"),
+  ],
+};
+
+const progressA = {
+  version: 1,
+  pairs: {},
+  settings: { newPerDay: 2, front: "English" },
+  words: {
+    kennen: entry(2, "2027-01-20"),
+    weten: entry(3, "2027-01-05"),
+    liggen: entry(2, "2027-01-10"),
+    leggen: entry(5, "2027-02-01"),
+    deur: entry(1, "2027-01-11"),
+  },
+};
+
+const rows = [
+  {
+    topic: "",
+    due: "2 words to repeat",
+    fresh: "2 new words",
+    next: "Next: Meubels, 3 words, 2 new today",
+    boxes: [1, 2, 1, 0, 1],
+    notStarted: "3 words not started",
+  },
+  {
+    topic: "Huis",
+    due: "0 words to repeat",
+    fresh: "2 new words",
+    next: "Next: Meubels, 3 words, 2 new today",
+    boxes: [1, 0, 0, 0, 0],
+    notStarted: "3 words not started",
+  },
+  {
+    topic: "Werk",
+    due: "2 words to repeat",
+    fresh: "0 new words",
+    next: null,
+    boxes: [0, 2, 1, 0, 1],
+    notStarted: "0 words not started",
+  },
+];
+
+// Fixture B: singulars, a group name with an ampersand, and the Dutch front.
+const linkB = pair("boot", "trein", "Ik neem de [boot].", "trein");
+
+const dataB = {
+  words: [word("boot", "Reizen"), word("fiets", "Reizen"), word("trein", "Reizen")],
+  groups: [{ name: "Een & één", words: ["fiets"] }],
+  links: [linkB],
+};
+
+const progressB = {
+  version: 1,
+  pairs: {},
+  settings: { newPerDay: 1, front: "Dutch" },
+  words: { boot: entry(2, "2027-01-10"), trein: entry(2, "2027-01-30") },
+};
+
+// Fixture B2: nothing due, nothing new, nothing ready.
+const progressB2 = {
+  version: 1,
+  pairs: { [pairKey(linkB)]: { box: 1, due: "2027-01-11" } },
+  settings: { newPerDay: 1, front: "Dutch" },
+  words: {
+    boot: entry(2, "2027-01-11"),
+    trein: entry(2, "2027-01-30"),
+    fiets: entry(1, "2027-01-11", "2027-01-09"),
+  },
+};
+
+test("C05.10: Today names each count, starts, opens the next group, compares, and holds the topics and settings", async () => {
+  const { todayView } = await load("todayView");
+
+  for (const row of rows) {
+    const where = `topic "${row.topic}": `;
+    const state = { screen: "today", topic: row.topic, message: "", progress: progressA };
+    const view = todayView(state, data, day);
+    const parts = [
+      row.due,
+      row.fresh,
+      "2 pairs ready",
+      row.notStarted,
+      ...row.boxes.map((n, i) => `Box ${i + 1}: ${n}`),
+    ];
+    for (const part of parts) assert.ok(view.includes(part), `${where}no ${part}`);
+
+    assert.equal(attr(openTag(view, "Start repeating"), "data-to"), "start", `${where}start`);
+    assert.equal(act(state, { to: "start" }, data, day, () => true).screen, "card", where);
+    assert.equal(attr(openTag(view, "Compare them"), "data-to"), "compare", `${where}compare`);
+
+    if (row.next === null) {
+      assert.ok(!view.includes("Next:"), `${where}holds Next:`);
+      assert.ok(!view.includes("Open its map"), `${where}holds Open its map`);
+    } else {
+      assert.ok(view.includes(row.next), `${where}no ${row.next}`);
+    }
+    if (row.topic === "") {
+      const map = openTag(view, "Open its map");
+      assert.equal(attr(map, "data-to"), "group", `${where}group`);
+      assert.equal(attr(map, "data-name"), "Meubels", `${where}data-name`);
+    }
+
+    assert.ok(view.includes('<select data-to="chooseTopic">'), `${where}no topic list`);
+    const sel = (value) => (value === row.topic ? " selected" : undefined);
+    assert.deepEqual(
+      options(view),
+      [
+        ["", sel(""), "All topics"],
+        ["Werk", sel("Werk"), "Werk"],
+        ["Huis", sel("Huis"), "Huis"],
+      ],
+      `${where}topics`,
+    );
+
+    const input = view.match(/<input[^>]*>/);
+    assert.ok(input, `${where}no input`);
+    for (const part of [
+      'type="text"',
+      'inputmode="numeric"',
+      'data-to="setNewPerDay"',
+      'value="2"',
+    ]) {
+      assert.ok(input[0].includes(part), `${where}input has no ${part}`);
+    }
+    const english = openTag(view, "English");
+    assert.equal(attr(english, "data-to"), "setFront", `${where}setFront`);
+    assert.equal(attr(english, "data-front"), "English", `${where}English`);
+    assert.equal(attr(english, "aria-pressed"), "true", `${where}English pressed`);
+    const dutch = openTag(view, "Dutch");
+    assert.equal(attr(dutch, "data-front"), "Dutch", `${where}Dutch`);
+    assert.equal(attr(dutch, "aria-pressed"), "false", `${where}Dutch pressed`);
+  }
+
+  const shown = { screen: "today", topic: "", message: "", progress: progressA };
+  const withMessage = todayView(
+    { ...shown, message: "Give a whole number from 0 to 50." },
+    data,
+    day,
+  );
+  assert.ok(
+    withMessage.includes('<p class="message">Give a whole number from 0 to 50.</p>'),
+    "the message is not on Today",
+  );
+  assert.ok(!todayView(shown, data, day).includes('class="message"'), "an empty message is drawn");
+
+  const b = todayView({ screen: "today", topic: "", message: "", progress: progressB }, dataB, day);
+  for (const part of [
+    "1 word to repeat",
+    "1 new word",
+    "Next: Een &amp; één, 1 word, 1 new today",
+    "1 pair ready",
+    "1 word not started",
+    "Box 2: 2",
+  ]) {
+    assert.ok(b.includes(part), `fixture B: no ${part}`);
+  }
+  const bMap = openTag(b, "Open its map");
+  assert.ok(bMap.includes('data-name="Een &amp; één"'), "fixture B: data-name is not escaped");
+  assert.equal(attr(bMap, "data-name"), "Een & één", "fixture B: data-name");
+  assert.equal(attr(openTag(b, "Dutch"), "aria-pressed"), "true", "fixture B: Dutch pressed");
+  assert.equal(attr(openTag(b, "English"), "aria-pressed"), "false", "fixture B: English pressed");
+
+  const quiet = todayView(
+    { screen: "today", topic: "", message: "", progress: progressB2 },
+    dataB,
+    day,
+  );
+  for (const part of ["0 words to repeat", "0 new words", "0 pairs ready", "0 words not started"]) {
+    assert.ok(quiet.includes(part), `fixture B2: no ${part}`);
+  }
+  for (const part of ['data-to="start"', "Next:", "Open its map", "Compare them"]) {
+    assert.ok(!quiet.includes(part), `fixture B2: holds ${part}`);
+  }
+
+  const problem = todayView(
+    { screen: "today", topic: "", message: "", progress: null, problem: "Saved <b> & lost." },
+    data,
+    day,
+  );
+  assert.equal(problem, `<p class="problem">Saved &lt;b&gt; &amp; lost.</p>`, "the problem");
+});

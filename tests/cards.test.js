@@ -202,6 +202,46 @@ test("C04.10: the back of a card shows the word, its cells and its three buttons
   assert.ok(!noted.includes("Grammar"), "a word with only notes shows Grammar");
 });
 
+test("C05.11: with the front set to Dutch, the front shows the word and nothing else; the back is unchanged", async () => {
+  const { cardView } = await load("cardView");
+  const dutchProgress = { ...progress(), settings: { newPerDay: 8, front: "Dutch" } };
+  const view = cardView(cardState({ progress: dutchProgress }), data);
+  assert.ok(!view.includes("the cat"), "the Dutch front shows the meaning");
+  assert.ok(
+    view.includes(`<h2 class="dutch" lang="nl">de kat</h2>`),
+    "the Dutch front has no word",
+  );
+  assert.ok(view.includes("Card 4 of 12"), "the Dutch front has no place");
+  for (const hidden of [
+    "De kat slaapt.",
+    "de-woord",
+    "vaak gebruikt",
+    "Example",
+    "Grammar",
+    "Notes",
+    "de hond",
+    "het huis",
+    "Linked words",
+  ]) {
+    assert.ok(!view.includes(hidden), `the Dutch front holds ${hidden}`);
+  }
+  assert.equal(dataTo(view, "Turn"), "turn");
+  assert.equal(dataTo(view, "Stop"), "stop");
+
+  assert.equal(
+    cardView(cardState({ side: "back", progress: dutchProgress }), data),
+    cardView(cardState({ side: "back" }), data),
+    "the back changes with the setting",
+  );
+
+  const english = cardView(cardState(), data);
+  assert.ok(english.includes("the cat"), "the English front lost its meaning");
+  assert.ok(
+    !english.includes('<h2 class="dutch"'),
+    "the English front shows the word as a heading",
+  );
+});
+
 test("C04.11: the back lists the linked words as text, not as buttons", async () => {
   const { cardView } = await load("cardView");
   const view = cardView(cardState({ side: "back" }), data);
