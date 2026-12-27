@@ -276,9 +276,15 @@ test("C05.9: a setting the phone does not store gives the not-saved message, pro
 test("C05.9: a setting with a problem gives the state back, and saves nothing", async () => {
   const { act } = await load();
   const { save, calls } = fakeSave(true);
-  const perDay = act(PROBLEM, { to: "setNewPerDay", value: "5" }, data, DAY, save);
+  let perDay;
+  let front;
+  assert.doesNotThrow(() => {
+    perDay = act(PROBLEM, { to: "setNewPerDay", value: "5" }, data, DAY, save);
+  }, "setNewPerDay with a problem does not throw");
   assert.equal(perDay, PROBLEM, "setNewPerDay with a problem gives the state back");
-  const front = act(PROBLEM, { to: "setFront", front: "Dutch" }, data, DAY, save);
+  assert.doesNotThrow(() => {
+    front = act(PROBLEM, { to: "setFront", front: "Dutch" }, data, DAY, save);
+  }, "setFront with a problem does not throw");
   assert.equal(front, PROBLEM, "setFront with a problem gives the state back");
   assert.equal(calls.length, 0, "a setting with a problem saves nothing");
 });
