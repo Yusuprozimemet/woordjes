@@ -197,7 +197,7 @@ wording.
 - `--out spec-drift.json` rebuilds the dashboard's data from git and GitHub; `--build` writes the
   page (`dashboard/page/`) with it, and until the first day spec exists it shows example data under
   a banner; `--out` never does. Every merge to `main` republishes it to
-  [GitHub Pages](https://yusuprozimemet.github.io/woordjes/).
+  [GitHub Pages](https://yusuprozimemet.github.io/woordjes/dashboard/).
 - In a spec, put in backticks only identifiers, paths and commands; quote literal output. The gap
   reads backticked snake_case and camelCase names as code.
 - CI runs `tooling/start/behaviour-index.py` to check `Replaces:` lines.

@@ -309,3 +309,42 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
 - **Defect** D01.32 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the Notes said each choice was pinned in C01.12, but a Note's and a heading's `&amp;`, a blank line in a graph, a doubled quotation mark and three arguments could each be removed with every test green; the fixture now holds all five, each broken once.
 - **Defect** D01.33 — found: track-reviewer · at: Track D diff · cause: process · made: Day 01 · catchable: track-reviewer · the PR's draft cited a D01.31 that was in no Notes; it is above now.
 - **Defect** D01.34 — found: self · at: Track D diff · cause: process · made: Day 01 · catchable: self · the PR's `Oversized:` line first counted 1,018 lines of data where `git diff --numstat` gives 759; recounted.
+- **Assumed, now checked:** `spec-drift.py --build site/dashboard/index.html` writes one page with
+  nothing beside it: after `node scripts/site.js /tmp/te/site` (`9 files copied`), the build into
+  `/tmp/te/site/dashboard/index.html` left that one file in `dashboard/` (27 Dec 2026, Track E).
+- **Track E departs from the spec's Note on the addresses:** the session that built it may not edit
+  `CLAUDE.md` (the driver's rule), so it left `CLAUDE.md`'s two places as they were, and the driver's
+  reviewer blocked #16 on them. They were changed in #16 by hand, on the maintainer's word. The other
+  four places are changed, and `docs/end-to-end.md`'s drawing of the site too.
+- **Track E's Red today are the tests' own messages,** as Track A's: `app/views.js cannot be loaded:
+  ERR_MODULE_NOT_FOUND` for "`app/views.js` does not exist", `scripts/site.js is not there` for "no
+  `scripts/site.js`", `dashboard.yml builds to site/index.html` for "it builds to `site/index.html`".
+- **Track E's choices beyond the spec's words:** `scripts/site.js` copies `index.html`, every `.js` of
+  `app/` (`check-words.js` too, which the page never loads) and every `.csv` of `words/`, from the
+  repository whatever the current directory, deletes nothing, and with no folder named prints a
+  usage line and exits 1 (pinned in C01.15). C01.15 follows the imports from the scripts
+  `index.html` names, so `check-words.js` and its `node:` imports are never reached (the hand-off
+  above); it refuses any specifier not starting with `./` or `../`, and any `fetch(` of `main.js`
+  whose path is not a literal. `site/` is ignored by git, ESLint and Prettier. `app/main.js` shows
+  each problem as `app/check-words.js` prints it: a sheet that cannot be read is always said, and
+  groups and links are checked only when the words have no column problem. `problemView` escapes
+  `>` too. `main.js` is **untested** by any test (no browser in CI): seen once in
+  Node with a stand-in `fetch` and `document` over the copy, `<p>636 words, 70 groups, 121
+  links</p>`, and with `links.csv` taken away, `links.csv: cannot be read`. The by-hand check on
+  the phone is the maintainer's.
+- **Prettier fails on 12 files of `main` in this checkout,** none of Track E's: the working tree is
+  CRLF here (`git ls-files --eol`: `w/crlf`) and CI's is LF. A 13th, `eslint.config.js`, failed until
+  `prettier --write` rewrote its working copy to LF. Track E's files were checked by name.
+- **Defect** D01.35 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief had the implementer run the whole suite, against the implementer's brief and CLAUDE.md; it runs the new files and the two that read what they touch.
+- **Defect** D01.36 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · C01.15's import walk asserted no minimum and missed side-effect, `export … from` and wrapped imports, so a walk that matched nothing passed; it now matches all three and requires the four modules of the page.
+- **Defect** D01.37 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the site test ran the script in the repository's root, so a script reading the current directory passed; it now runs from an empty folder.
+- **Defect** D01.38 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief asked for a usage line beyond the spec with no test, as Track C's did (D01.21); C01.15's second test pins it.
+- **Defect** D01.39 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief's page showed `<name> cannot be read` without the colon and checked groups and links after a column problem, both unlike `app/check-words.js`; it now follows it.
+- **Defect** D01.40 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief changed the spec's Red today to the tests' messages without saying so, as D01.23; recorded above.
+- **Defect** D01.41 — found: track-reviewer · at: Track E brief · cause: spec · made: Day 01 · catchable: spec-auditor · the spec's Note has Track E edit `CLAUDE.md`, which a driver's session may not; recorded above as a departure and a hand-off.
+- **Defect** D01.42 — found: track-reviewer · at: Track E brief · cause: process · made: Day 01 · catchable: track-reviewer · nothing kept a local `site/` out of the style check, where its `check-words.js` fails `no-undef`; `site/` is now ignored by git, ESLint and Prettier.
+- **Defect** D01.43 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · `mkdir -p site/dashboard` could be removed from the workflow with every test green, and the build, which makes no folder, would fail on `main`; C01.16 now requires it between the copy and the build.
+- **Defect** D01.44 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · C01.15's failure messages printed the script's stderr, a stack trace with temporary paths that `break.py` refuses; they are fixed words now.
+- **Defect** D01.45 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the page fetched groups and links only when the words had no column problem, so a missing sheet went unsaid where `app/check-words.js` says it; it now fetches all three.
+- **Defect** D01.46 — found: track-reviewer · at: Track E diff · cause: process · made: Day 01 · catchable: track-reviewer · the Notes gave no cause for `eslint.config.js` failing Prettier, where `git ls-files --eol` shows its working copy was CRLF like 12 others, and counted five places changed where there are four.
+- **Defect** D01.47 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 01 · catchable: track-reviewer · `problemView`'s `>` escape could be removed with every test green; C01.14 now checks it.

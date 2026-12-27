@@ -107,7 +107,7 @@ flowchart LR
 
     subgraph S5["5. PUBLISH — GitHub Pages"]
         direction TB
-        SITE["site/index.html"]
+        SITE["site/dashboard/index.html"]
         DEPLOY["Deploy job"]
         SITE --> DEPLOY
     end
