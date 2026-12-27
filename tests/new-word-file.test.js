@@ -95,7 +95,6 @@ test("C06.1: an added row is a new word, and every other word keeps its box and 
   const { cards, calls } = answerAll(data, PROGRESS);
   assert.deepEqual(cards, ["drie", "een", "vier"]);
 
-  assert.ok(calls.length > 0);
   const words = calls.at(-1).words;
   assert.deepEqual(words.een, { box: 3, due: "2027-03-08", misses: 1, started: "2027-02-01" });
   assert.deepEqual(words.twee, PROGRESS.words.twee);
@@ -125,7 +124,6 @@ test("C06.2: a removed row's word is in no session, no count and no pair, and it
 
   assert.deepEqual(readyPairs(data, PROGRESS, DAY), []);
 
-  assert.ok(saved);
   const savedWords = JSON.parse(writeProgress(saved)).words;
   assert.deepEqual(savedWords.een, PROGRESS.words.een);
 });
@@ -136,7 +134,6 @@ test("C06.3: with the row back, the word has the box, day and misses it had", ()
   const read = readProgress(writeProgress(saved));
   assert.equal(read.problem, undefined);
   const back = read.progress;
-  assert.ok(back);
   assert.deepEqual(back.words.een, PROGRESS.words.een);
 
   const data = dataOf(ROWS);
@@ -169,7 +166,6 @@ test("C06.4: a changed Dutch cell is a new word and the old one retired; other c
 
   const second = answerAll(edited, PROGRESS);
   assert.deepEqual(second.cards, ["drie", "een"]);
-  assert.ok(second.calls.length > 0);
   assert.deepEqual(second.calls.at(-1).words.een, {
     box: 3,
     due: "2027-03-08",
