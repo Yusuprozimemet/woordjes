@@ -104,3 +104,31 @@ export function answerPair(progress, link, right, day) {
   };
   return { ...progress, pairs, words };
 }
+
+// The screen after one tap. A word's group is the group of `data.groups` that holds it: `next`
+// goes round that group's words, and `back` goes to the group or, for a word in none, the list.
+// A name or a word that `data` does not hold leaves the state as it is.
+export function go(state, action, data) {
+  const group = data.groups.find((g) => g.words.includes(state.dutch));
+  if (action.to === "maps") return { screen: "maps" };
+  if (action.to === "group") {
+    return data.groups.some((g) => g.name === action.name)
+      ? { screen: "group", name: action.name }
+      : state;
+  }
+  if (action.to === "word") {
+    return data.words.some((w) => w.dutch === action.dutch)
+      ? { screen: "word", dutch: action.dutch }
+      : state;
+  }
+  if (action.to === "back") {
+    if (group) return { screen: "group", name: group.name };
+    return { screen: "maps" };
+  }
+  if (action.to === "next") {
+    if (!group) return state;
+    const i = group.words.indexOf(state.dutch);
+    return { screen: "word", dutch: group.words[(i + 1) % group.words.length] };
+  }
+  return state;
+}

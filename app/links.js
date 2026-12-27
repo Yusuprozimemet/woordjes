@@ -84,3 +84,35 @@ export function readLinks(text, words) {
   const sorted = [...table.problems, ...problems].sort((a, b) => rowOf(a) - rowOf(b));
   return { links, problems: sorted };
 }
+
+// The topics of the groups, in the order their first group has in `groups`. Each topic lists its
+// groups in their order, with the number of words of each. A group's topic is the topic of its
+// first word in `words`, "" when the word list does not have that word.
+export function topicsOf(groups, words) {
+  const topicOf = new Map(words.map((w) => [w.dutch, w.topic]));
+  const topics = new Map();
+  for (const group of groups) {
+    const topic = topicOf.get(group.words[0]) ?? "";
+    if (!topics.has(topic)) topics.set(topic, []);
+    topics.get(topic).push({ name: group.name, count: group.words.length });
+  }
+  return [...topics].map(([topic, list]) => ({ topic, groups: list }));
+}
+
+// The pairs drawn in a group: `pairs` the links whose two words are both in the group, in the
+// links file's order, and `alone` the group's words that no pair holds, in the group's order.
+export function groupMap(group, links) {
+  const inside = new Set(group.words);
+  const pairs = links.filter((link) => inside.has(link.from) && inside.has(link.to));
+  const linked = new Set(pairs.flatMap((link) => [link.from, link.to]));
+  const alone = group.words.filter((dutch) => !linked.has(dutch));
+  return { pairs, alone };
+}
+
+// The words linked to `dutch`, from either side of a link, in the links file's order, each with
+// the kind of its link. Across groups too: a link does not need both words in one group.
+export function neighbours(dutch, links) {
+  return links
+    .filter((link) => link.from === dutch || link.to === dutch)
+    .map((link) => ({ dutch: link.from === dutch ? link.to : link.from, kind: link.kind }));
+}
