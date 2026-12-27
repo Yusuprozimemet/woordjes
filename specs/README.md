@@ -349,8 +349,8 @@ Ticked short-spec criteria join the behaviour index; a later day replaces one wi
   the replaced criterion's file.
 - **Each criterion names what of `plan.md` it serves.** `specs/plan/promises.json` lists the
   plan's commitments (`P01` on from the plan as first approved, `N01` on from later plan
-  changes), each with a quote that stands in `plan.md`; it is `[]` until the project writes
-  them. Under each criterion, before its `Evidence:`, put one `Plan:` line:
+  changes), each with a quote that stands in `plan.md`. Under each criterion,
+  before its `Evidence:`, put one `Plan:` line:
   `Plan: P27 "words quoted from P27"; N03 "words quoted from N03"`, each ID followed by words
   copied literally from that commitment's `text` (or its `change`), or `Plan: none — <why>`
   when it serves none. It may wrap onto indented lines. `python tooling/gates/plan-links.py` (CI:
@@ -532,15 +532,19 @@ specs/
 
 | Days | Phase | Outcome | Status |
 |---|---|---|---|
-| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | not started |
-| 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | not started |
-| 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
+| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | closed |
+| 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | closed |
+| 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | closed |
+
+"Closed" says the phase's Days are closed, not that every line of its "Done when" has been seen. On
+27 Dec 2026 two parts are open: the phone's, checked by hand in the week of use (`plan.md`, "Course
+corrections"), and Phase 0's `setup-check.py`, which exits 1 for seven checks not required on `main`.
 
 ## Provisional specs
 
-None yet: no day spec is written. A spec written from `plan.md` before its phase starts is listed
-here, with the point at which it is re-read against the code: for Days 2-5 the stop after Day 1,
-for Days 6-7 the stop after Day 5, and in every case the spec-auditor at the start of its day.
+None: all seven Days are closed. A spec written from `plan.md` before its phase starts is listed
+here, with the point at which it is re-read against the code: a stop before its phase, and in every
+case the spec-auditor at the start of its day.
 
 ## Stopping points
 

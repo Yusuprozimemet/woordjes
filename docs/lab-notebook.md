@@ -2,6 +2,14 @@
 
 ## Results to date
 
+**Token figures, added 27 Dec 2026.** Each Day below says "Token figures: not recorded", which was
+true at its close. Since #74 the count reads the driver's sessions, and the `dashboard-data` branch
+holds them. At API list prices, not a bill, `python tooling/close/phase-table.py spec-drift.json
+--phase N` prints: Day 1 $16.45; Day 2 $6.46, Day 3 $9.74, Day 4 $14.32, Day 5 $25.66; Day 6 $13.05,
+Day 7 $14.67. That is $100.35, and it counts only the replies made on the Days' own branches. The
+branch's data places another $33.73 on the Days, work done off those branches such as the spec
+audits: $134.07 in all, which is the dashboard's figure for the Days.
+
 ### Day 01: the word list, its links, and a page that counts them (Phase 0)
 
 - Merged: the spec change (#4) and tracks A to E (#9, #10, #11, #12, #16); this close is the seventh PR, as the
