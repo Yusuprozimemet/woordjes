@@ -4,8 +4,8 @@
 plan-change PR. Keep it short. -->
 
 Woordjes is a page on a phone that teaches its one user Dutch words by their links: a group of
-related words is met on a map, practised a few cards a day, each brought back just before it would
-be forgotten, and words that are easily confused are compared in pairs. It has no server, no sign-in and no cost, and it
+related words is met on a map and practised on cards, as many a day as the user wants, each brought
+back just before it would be forgotten. It has no server, no sign-in and no cost, and it
 works without a connection. It is also the first app to carry the dashboard built
 in agentic-workflow-driver, which came with the kit (see "The dashboard").
 
@@ -39,9 +39,9 @@ Decided by the maintainer on 26 Dec 2026:
   added or edited in the app.
 - **Progress is kept on the phone only.** No server, no account, no sync between devices.
 - **Words are learned by their links** (decided later the same day, see "Course corrections"): word
-  maps, and pairs that are compared. The flashcard the user judges, with two buttons, "knew it" and
+  maps, and the linked words on the back of a card. The flashcard the user judges, with two buttons, "knew it" and
   "did not", stays the daily practice.
-- **GitHub Pages, no server.** The maps and pairs are fixed data that the phone draws itself. A
+- **GitHub Pages, no server.** The maps are fixed data that the phone draws itself. A
   server is weighed again only if progress must be the same on two devices, words must be added in
   the app, or the list must be private.
 
@@ -56,7 +56,9 @@ PR:
   days, 30 days. "Did not" puts it in box 1, due the next day, and adds one to its misses. A word
   is shown once in a session, whatever the answer.
 - **A day's session** is every word due on that day or earlier, the longest overdue first, then
-  new words: 8 a day (a setting), less those already started that day. New words come group by
+  new words one after another until the user taps **Stop** (decided 27 Dec 2026, Phase 3; until Day 8
+  is built, 8 a day, a setting). No number limits the new words of a day, and a word not reached
+  stays new. New words come group by
   group, in the order of the groups file, so a group is finished before the next begins; a word in
   no group comes after them, the oldest `Learned` date first, then the file's order. A topic chosen
   on the Today screen narrows both to that `Topic`.
@@ -65,16 +67,18 @@ PR:
   `Other`) holds the links; `Kind` is `opposite`, `same root`, `similar` or `easy to confuse`. Both
   are made once, by a script, from the maintainer's Mermaid graphs, and changed in a pull request
   after that.
-- **Two maps.** The group map draws a group as its linked pairs. The word map puts one word in the
+- **Two maps.** The group map draws a group as its linked pairs. Each word on the group map shows its
+  example sentence (Phase 3). The word map puts one word in the
   middle with its linked words around it, and a tap on one moves there. The back of a card lists the
   word's links. Colours follow `Category` and the line follows `Kind`, as in the maintainer's
   graphs; the kind is also written beside the line. The page draws them itself, without Mermaid.
-- **The pair drill.** A pair is a link `easy to confuse`. It is ready when both its words are in box
-  2 or higher, so that lookalikes are not met for the first time together. It shows `Sentence`
-  with a gap and two buttons: the right form, marked `[ken]` in the sentence, and `Other`, the wrong
-  one. After the answer both words stand side by side with the `Note`. A pair has a box of its own
-  with the same intervals; a wrong answer also puts the right word back in box 1. One sentence a
-  pair. A pair without one, such as two words that both fit, is only shown side by side.
+- **No pair drill** (decided 27 Dec 2026, Phase 3; Day 5 built one, and Day 8 takes it out). The Pairs
+  tab, its drill, its side-by-side screen and the ready pairs on Today go. The links `easy to confuse`
+  stay on the maps and on the back of a card, and `words/links.csv` keeps its columns.
+- **The progress is downloaded in the app and put back from the repository** (decided 27 Dec 2026,
+  Phase 3). A button on the Today screen downloads the progress as one file. The Backup tab and the
+  field that loads a file go. The maintainer puts a downloaded file back from VS Code, not by picking
+  it on the phone; how it reaches the phone is still open ("Unverified").
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
@@ -178,6 +182,17 @@ progress.
   to its end; and after a backup is saved, the site's data cleared and the backup loaded, the
   Today screen shows the counts it showed before.
 
+### Phase 3 — At the user's own pace
+**Goal:** the maintainer learns as many words a day as they want, on an app without the parts they
+do not use.
+- Day 8, own pace: the session without a daily number; the Pairs tab and its drill taken out; the
+  Backup tab replaced by the download button on Today and the way back from the repository; the
+  example sentences on the group map. Progress saved before Day 8 is still read, with every word in
+  its box and on its day.
+- **Done when:** `npm test` passes in CI, with a test that reads progress saved before Day 8; by hand
+  on the phone, a session gives new words until Stop, and after the progress is downloaded, the
+  site's data cleared and the file put back, the Today screen shows the counts it showed before.
+
 ## Stopping points
 
 Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
@@ -209,7 +224,7 @@ was left unchecked belongs to the week of use, the current step.
 
 ## What we are not doing
 
-- **No typed answers.** The pair drill's two buttons are the only choice and the only gap to fill.
+- **No typed answers.** The user judges each card with two buttons.
 - **No other subject than Dutch words.**
 - **No server, account or sync.** A static page and a file.
 - **No LLM.**
@@ -238,12 +253,15 @@ Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
   the other 113 is recorded.
-- **The pairs' sentences are not known to be read.** `words/links.csv` holds 30 pairs, 14 of them
-  with a sentence, drafted for Day 5. No read of the 14 by the maintainer is recorded.
+- **How a downloaded progress file gets back onto the phone.** The maintainer puts it back from
+  VS Code. A static page cannot be sent a file, so the page has to fetch it from the site, and this
+  repository is public: the progress would be too. The maintainer decides this before Day 8's spec is
+  written. The spec also says what the page offers when the saved progress cannot be read, which today
+  is repaired by loading a backup.
 - **How long a phone's browser keeps a site's saved data,** and whether putting the page on the
   home screen changes it. It was to be checked before Phase 2 and was not. The page opened from the
   home screen may not see progress made in the browser, so it goes on the home screen before the
-  week starts. The backup file is the guard either way.
+  week starts. The downloaded file is the guard either way.
 
 ## Course corrections
 
@@ -252,6 +270,13 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **27 Dec 2026, after Day 7: Phase 3, from the maintainer's first use.** The entry below asked for a
+  reason from the week of use. The maintainer gave one early: they learn at their own speed, sometimes
+  much faster and sometimes slower, never 8 words a day, and see no use for the Pairs and Backup tabs.
+  They chose: no daily number; no pairs; a download of the progress in place of the Backup tab, put
+  back from VS Code; and, on the group map, the example sentences. The week of use goes on beside
+  Phase 3. Its by-hand checks of the pairs and of loading a backup are dropped, and so is the read of
+  the pairs' 14 sentences; Phase 3's "Done when" holds the check that progress can be put back.
 - **27 Dec 2026, after Day 7: the run is over, and the current step is the week of use.** All seven
   Days are closed and no Day follows. The maintainer uses the app on the phone for a week, and in it
   does what the lifted stops left: the "By hand" checks of Days 1 and 3 to 7, which hold the phone's
@@ -301,3 +326,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 1. Phase 0: Day 1. **Stop and evaluate.**
 2. Phase 1: Days 2-5. **Stop and evaluate.**
 3. Phase 2: Days 6-7.
+4. Phase 3: Day 8.

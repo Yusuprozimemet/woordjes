@@ -6,8 +6,9 @@ would be forgotten. No server, no sign-in, no cost; it works without a connectio
 The app is live at https://yusuprozimemet.github.io/woordjes/. [`plan.md`](plan.md) says what was
 built and why, in three phases and seven Days, all closed on 27 Dec 2026; the day specs in
 [`specs/`](specs/) say how, one Day at a time ([`specs/README.md`](specs/README.md) has the
-workflow's rules). The current step is a week of use on the maintainer's phone. The checks by hand
-on a phone are part of that week: none is recorded yet.
+workflow's rules). The next step is Phase 3, one Day that fits the app to the maintainer's own pace.
+Beside it runs a week of use on the maintainer's phone. The checks by hand on a phone are part of
+that week: none is recorded yet.
 
 ## Where its workflow comes from
 

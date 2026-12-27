@@ -535,6 +535,7 @@ specs/
 | 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | closed |
 | 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | closed |
 | 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | closed |
+| 8 | 3 At the user's own pace | New words until Stop, with no daily number; no pairs; the progress downloaded from Today and put back from the repository; examples on the group map | not written |
 
 "Closed" says the phase's Days are closed, not that every line of its "Done when" has been seen. On
 27 Dec 2026 two parts are open: the phone's, checked by hand in the week of use (`plan.md`, "Course
@@ -542,7 +543,7 @@ corrections"), and Phase 0's `setup-check.py`, which exits 1 for seven checks no
 
 ## Provisional specs
 
-None: all seven Days are closed. A spec written from `plan.md` before its phase starts is listed
+None: Days 1 to 7 are closed, and Day 8 has no spec yet. A spec written from `plan.md` before its phase starts is listed
 here, with the point at which it is re-read against the code: a stop before its phase, and in every
 case the spec-auditor at the start of its day.
 
