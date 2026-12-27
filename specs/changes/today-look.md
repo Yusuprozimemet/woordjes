@@ -12,20 +12,25 @@ The maintainer sent a screenshot of the Today screen on 2026-12-27 and agreed to
 views already mark the choice with `aria-current` and `aria-pressed`; no style showed it.
 
 ## Acceptance criteria
-- [ ] S-today-look.1 **new** — The open tab and the chosen card front have a fill that other
+- [x] S-today-look.1 **new** — The open tab and the chosen card front have a fill that other
       buttons do not have. Test: `S-today-look.1:`
       Red today: `.tab[aria-current="page"] has no fill`.
-- [ ] S-today-look.2 **new** — "Start repeating" has a fill and is as wide as the page; "Open its
+      broken: the chosen card front loses its fill (S-today-look.1) → AssertionError [ERR_ASSERTION]: .front[aria-pressed="true"] has no fill
+- [x] S-today-look.2 **new** — "Start repeating" has a fill and is as wide as the page; "Open its
       map" has no fill of its own. Test: `S-today-look.2:`
       Red today: `.start has no fill`.
-- [ ] S-today-look.3 **new** — The five boxes are a grid of five columns without bullets.
+      broken: Start repeating is as narrow as its text (S-today-look.2) → AssertionError [ERR_ASSERTION]: .start is not as wide as the page
+- [x] S-today-look.3 **new** — The five boxes are a grid of five columns without bullets.
       Test: `S-today-look.3:`
       Red today: `.boxes is not a grid`.
-- [ ] S-today-look.4 **new** — Every button, list and field is at least 2.75rem high, buttons keep a
+      broken: the boxes take three columns (S-today-look.3) → AssertionError [ERR_ASSERTION]: not five columns
+- [x] S-today-look.4 **new** — Every button, list and field is at least 2.75rem high, buttons keep a
       gap, the tabs share one row, and the page has a widest width. Test: `S-today-look.4:`
       Red today: `button is not 2.75rem high`.
-- [ ] S-today-look.5 **hold** — Each category keeps its fill and border, and each kind of link its
+      broken: the controls are 1rem high (S-today-look.4) → AssertionError [ERR_ASSERTION]: button is not 2.75rem high
+- [x] S-today-look.5 **hold** — Each category keeps its fill and border, and each kind of link its
       line, beside the new rule for every button. Test: `C03.12:`
+      broken: a noun loses its fill (S-today-look.5) → AssertionError [ERR_ASSERTION]: .noun has not its fill
 
 ## Verify
 ```bash
