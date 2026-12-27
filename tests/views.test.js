@@ -231,7 +231,14 @@ test("C03.11: the buttons of mapsView and groupView carry actions go turns into 
 // the escaping this test's assertion is the one it reports.
 test("C03.9: problemView gives the list under one heading, each problem escaped", async () => {
   const { problemView } = await load("problemView");
-  const shown = problemView(['row 4: "a<b" & c', "<", ">"]);
+  // A view that takes one problem throws on a list: fail by an assertion that says so, not by a
+  // stack frame.
+  let shown;
+  try {
+    shown = problemView(['row 4: "a<b" & c', "<", ">"]);
+  } catch (error) {
+    assert.fail(`problemView cannot take a list: ${error.message}`);
+  }
   assert.ok(count(shown, "The words could not be read") === 1);
   assert.ok(count(shown, "row 4: &quot;a&lt;b&quot; &amp; c") === 1);
   assert.ok(shown.includes("&lt;") && shown.includes("&gt;"));
