@@ -1,8 +1,10 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
-// the counts or every problem. It is the only file of app/ that touches the page.
+// every problem or the list of topics and groups, then each screen a tap moves to. It is the only
+// file of app/ that touches the page.
 import { readGroups, readLinks } from "./links.js";
+import { go } from "./schedule.js";
 import { readWords } from "./words.js";
-import { countsView, problemView } from "./views.js";
+import { groupView, mapsView, problemView } from "./views.js";
 
 // The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
 async function textOf(request) {
@@ -27,6 +29,43 @@ function readAs(name, text, read, problems, canCheck = true) {
   return result;
 }
 
+// The screens: each gives the page's text for the state and the data.
+const views = {
+  maps: (s, d) => mapsView(d),
+  group: (s, d) => groupView(s.name, d),
+};
+
+// The words, groups and links read from the sheets, and the state of the page.
+let data = null;
+let state = null;
+
+// Writes the view of the state.
+function draw() {
+  document.getElementById("app").innerHTML = views[state.screen](state, data);
+}
+
+// The action a button names: its target, and the name or the Dutch word it carries.
+function actionOf(el) {
+  const action = { to: el.dataset.to };
+  if ("name" in el.dataset) action.name = el.dataset.name;
+  if ("dutch" in el.dataset) action.dutch = el.dataset.dutch;
+  return action;
+}
+
+// A tap on a button moves the state by go's rules, and the page scrolls to the top. A screen that
+// has no view yet, the word's until its track lands, leaves the page as it is.
+function tap(event) {
+  const el = event.target.closest("[data-to]");
+  if (el === null) return;
+  const next = go(state, actionOf(el), data);
+  if (views[next.screen] === undefined) return;
+  state = next;
+  draw();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("app").addEventListener("click", tap);
+
 async function show() {
   const problems = [];
   const wordsText = await textOf(fetch("words/words.csv"));
@@ -50,14 +89,13 @@ async function show() {
     problems,
     canCheck,
   );
-  document.getElementById("app").innerHTML =
-    problems.length > 0
-      ? problems.map((problem) => problemView(problem)).join("")
-      : countsView({
-          words: wordsRead.words.length,
-          groups: groupsRead.groups.length,
-          links: linksRead.links.length,
-        });
+  if (problems.length > 0) {
+    document.getElementById("app").innerHTML = problemView(problems);
+    return;
+  }
+  data = { words: wordsRead.words, groups: groupsRead.groups, links: linksRead.links };
+  state = { screen: "maps" };
+  draw();
 }
 
 show();
