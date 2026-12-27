@@ -44,6 +44,11 @@ Days keep their numbers; they run in this order:
         self.assertEqual(sd.kind("Day 06: criteria ticked", "day-06/evidence"), "close")
         self.assertEqual(sd.kind("Day 06 close: the Notes", "day-06/close-the-day"), "close")
 
+    def test_a_close_is_a_days_close_branch_not_any_branch_with_the_word(self):
+        # #75, a fix to the tooling, was drawn as a Day's close.
+        self.assertEqual(sd.kind("The re-check calls nothing broken before its Day has closed",
+                                 "tooling/recheck-before-the-close"), "other")
+
     def test_a_commit_with_no_pr_keeps_its_subject_and_a_repo_without_main_says_so(self):
         repo = Repo().merge({"plan.md": "# Plan\n"})
         self.addCleanup(repo.close)

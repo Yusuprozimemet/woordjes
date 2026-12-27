@@ -231,7 +231,8 @@ def kind(title, branch, files=None):
         if files is None or any(f == "plan.md" or day_of(f) for f in files):
             return "spec"
         return "other"
-    if re.search(r"\btick", t) or "close" in b:  # the word: #96's "yardsticks" made a dashboard PR a close
+    # The word tick, and a Day's close branch: #96's "yardsticks" and #75's recheck-before-the-close were not closes.
+    if re.search(r"\btick", t) or re.match(r"day-\d+/close", b):
         return "close"
     if "track" in b or "track" in t:
         return "code"

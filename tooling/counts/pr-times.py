@@ -66,7 +66,7 @@ def kind(pr):
     head, title = pr.get("headRefName") or "", (pr.get("title") or "").lower()
     if head.startswith(("specs/", "plan/")) or re.match(r"day-\d+/spec-", head) or "spec change" in title:
         return "spec"
-    if "close" in head:
+    if re.match(r"day-\d+/close", head):  # not the word anywhere: tooling/recheck-before-the-close was a fix
         return "close"
     size = re.search(r"(?mi)^[ \t]*Size of change:.*$", pr.get("body") or "")
     if size and re.search(r"(?i)\blight\b", size.group(0)) and not re.search(r"(?i)not (?:a )?light", size.group(0)):
@@ -285,10 +285,11 @@ def local(pr, sessions, by_number, green, names):
 
 
 def count(prs, read_sessions, ci_of, kept, first, names):
-    """The rows, by number: a kept row with sessions stands, and a pull request from `first` on is counted.
+    """The rows, by number: a kept row with sessions stands but for its kind, and a pull request from `first` on is counted.
     names are pre-push.py's check names (check_names())."""
     by_number = {pr["number"]: pr for pr in prs}
     rows = {n: row for n, row in kept.items() if (row.get("sessions") or 0) >= 1 or n not in by_number or n < first}
+    rows = {n: {**r, "kind": kind(by_number[n])} if "kind" in r and n in by_number else r for n, r in rows.items()}
     todo = [pr for n, pr in sorted(by_number.items()) if n >= first and n not in rows]
     sessions = read_sessions(min(moment(pr["createdAt"]) for pr in todo)) if todo else []
     for pr in todo:
