@@ -9,6 +9,7 @@ export default defineConfig([
   globalIgnores([".claude/", ".github/", "dashboard/", "docs/", "site/", "specs/", "tooling/"]),
   js.configs.recommended,
   { files: ["app/**/*.js"], languageOptions: { globals: globals.browser } },
+  { files: ["sw.js"], languageOptions: { globals: globals.serviceworker } },
   {
     files: ["tests/**/*.js", "scripts/**/*.js", "app/check-words.js", "eslint.config.js"],
     languageOptions: { globals: globals.node },
