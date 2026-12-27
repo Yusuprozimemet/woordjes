@@ -1,6 +1,6 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
-import { groupMap, topicsOf } from "./links.js";
+import { groupMap, neighbours, topicsOf } from "./links.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -62,21 +62,47 @@ export function mapsView({ words, groups, links }) {
   return counts + topics.join("");
 }
 
-// A word as a box: its Dutch, its English and its colour. A word the list does not hold has no
-// English and no Category, so it has none and is drawn as an expression.
-function box(dutch, byDutch) {
+// The word the list holds for a Dutch text, with the class of its box and its English. A word the
+// list does not hold has no English and no Category, so it has none and is drawn as an expression.
+function looks(dutch, byDutch) {
   const word = byDutch.get(dutch);
   const cls = categoryClasses.get(word?.category) ?? "expr";
   const english = escape(word?.english ?? "");
-  return `<button class="box ${cls}" data-to="word" data-dutch="${escape(dutch)}"><span lang="nl">${escape(dutch)}</span> <span class="english">${english}</span></button>`;
+  return { word, cls, english };
+}
+
+// A word as a box: its Dutch, its English and its colour, with `before` written ahead of its Dutch.
+function box(dutch, byDutch, before = "") {
+  const { cls, english } = looks(dutch, byDutch);
+  return `<button class="box ${cls}" data-to="word" data-dutch="${escape(dutch)}">${before}<span lang="nl">${escape(dutch)}</span> <span class="english">${english}</span></button>`;
+}
+
+// The kind of a link or a neighbour, written on the line between two boxes.
+function lineOf(link) {
+  const cls = kindClasses.get(link.kind) ?? "similar";
+  const arrow = arrowed.has(link.kind) ? "↔ " : "";
+  return `<span class="line ${cls}">${arrow}${escape(link.kind)}</span>`;
 }
 
 // One pair of a group: two boxes with its kind written on the line between them.
 function pairView(link, byDutch) {
-  const cls = kindClasses.get(link.kind) ?? "similar";
-  const arrow = arrowed.has(link.kind) ? "↔ " : "";
-  const line = `<span class="line ${cls}">${arrow}${escape(link.kind)}</span>`;
-  return `<div class="pair">${box(link.from, byDutch)}${line}${box(link.to, byDutch)}</div>`;
+  return `<div class="pair">${box(link.from, byDutch)}${lineOf(link)}${box(link.to, byDutch)}</div>`;
+}
+
+// A word's screen: a back button, the word with its English and example, each word linked to it
+// as a box with the kind of its link, and a button to the next word of its group when it has one.
+export function wordView(dutch, data) {
+  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
+  const { word, cls, english } = looks(dutch, byDutch);
+  const example = word?.example ? `<p class="example" lang="nl">${escape(word.example)}</p>` : "";
+  const linked = neighbours(dutch, data.links).map((n) => box(n.dutch, byDutch, lineOf(n) + " "));
+  const near =
+    linked.length > 0
+      ? `<div class="neighbours">${linked.join("")}</div>`
+      : `<p class="none">No linked words.</p>`;
+  const grouped = data.groups.some((g) => g.words.includes(dutch));
+  const next = grouped ? `<button class="next" data-to="next">Next word</button>` : "";
+  return `<button class="back" data-to="back">Back</button><div class="word box ${cls}"><h2 lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${example}</div>${near}${next}`;
 }
 
 // A group's map: a back button, the group's name, each pair of the group's links, then the

@@ -4,7 +4,7 @@
 import { readGroups, readLinks } from "./links.js";
 import { go } from "./schedule.js";
 import { readWords } from "./words.js";
-import { groupView, mapsView, problemView } from "./views.js";
+import { groupView, mapsView, problemView, wordView } from "./views.js";
 
 // The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
 async function textOf(request) {
@@ -33,6 +33,7 @@ function readAs(name, text, read, problems, canCheck = true) {
 const views = {
   maps: (s, d) => mapsView(d),
   group: (s, d) => groupView(s.name, d),
+  word: (s, d) => wordView(s.dutch, d),
 };
 
 // The words, groups and links read from the sheets, and the state of the page.
@@ -52,13 +53,11 @@ function actionOf(el) {
   return action;
 }
 
-// A tap on a button moves the state by go's rules, and the page scrolls to the top. A screen that
-// has no view yet, the word's until its track lands, leaves the page as it is.
+// A tap on a button moves the state by go's rules, and the page scrolls to the top.
 function tap(event) {
   const el = event.target.closest("[data-to]");
   if (el === null) return;
   const next = go(state, actionOf(el), data);
-  if (views[next.screen] === undefined) return;
   state = next;
   draw();
   window.scrollTo(0, 0);
