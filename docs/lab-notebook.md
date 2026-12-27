@@ -95,10 +95,29 @@
   brief. Five defects were code that moved a recorded break, four of them an earlier Day's, and one
   rule about replaced criteria (D05.54) cost Track F a CI round.
 
+### Day 06: a new word file, and a backup (Phase 2)
+
+- Merged: the spec change (#57) and tracks 0, A, B and C (#58 to #61); this close is the sixth PR,
+  as the spec expected. All 15 criteria ticked: 8 `new`, each seen red on the code before its
+  track, and 7 `hold`, each broken on purpose.
+- Breaks on purpose: 23, all recorded by the tracks with `break.py --record` in `specs/breaks/day-06.json`;
+  Track A re-recorded one of Day 2's, and Track C pinned Day 5's four of C05.12 at `34501a4`.
+- **Defects:** 29. auditor 9, track-reviewer 14, review 6.
+  Causes: process 20, spec 9. Escapes: 7, from Day 01 (D06.1, D06.2, D06.3, D06.4, D06.5, D06.6, D06.7).
+  Catchable earlier: 5 of 29 (D06.12 found by review, catchable by track-reviewer; D06.13 found by review, catchable by track-reviewer; D06.18 found by review, catchable by self; D06.28 found by review, catchable by self; D06.29 found by review, catchable by self).
+- Not a phase's last close: no blind relabel (Phase 2 ends with Day 7).
+- Token figures: not recorded. The `dashboard-data` branch holds no row for Day 6.
+- By hand: not yet seen. Saving a backup and loading it on the phone, and the Assumed file saving
+  and `.json` picking, were not tried (no session had a browser); `main.js`'s save and file reading
+  have no test.
+- What Day 6 showed: the audit's 9 on the spec held 7 escapes, all from Day 1; the track-reviewer
+  found 14 of 29, 9 of them on a brief. Two tracks ran their breaks before the reviewer's read of the
+  diff (D06.28, D06.29), as Day 5's D05.49 did: the order is read past.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief |
 
 ## Retrospective
