@@ -1,10 +1,15 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
-// every problem or the list of topics and groups, then each screen a tap moves to. It is the only
-// file of app/ that touches the page.
+// every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
+// writes the saved progress and the day. It is the only file of app/ that touches the page, the
+// storage and the clock.
 import { readGroups, readLinks } from "./links.js";
-import { go } from "./schedule.js";
+import { act } from "./schedule.js";
+import { firstState, writeProgress } from "./progress.js";
 import { readWords } from "./words.js";
-import { groupView, mapsView, problemView, wordView } from "./views.js";
+import { pageView, problemView } from "./views.js";
+
+// The key the saved progress is kept under: one value in the phone's storage.
+const KEY = "woordjes";
 
 // The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
 async function textOf(request) {
@@ -29,20 +34,36 @@ function readAs(name, text, read, problems, canCheck = true) {
   return result;
 }
 
-// The screens: each gives the page's text for the state and the data.
-const views = {
-  maps: (s, d) => mapsView(d),
-  group: (s, d) => groupView(s.name, d),
-  word: (s, d) => wordView(s.dutch, d),
-};
-
 // The words, groups and links read from the sheets, and the state of the page.
 let data = null;
 let state = null;
 
+// The day as YYYY-MM-DD on the phone's clock. It is read at every press and every draw, so that a
+// page left open overnight counts the new day.
+function today() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// The state the page opens on. A storage that throws is read as a text that is not JSON.
+function opening() {
+  try {
+    return firstState(localStorage.getItem(KEY));
+  } catch {
+    return firstState("not json");
+  }
+}
+
+// Stores the progress. A throw is left to act, which says the progress was not saved.
+function save(progress) {
+  localStorage.setItem(KEY, writeProgress(progress));
+  return true;
+}
+
 // Writes the view of the state.
 function draw() {
-  document.getElementById("app").innerHTML = views[state.screen](state, data);
+  document.getElementById("app").innerHTML = pageView(state, data, today());
 }
 
 // The action a button names: its target, and the name or the Dutch word it carries.
@@ -53,17 +74,21 @@ function actionOf(el) {
   return action;
 }
 
-// A tap on a button moves the state by go's rules, and the page scrolls to the top.
+// A tap on a button moves the state by act's rules, and the page scrolls to the top.
 function tap(event) {
   const el = event.target.closest("[data-to]");
   if (el === null) return;
-  const next = go(state, actionOf(el), data);
-  state = next;
+  state = act(state, actionOf(el), data, today(), save);
   draw();
   window.scrollTo(0, 0);
 }
 
 document.getElementById("app").addEventListener("click", tap);
+
+// A page left open comes back on the new day's count. An open card is left as it is.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state !== null && state.screen !== "card") draw();
+});
 
 async function show() {
   const problems = [];
@@ -93,7 +118,7 @@ async function show() {
     return;
   }
   data = { words: wordsRead.words, groups: groupsRead.groups, links: linksRead.links };
-  state = { screen: "maps" };
+  state = opening();
   draw();
 }
 
