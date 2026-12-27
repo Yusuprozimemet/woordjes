@@ -23,7 +23,7 @@ function pickedView(picked, progress) {
     ? `<p class="on-phone">On this phone: ${words(entries(progress))}</p>`
     : "";
   const buttons = `<button class="replace" data-to="replace">Replace my progress</button><button class="keep" data-to="keep">Keep what I have</button>`;
-  return file + phone + buttons;
+  return `<section class="panel">${file}${phone}${buttons}</section>`;
 }
 
 // The Backup screen: the message, then this phone's part or the problem, the file field and the

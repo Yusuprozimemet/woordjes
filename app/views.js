@@ -195,6 +195,11 @@ export function bothView(state, data) {
   return `<button class="back" data-to="pairs">Back</button>${sideBySide(link, byDutch)}`;
 }
 
+// What a screen is about, on the blue sign of the mockups: a card's word, or the words to repeat.
+function sign(inside) {
+  return `<section class="sign">${inside}</section>`;
+}
+
 // The box a Knew it leads to, written as the days it waits. The box does not depend on the day, so
 // answerWord gets a fixed one.
 function knewWhen(progress, dutch) {
@@ -216,9 +221,9 @@ export function cardView(state, data) {
   const stop = `<button class="stop" data-to="stop">Stop</button>`;
   const turn = `<button class="turn" data-to="turn">Turn</button>`;
   if (side === "front" && progress.settings.front === "Dutch")
-    return `${place}<h2 class="dutch" lang="nl">${escape(dutch)}</h2>${notice}${turn}${stop}`;
+    return `${place}${sign(`<h2 class="dutch" lang="nl">${escape(dutch)}</h2>`)}${notice}${turn}${stop}`;
   if (side === "front") {
-    return `${place}<p class="english">${english}</p>${notice}${turn}${stop}`;
+    return `${place}${sign(`<p class="english">${english}</p>`)}${notice}${turn}${stop}`;
   }
   const cells = [
     example === "" ? "" : `<h3>Example</h3><p class="example" lang="nl">${escape(example)}</p>`,
@@ -238,7 +243,8 @@ export function cardView(state, data) {
           .join("")}</ul>`;
   const knew = `<button class="knew" data-to="knew">Knew it <span class="when">${knewWhen(progress, dutch)}</span></button>`;
   const didNot = `<button class="didnot" data-to="didNot">Did not <span class="when">back tomorrow</span></button>`;
-  return `${place}<h2 class="dutch" lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${cells}${near}${notice}${didNot}${knew}${stop}`;
+  const shown = `<h2 class="dutch" lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${cells}${near}`;
+  return `${place}${sign(shown)}${notice}${didNot}${knew}${stop}`;
 }
 
 // The end of a session: the five counts of its answers, or that nothing was due to practise.
@@ -280,7 +286,7 @@ export function todayView(state, data, day) {
   const next =
     t.next === null
       ? ""
-      : `<p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.fresh} new today</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button>`;
+      : `<section class="panel"><p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.fresh} new today</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button></section>`;
   const ready = `<p class="ready">${plural(t.ready, "pair", "pairs")} ready</p>`;
   const compare =
     t.ready > 0 ? `<button class="compare" data-to="compare">Compare them</button>` : "";
@@ -294,12 +300,9 @@ export function todayView(state, data, day) {
   return [
     shown,
     topicList,
-    due,
-    fresh,
-    start,
+    sign(due + fresh + start),
     next,
-    ready,
-    compare,
+    `<section class="panel">${ready}${compare}</section>`,
     boxes,
     notStarted,
     perDay,

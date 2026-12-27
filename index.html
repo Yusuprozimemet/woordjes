@@ -8,11 +8,36 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <style>
       body {
-        font-family: system-ui, sans-serif;
-        margin: 1rem auto;
+        margin: 0 auto;
         max-width: 40rem;
-        padding: 0 1rem;
-        color: #0f172a;
+        padding: 1.5rem;
+        padding-bottom: 6rem;
+        background: #f1f5fa;
+        color: #0e1b33;
+        font-family: system-ui, sans-serif;
+        line-height: 1.4;
+      }
+      main {
+        position: relative;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0 0 0.75rem;
+      }
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .tabs + h2,
+      .back + h2 {
+        font-size: 2.125rem;
+      }
+      ul {
+        margin: 0 0 1.25rem;
+        padding: 0;
+        list-style: none;
       }
       button,
       select,
@@ -21,42 +46,232 @@
         box-sizing: border-box;
         max-width: 100%;
         padding: 0.4rem 0.75rem;
-        border: 1px solid #64748b;
+        border: 2px solid #0a4191;
         border-radius: 0.5rem;
         background: #fff;
-        color: inherit;
+        color: #0a4191;
         font: inherit;
+      }
+      select,
+      input {
+        border: 1px solid #4a5872;
+        color: inherit;
       }
       button {
         margin: 0 0.25rem 0.5rem 0;
+        font-weight: 700;
+        cursor: pointer;
       }
       .tab,
       .box,
       .start {
         margin: 0;
       }
-      .per-day input {
-        width: 5rem;
+      .start,
+      .turn,
+      .compare,
+      .group,
+      .save-backup,
+      .replace,
+      .keep,
+      button.next {
+        width: 100%;
+        min-height: 3.5rem;
+        margin-right: 0;
+        font-size: 1.1875rem;
+        font-weight: 800;
+      }
+      .start,
+      .turn,
+      .replace,
+      button.next {
+        border-color: #f59a1b;
+        background: #f59a1b;
+        color: #0e1b33;
+      }
+      .front[aria-pressed="true"],
+      .knew,
+      .save-backup {
+        background: #0a4191;
+        color: #fff;
+      }
+      .back,
+      .stop {
+        padding: 0;
+        border: 0;
+        background: none;
+        text-decoration: underline;
+      }
+      .stop {
+        position: absolute;
+        top: 0;
+        right: 0;
+        margin: 0;
+      }
+      .place {
+        font-weight: 700;
+        line-height: 2.75rem;
       }
       .tabs {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
         display: flex;
-        gap: 0.25rem;
-        margin-bottom: 1rem;
+        border-top: 1px solid #cbd5e3;
+        background: #fff;
       }
       .tab {
         flex: 1;
-        padding: 0.4rem 0;
+        min-height: 4rem;
+        padding: 0;
+        border: 0;
+        border-top: 4px solid #fff;
+        border-radius: 0;
+        color: #4a5872;
       }
-      .tab[aria-current="page"],
-      .front[aria-pressed="true"],
-      .start {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
+      .tab[aria-current="page"] {
+        border-color: #0a4191;
+        background: #e3ecf8;
+        color: #0a4191;
+        font-weight: 800;
+      }
+      .sign,
+      .sentence {
+        margin: 0 0 1.125rem;
+        padding: 1.5rem;
+        border: 6px solid #0a4191;
+        border-radius: 0.875rem;
+        background: #0a4191;
+        box-shadow: inset 0 0 0 2px #fff;
         color: #fff;
       }
-      .start {
+      .sign .due {
+        margin: 0;
+        font-size: 1.625rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .sign .fresh {
+        font-size: 1.125rem;
+      }
+      .sign > :last-child {
+        margin-bottom: 0;
+      }
+      .place + .sign {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        min-height: 55vh;
+        font-size: 1.125rem;
+        overflow-wrap: anywhere;
+      }
+      .place + .sign > :only-child {
+        margin: auto 0;
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .sign h2 {
+        font-size: 2.25rem;
+        line-height: 1.1;
+      }
+      .sign h3 {
+        margin: 0;
+        color: #c9dbf7;
+        font-size: 0.875rem;
+      }
+      .sentence {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+      .linked {
+        margin: 0.25rem 0 0;
+      }
+      .linked li {
+        display: grid;
+        grid-template-columns: 5rem 1fr;
+        align-items: center;
+        margin-top: 0.5rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.5rem;
+        background: #fff;
+        color: #0e1b33;
+      }
+      .linked .kind {
+        grid-row: 1 / 3;
+        color: #4a5872;
+        font-size: 0.875rem;
+      }
+      .linked .dutch,
+      .word-row .dutch,
+      .missed-word .dutch {
+        font-size: 1.125rem;
+        font-weight: 800;
+      }
+      .linked .english {
+        grid-column: 2;
+        font-size: 0.875rem;
+      }
+      .didnot,
+      .knew,
+      .choice {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: calc(50% - 0.25rem);
+        min-height: 4.75rem;
+        margin: 0 0 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        vertical-align: top;
+      }
+      .didnot,
+      .sentence + .choice,
+      .message + .choice {
+        margin-right: 0.5rem;
+      }
+      .choice {
+        font-size: 1.5rem;
+      }
+      .when,
+      .choice .word {
+        font-size: 0.875rem;
+        font-weight: 400;
+      }
+      .verdict {
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+      .panel {
+        margin: 0 0 1.125rem;
+        padding: 1rem;
+        border: 1px solid #cbd5e3;
+        border-radius: 0.875rem;
+        background: #fff;
+      }
+      .panel p {
+        font-weight: 700;
+      }
+      .panel > :last-child {
+        margin-bottom: 0;
+      }
+      .topic select {
         width: 100%;
-        font-weight: 600;
+        margin: 0.25rem 0 1.125rem;
+      }
+      .per-day input {
+        width: 5rem;
+      }
+      p.front {
+        margin-top: 0.75rem;
+      }
+      .counts,
+      .not-started {
+        color: #4a5872;
       }
       .boxes {
         display: grid;
@@ -70,8 +285,33 @@
       }
       .boxes li {
         padding: 0.5rem 0.25rem;
+        border: 1px solid #cbd5e3;
         border-radius: 0.5rem;
-        background: #f1f5f9;
+        background: #fff;
+      }
+      section.topic {
+        margin-bottom: 1.25rem;
+      }
+      section.topic .group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-height: 2.875rem;
+        margin: 0;
+        padding: 0.25rem 0;
+        border: 0;
+        border-bottom: 1px solid #cbd5e3;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font-size: 1rem;
+        text-align: left;
+      }
+      .count {
+        flex-shrink: 0;
+        color: #4a5872;
+        font-weight: 400;
       }
       .problem {
         color: #a00;
@@ -79,11 +319,20 @@
       .box {
         border: 2px solid;
         border-radius: 0.5rem;
-        padding: 0.4rem 0.6rem;
+        padding: 0.5rem;
         display: inline-flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         font: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.3;
         color: inherit;
+        text-align: center;
+      }
+      .box > [lang="nl"] {
+        font-size: 0.9375rem;
+        font-weight: 800;
       }
       .verb {
         background: #dbeafe;
@@ -116,15 +365,22 @@
       .pair {
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin: 0.75rem 0;
+        margin: 0.875rem 0;
+      }
+      .pair .box {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
       .line {
-        flex: 1;
         text-align: center;
-        font-size: 0.8rem;
-        border-bottom: 2px solid #475569;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        line-height: 1.2;
+        border-bottom: 2px solid #0e1b33;
+      }
+      .pair .line {
+        flex: 0 0 4.625rem;
       }
       .opposite,
       .similar {
@@ -134,16 +390,119 @@
       .confuse {
         border-bottom-style: dotted;
       }
-      .group {
-        display: block;
-        width: 100%;
-        text-align: left;
-        margin: 0.5rem 0;
-      }
-      .alone {
+      .alone,
+      .neighbours {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
+        margin-bottom: 1.125rem;
+      }
+      .neighbours .box {
+        flex: 1 1 100%;
+        font-size: 0.9375rem;
+      }
+      .neighbours .line {
+        margin-bottom: 0.375rem;
+      }
+      .word.box {
+        display: flex;
+        margin-bottom: 1.125rem;
+        padding: 1.25rem;
+        border-radius: 0.875rem;
+        font-size: 1.125rem;
+        overflow-wrap: anywhere;
+      }
+      .word.box > h2 {
+        margin-bottom: 0.5rem;
+        font-size: 2.625rem;
+        line-height: 1.1;
+      }
+      .word.box > .example {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 400;
+      }
+      .both {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .side {
+        flex: 1;
+        min-width: 0;
+        padding: 0.75rem 0.5rem;
+        border: 1px solid #cbd5e3;
+        border-radius: 0.5rem;
+        background: #fff;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .side h3 {
+        font-size: 1.375rem;
+      }
+      .both-pair {
+        display: block;
+        width: 100%;
+        margin-right: 0;
+      }
+      .compare + h2 {
+        margin-top: 1.25rem;
+      }
+      .ready li,
+      .done li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #cbd5e3;
+        font-size: 1.125rem;
+      }
+      .search {
+        width: 100%;
+        min-height: 3rem;
+        margin-bottom: 1.125rem;
+      }
+      .word-row {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template: auto auto / 1fr auto;
+        gap: 0 0.75rem;
+        padding: 0.625rem 0;
+        border-bottom: 1px solid #cbd5e3;
+      }
+      .word-row .english,
+      .word-row .due {
+        color: #4a5872;
+        font-size: 0.9375rem;
+      }
+      .word-row .box,
+      .word-row .due {
+        display: block;
+        padding: 0;
+        border: 0;
+        text-align: right;
+      }
+      .word-row .box {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .missed-word {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 0.75rem;
+        padding: 0.625rem 0;
+        border-bottom: 1px solid #cbd5e3;
+      }
+      .missed-word .notes {
+        flex-basis: 100%;
+        margin: 0;
+      }
+      .pick-backup {
+        display: block;
+        margin: 1rem 0 1.125rem;
+      }
+      .pick-backup input {
+        width: 100%;
+        margin-top: 0.375rem;
+        background: #fff;
       }
     </style>
   </head>
