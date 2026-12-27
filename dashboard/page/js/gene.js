@@ -34,7 +34,8 @@ function geneDraw(m, box, tip, forDays) {
   const Y = { band: 186, dash: 218 };
   Y.rep = Math.max(300, Y.dash + m.stacks.written * DASH + 16); Y.live = Y.rep + 78; Y.cell = Y.live + 12;
   Y.code = Math.max(Y.live + 86, Y.cell + m.stacks.cells * CELL + 10);
-  const ring = m.ring.length, RX = Math.max(right - 40.5, liveRight + 150), RY = Y.live + 50, W = Math.max(ring ? Math.max(right + 111.5, RX + 152) : right + 24, 560);
+  const ring = m.ring.length, RX = Math.max(right - 40.5, liveRight + 150), RY = Y.live + 50;
+  let W = Math.max(ring ? Math.max(right + 111.5, RX + 152) : right + 24, 560);
   const shade = n => n >= 7 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1;
   const kind = q => q.gone ? "replaced" : q.tag === "hold" ? "hold" : "new", cell = q => `${GENE_CELL[q.state] || "unbuilt"}${q.back ? " scar" : ""}`;
 
@@ -70,7 +71,9 @@ function geneDraw(m, box, tip, forDays) {
   // and the tick bends over to the name it points at
   spreadNames(secs.map(s => s.c), SEC_GAP).forEach((p, i) => { const { name, c, s0, s1 } = secs[i], moved = Math.abs(p - c) > 0.5;
     el("path", { class: "brk", d: `M${r1(s0)} 172 H${r1(s1)} M${r1(c)} 172 V168${moved ? ` L${r1(p + 1)} 165` : ""}` });
-    el("text", { class: "t-sec", transform: `translate(${r1(p + 2)} 166) rotate(-52)` }, secCut(name)); });
+    el("text", { class: "t-sec", transform: `translate(${r1(p + 2)} 166) rotate(-52)` }, secCut(name));
+    // a name climbs to the right of its foot, about 5.6 px a letter: the picture is as wide as its end needs
+    W = Math.max(W, p + 2 + secCut(name).length * 5.6 * Math.cos(52 * Math.PI / 180) + 4); });
   if (arms.length === 2) { const c = r1((X[arms[0][arms[0].length - 1]] + U + X[arms[1][0]]) / 2), y = Y.band;
     el("path", { class: "pinch", d: `M${r1(c - 9.55)} ${y + 5} L${c} ${y + 10} L${r1(c + 9.55)} ${y + 5} V${y + 19} L${c} ${y + 14} L${r1(c - 9.55)} ${y + 19} Z` }); }
   cols.forEach((c, i) => { if (c.change) el("path", { class: `tri ${c.change}`, "data-p": c.id, d: `M${r1(mid(i))} ${Y.band - 3} l4 -6.5 h-8 z` }); });

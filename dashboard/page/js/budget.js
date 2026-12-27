@@ -48,16 +48,17 @@ function atpDraw(B, get, onDay) {
     const tags = el("g", { class: "tags", "aria-hidden": "true" }, null, g);
     days.forEach((c, i) => { const cx = V.x0 + i * step + step / 2, tall = Math.max(1, Math.ceil(c.b / per));
       colEls.day[i].t = el("text", { class: "t-usd", x: f(cx), y: f(bottom - (tall - 1) * G.pitch - 6), "text-anchor": "middle" }, narrow ? `$${Math.round(c.u)}` : money(c.u), tags); });
-    if (bn) { let col = 0, right = V.bx0;
+    if (bn) { let col = 0, right = V.bx0, under = 1;  // `under`: the tallest column under the total, about 6.1 px a letter
       rest.forEach((c, i) => { if (!c.b) return;
         const x = V.bx0 + col * G.pitch, across = Math.ceil(c.b / rows);
         const b = el("g", { class: "b col", tabindex: colEls.day.length ? -1 : 0, role: "img", "data-v": "day", "data-i": days.length + i, "aria-label": `Between Days, ${c.label}, ${money(c.u)}` }, null, g);
+        if (x < V.bx0 + money(B.between).length * 6.1) under = Math.max(under, Math.min(rows, c.b));
         right = x + (across - 1) * G.pitch + G.bead;
         el("rect", { class: "hit", x: f(x - 2), y: 2, width: f(right - x + 4), height: f(base + 1), rx: 3 }, null, b);
         beads(b, "p" + c.part, 0, c.b, rows, x, bottom, true);
         col += across + 0.5; colEls.day.push({ b, c }); });
       el("path", { class: "base", d: `M${V.bx0} ${f(base)}H${f(right)}` }, null, g);
-      el("text", { class: "t-usd", x: V.bx0, y: f(bottom - (Math.min(rows, rest.find(c => c.b).b) - 1) * G.pitch - 6) }, money(B.between), g);
+      el("text", { class: "t-usd", x: V.bx0, y: f(bottom - (under - 1) * G.pitch - 6) }, money(B.between), g);
       el("text", { class: "t-col", x: V.bx0, y: f(base + 15.5) }, "Between Days", g);
       el("text", { class: "t-ref", x: V.bx0, y: f(base + 29.5) }, andList(rest.map(c => c.label)), g); }
     vb.day = [1198, f(base + 38)]; }
