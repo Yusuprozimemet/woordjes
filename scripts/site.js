@@ -34,9 +34,18 @@ function fill(text, line, value) {
 }
 
 mkdirSync(join(target, "app"), { recursive: true });
+mkdirSync(join(target, "icons"), { recursive: true });
 mkdirSync(join(target, "words"), { recursive: true });
-copyFileSync(join(root, "index.html"), join(target, "index.html"));
-const files = ["index.html", ...copyFiles("app", ".js"), ...copyFiles("words", ".csv")];
+// The page and its manifest, at the folder's top: the phone reads the manifest to put the page on
+// its home screen.
+const pages = ["index.html", "manifest.webmanifest"];
+for (const page of pages) copyFileSync(join(root, page), join(target, page));
+const files = [
+  ...pages,
+  ...copyFiles("app", ".js"),
+  ...copyFiles("icons", ".png"),
+  ...copyFiles("words", ".csv"),
+];
 const worker = readFileSync(join(root, "sw.js"), "utf8");
 const filled = fill(
   fill(worker, `const VERSION = "dev";`, `const VERSION = ${JSON.stringify(version)};`),
