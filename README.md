@@ -33,6 +33,6 @@ item, `ok` or `FAIL`.
 
 The dashboard came with the kit, in `dashboard/`: `dashboard/build/spec-drift.py` reads git,
 GitHub and the specs, `dashboard/page/` is the page, and `dashboard/config.json` is this project's
-file. Every merge to `main` republishes the page at https://yusuprozimemet.github.io/woordjes/.
+file. Every merge to `main` republishes the page at https://yusuprozimemet.github.io/woordjes/dashboard/.
 What git and GitHub cannot give it, the sessions' counts, the session hooks push to the public
 `dashboard-data` branch, which is never merged.

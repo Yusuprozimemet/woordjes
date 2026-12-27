@@ -108,7 +108,7 @@ branch or one of its files missing, the page says so instead of drawing it.
 1. Clone the repository and open Claude Code in it. `CLAUDE.md` and the agents load on
    their own; there is nothing to install for them.
 2. Read `plan.md`, then `specs/README.md`.
-3. Run `python dashboard/build/spec-drift.py --out spec-drift.json`, or open the dashboard (https://yusuprozimemet.github.io/woordjes/), for the
+3. Run `python dashboard/build/spec-drift.py --out spec-drift.json`, or open the dashboard (https://yusuprozimemet.github.io/woordjes/dashboard/), for the
    current day and the next step.
 4. Say "start Day N". The session follows the order above and stops at every PR.
 

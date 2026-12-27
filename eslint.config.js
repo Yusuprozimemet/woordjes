@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores([".claude/", ".github/", "dashboard/", "docs/", "specs/", "tooling/"]),
+  globalIgnores([".claude/", ".github/", "dashboard/", "docs/", "site/", "specs/", "tooling/"]),
   js.configs.recommended,
   { files: ["app/**/*.js"], languageOptions: { globals: globals.browser } },
   {

@@ -1,8 +1,8 @@
 name: Dashboard
 
-# Rebuilds the project dashboard after every merge to main and publishes it
-# to GitHub Pages, so anyone can see where the project stands without an
-# account. The page is dashboard/page/; dashboard/build/spec-drift.py --build fills in
+# Rebuilds the project dashboard after every merge to main and publishes it, with the app,
+# to GitHub Pages: the app at the address itself, the dashboard under /dashboard/. Anyone can
+# see where the project stands without an account. The page is dashboard/page/; dashboard/build/spec-drift.py --build fills in
 # the data from git history and the pull request list, and reads what neither
 # holds from the dashboard-data branch: the sessions' counts, and a driver's where one runs the project,
 # pushed from the maintainer's machine (dashboard/build/publish-counts.py), and the
@@ -100,12 +100,13 @@ jobs:
           key: spec-drift-${{ github.run_id }}
           restore-keys: spec-drift-
 
-      - name: Measure and build
+      - name: Copy the app, measure and build the dashboard
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p site
-          python dashboard/build/spec-drift.py --build site/index.html
+          node scripts/site.js site
+          mkdir -p site/dashboard
+          python dashboard/build/spec-drift.py --build site/dashboard/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
