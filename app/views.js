@@ -1,7 +1,15 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
-import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, session } from "./schedule.js";
+import {
+  answerWord,
+  INTERVALS,
+  pairKey,
+  readyPairs,
+  rightForm,
+  session,
+  today,
+} from "./schedule.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -200,8 +208,8 @@ function knewWhen(progress, dutch) {
   return days === 1 ? "back tomorrow" : `back in ${days} days`;
 }
 
-// A card's screen: the front shows only the English; the back shows the word, its cells that are
-// filled, its linked words as text, and the buttons that answer it.
+// A card's screen: the front shows the English, or the word when the setting is Dutch; the back shows
+// the word, its cells that are filled, its linked words as text, and the buttons that answer it.
 export function cardView(state, data) {
   const { cards, at, side, message, progress } = state;
   const dutch = cards[at];
@@ -211,8 +219,11 @@ export function cardView(state, data) {
   const place = `<p class="place">Card ${at + 1} of ${cards.length}</p>`;
   const notice = message === "" ? "" : `<p class="message">${escape(message)}</p>`;
   const stop = `<button class="stop" data-to="stop">Stop</button>`;
+  const turn = `<button class="turn" data-to="turn">Turn</button>`;
+  if (side === "front" && progress.settings.front === "Dutch")
+    return `${place}<h2 class="dutch" lang="nl">${escape(dutch)}</h2>${notice}${turn}${stop}`;
   if (side === "front") {
-    return `${place}<p class="english">${english}</p>${notice}<button class="turn" data-to="turn">Turn</button>${stop}`;
+    return `${place}<p class="english">${english}</p>${notice}${turn}${stop}`;
   }
   const cells = [
     example === "" ? "" : `<h3>Example</h3><p class="example" lang="nl">${escape(example)}</p>`,
@@ -252,6 +263,58 @@ export function doneView({ of, counts }) {
 // The words that wait today, as a sentence, with the number in digits.
 function waitText(n) {
   return n === 1 ? "1 card waits." : `${n} cards wait.`;
+}
+
+// A count with its noun: `1 word`, `0 words`, `2 words`.
+function plural(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+// The Today screen: the message, the topics, the counts with their names, the start, the next group,
+// the pairs, the boxes and the settings; or the problem's sentence alone.
+export function todayView(state, data, day) {
+  const { problem, progress, topic, message } = state;
+  if (problem) return `<p class="problem">${escape(problem)}</p>`;
+  const t = today(data, progress, day, topic);
+  const shown = message !== "" ? `<p class="message">${escape(message)}</p>` : "";
+  const topics = [...new Set(data.words.map((w) => w.topic))].filter((x) => x !== "");
+  const choices = [["", "All topics"], ...topics.map((x) => [x, x])].map(
+    ([value, label]) =>
+      `<option value="${escape(value)}"${value === topic ? " selected" : ""}>${escape(label)}</option>`,
+  );
+  const topicList = `<label class="topic">Topic <select data-to="chooseTopic">${choices.join("")}</select></label>`;
+  const due = `<p class="due">${plural(t.due, "word", "words")} to repeat</p>`;
+  const fresh = `<p class="fresh">${plural(t.fresh, "new word", "new words")}</p>`;
+  const start =
+    t.due + t.fresh > 0 ? `<button class="start" data-to="start">Start repeating</button>` : "";
+  const next =
+    t.next === null
+      ? ""
+      : `<p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.fresh} new today</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button>`;
+  const ready = `<p class="ready">${plural(t.ready, "pair", "pairs")} ready</p>`;
+  const compare =
+    t.ready > 0 ? `<button class="compare" data-to="compare">Compare them</button>` : "";
+  const boxes = `<ul class="boxes">${t.boxes.map((n, i) => `<li>Box ${i + 1}: ${n}</li>`).join("")}</ul>`;
+  const notStarted = `<p class="not-started">${plural(t.notStarted, "word", "words")} not started</p>`;
+  const perDay = `<label class="per-day">New words a day <input type="text" inputmode="numeric" data-to="setNewPerDay" value="${progress.settings.newPerDay}"></label>`;
+  const front = progress.settings.front;
+  const frontButton = (side) =>
+    `<button class="front" data-to="setFront" data-front="${side}" aria-pressed="${front === side}">${side}</button>`;
+  const setting = `<p class="front">Card front ${frontButton("English")}${frontButton("Dutch")}</p>`;
+  return [
+    shown,
+    topicList,
+    due,
+    fresh,
+    start,
+    next,
+    ready,
+    compare,
+    boxes,
+    notStarted,
+    perDay,
+    setting,
+  ].join("");
 }
 
 // The Practise screen: the sentence that says why the saved progress cannot be used, or the number
