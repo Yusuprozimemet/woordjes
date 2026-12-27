@@ -28,3 +28,43 @@ export function answerWord(progress, dutch, knew, day) {
     words: { ...progress.words, [dutch]: { ...prev, box, due, misses, started } },
   };
 }
+
+// Sort helper: the earliest due day first. Array sort is stable, so ties keep the list's order.
+const byDue = (a, b) => (a.due < b.due ? -1 : Number(a.due > b.due));
+
+// The Dutch of the words due on a day or earlier, the longest overdue first. A word the list does
+// not have is never returned, and the progress handed in is not changed.
+export function dueWords(words, progress, day) {
+  const due = [];
+  for (const w of words) {
+    const entry = progress.words?.[w.dutch];
+    if (entry && entry.due <= day) due.push({ dutch: w.dutch, due: entry.due });
+  }
+  return due.sort(byDue).map((x) => x.dutch);
+}
+
+// Sort helper: the oldest learned date first, an empty date after every date.
+const byLearned = (a, b) => {
+  if (a.learned === b.learned) return 0;
+  if (a.learned === "") return 1;
+  if (b.learned === "") return -1;
+  return a.learned < b.learned ? -1 : 1;
+};
+
+// The words of a session on a day: the due words, then as many new words as newPerDay leaves room
+// for. Every word started that day counts against newPerDay, in any topic. New words come in the
+// groups' order, then the ungrouped ones, oldest learned first.
+export function session(data, progress, day, { newPerDay, topic } = {}) {
+  const words = topic === undefined ? data.words : data.words.filter((w) => w.topic === topic);
+  const due = dueWords(words, progress, day);
+  const started = Object.values(progress.words ?? {}).filter((s) => s.started === day).length;
+  const room = Math.max(0, newPerDay - started);
+  const fresh = words.filter((w) => !progress.words?.[w.dutch]);
+  const groupOrder = data.groups.flatMap((g) => g.words);
+  const grouped = fresh
+    .filter((w) => groupOrder.includes(w.dutch))
+    .sort((a, b) => groupOrder.indexOf(a.dutch) - groupOrder.indexOf(b.dutch));
+  const ungrouped = fresh.filter((w) => !groupOrder.includes(w.dutch)).sort(byLearned);
+  const newOnes = [...grouped, ...ungrouped].map((w) => w.dutch);
+  return [...due, ...newOnes.slice(0, room)];
+}
