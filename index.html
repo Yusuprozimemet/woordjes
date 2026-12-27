@@ -9,7 +9,69 @@
     <style>
       body {
         font-family: system-ui, sans-serif;
-        margin: 1rem;
+        margin: 1rem auto;
+        max-width: 40rem;
+        padding: 0 1rem;
+        color: #0f172a;
+      }
+      button,
+      select,
+      input {
+        min-height: 2.75rem;
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: 0.4rem 0.75rem;
+        border: 1px solid #64748b;
+        border-radius: 0.5rem;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        margin: 0 0.25rem 0.5rem 0;
+      }
+      .tab,
+      .box,
+      .start {
+        margin: 0;
+      }
+      .per-day input {
+        width: 5rem;
+      }
+      .tabs {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+      }
+      .tab {
+        flex: 1;
+        padding: 0.4rem 0;
+      }
+      .tab[aria-current="page"],
+      .front[aria-pressed="true"],
+      .start {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #fff;
+      }
+      .start {
+        width: 100%;
+        font-weight: 600;
+      }
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.25rem;
+        margin: 1rem 0;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+        font-size: 0.875rem;
+      }
+      .boxes li {
+        padding: 0.5rem 0.25rem;
+        border-radius: 0.5rem;
+        background: #f1f5f9;
       }
       .problem {
         color: #a00;
