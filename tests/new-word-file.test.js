@@ -1,11 +1,12 @@
 // C06.1 to C06.4, C06.14 and C06.15: what a new word file does to the progress there is. The
 // maintainer replaces words.csv whole; progress is kept by Dutch, so the words are read from the
 // file's text with readWords, as the page reads them. All six are holds: true before Day 6's code.
+// C06.13 is new, not a hold: it fails before Day 6's code, where a retired word took a place.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readProgress, writeProgress } from "../app/progress.js";
-import { act, pairKey, readyPairs, rightForm, today } from "../app/schedule.js";
+import { act, pairKey, readyPairs, rightForm, session, today } from "../app/schedule.js";
 import { todayView } from "../app/views.js";
 import { readWords } from "../app/words.js";
 
@@ -223,4 +224,32 @@ test("C06.15: choose, after the pair under the drill left the word file, gives t
 
   assert.equal(next, drill);
   assert.equal(calls.length, 0);
+});
+
+test("C06.13: a retired word started that day does not take a new word's place", () => {
+  const data = dataOf(
+    [
+      ["een", "one", "T"],
+      ["twee", "two", "T"],
+    ],
+    [],
+  );
+  const settings = { newPerDay: 1, front: "English" };
+  const retired = {
+    version: 1,
+    words: { oud: { box: 1, due: "2027-03-02", misses: 0, started: DAY } },
+    pairs: {},
+    settings,
+  };
+  assert.deepEqual(session(data, retired, DAY, { newPerDay: 1 }), ["een"]);
+  assert.deepEqual(session(data, retired, DAY, { newPerDay: 1, topic: "T" }), ["een"]);
+  assert.equal(today(data, retired, DAY, "").fresh, 1);
+  assert.equal(today(data, retired, DAY, "T").fresh, 1);
+
+  const counted = {
+    ...retired,
+    words: { ...retired.words, twee: { box: 1, due: "2027-03-02", misses: 0, started: DAY } },
+  };
+  assert.deepEqual(session(data, counted, DAY, { newPerDay: 1 }), []);
+  assert.equal(today(data, counted, DAY, "").fresh, 0);
 });

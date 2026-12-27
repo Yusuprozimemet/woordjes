@@ -5,10 +5,14 @@
 
 const cannotRead = "The saved progress cannot be read.";
 const newer = "This progress was saved by a newer version of the page.";
+const notBackup = "This is not a Woordjes backup.";
+const newerBackup = "This backup was saved by a newer version of the page.";
 
 function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+const isDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 // A word or a pair: its box is a whole number from 1 to 5 and its due day is a YYYY-MM-DD text.
 function isCard(card) {
@@ -61,6 +65,35 @@ export function readProgress(text) {
 
 export function writeProgress(progress) {
   return JSON.stringify({ ...progress, version: 1 });
+}
+
+// The backup file of the progress on a day: its name and its text. The progress is written as
+// writeProgress writes it, under the app's name and the day it was saved.
+export function backupOf(progress, day) {
+  const text = JSON.stringify({
+    app: "woordjes",
+    saved: day,
+    progress: JSON.parse(writeProgress(progress)),
+  });
+  return { name: `woordjes-${day}.json`, text };
+}
+
+// What a backup file holds, or the sentence that says why it is refused. Its progress is held to
+// what saved progress is held to, by readProgress, which refuses a missing one too.
+export function readBackup(text) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { problem: notBackup };
+  }
+  if (!isObject(value) || value.app !== "woordjes" || !isDay(value.saved)) {
+    return { problem: notBackup };
+  }
+  const read = readProgress(JSON.stringify(value.progress));
+  if (read.problem === newer) return { problem: newerBackup };
+  if (read.problem) return { problem: notBackup };
+  return { saved: value.saved, progress: read.progress };
 }
 
 // The state the page opens on, from the saved text: the Today screen, with the progress, or with
