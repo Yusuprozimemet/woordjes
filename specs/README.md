@@ -532,15 +532,18 @@ specs/
 
 | Days | Phase | Outcome | Status |
 |---|---|---|---|
-| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | not started |
-| 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | not started |
-| 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | not started |
+| 1 | 0 Skeleton | The kit's workflow runs on JavaScript; a page at the site's address reads the word, group and link files and shows their counts; the dashboard is under `/dashboard/` | closed |
+| 2-5 | 1 Practice | A daily session on the phone: the rules, the word maps, the practice screen, the pair drill and the Today screen | closed |
+| 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | closed |
+
+"Closed" says the phase's Days are closed, not that every line of its "Done when" has been seen: the
+phone's part is checked by hand in the week of use (`plan.md`, "Course corrections", 27 Dec 2026).
 
 ## Provisional specs
 
-None yet: no day spec is written. A spec written from `plan.md` before its phase starts is listed
-here, with the point at which it is re-read against the code: for Days 2-5 the stop after Day 1,
-for Days 6-7 the stop after Day 5, and in every case the spec-auditor at the start of its day.
+None: all seven Days are closed. A spec written from `plan.md` before its phase starts is listed
+here, with the point at which it is re-read against the code: a stop before its phase, and in every
+case the spec-auditor at the start of its day.
 
 ## Stopping points
 

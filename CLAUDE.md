@@ -244,7 +244,8 @@ track-reviewer before any code, and the maintainer stopped it; built light, it m
   clone, for its tools),
   check-only: it must fail on unformatted code and never rewrite files.
 - The diff stays under **400 changed lines**, or carries an `Oversized:` line that says why.
-  `Oversized:` has been used once: #1, the kit copied again at `kit-v3` with its set-up for
+  `Oversized:` has been used on eight merged pull requests up to 27 Dec 2026: #1, #4, #6, #12, #29,
+  #39, #51 and #79. The largest is #1, the kit copied again at `kit-v3` with its set-up for
   JavaScript, 59,935 changed lines. A copy of the kit's 271 files is one change: no part of it
   passes the checks without the rest.
 - A code file holds 400 lines at most (800 for a test file and the dashboard's page), a function 60;
@@ -272,8 +273,8 @@ What each step is for, and the traps in each, are in
   ([Where the counts live](docs/procedure.md#where-the-counts-live)).
 - **Plan links:** `specs/plan/promises.json` holds what `plan.md` commits to, and
   `python tooling/gates/plan-links.py` checks it and each criterion's `Plan:` line against the plan's
-  words (`specs/README.md`, "Rules"). It is `[]` until the project writes its commitments; until then
-  every criterion says `Plan: none — <why>`.
+  words (`specs/README.md`, "Rules"). It holds 46 commitments; a criterion that serves none of them
+  says `Plan: none — <why>`.
 - **Refusals:** the guards log every refusal to `.claude/state/refusals.jsonl`, counted on the
   dashboard. Many of one kind mean a rule is read past or in the way: say so in the day's Notes.
 - **The site:** GitHub Pages serves the app at https://yusuprozimemet.github.io/woordjes/ and the dashboard
