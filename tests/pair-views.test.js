@@ -186,7 +186,8 @@ test("C05.6: pairsView lists the ready pairs with Compare them and the pairs tha
   const list = shown.slice(shown.indexOf('<ul class="ready">'), shown.indexOf("</ul>"));
   assert.ok(list.includes("kennen") && list.includes("weten"), "the ready pair is not listed");
   assert.ok(!list.includes("<button"), "a ready pair is a button");
-  assert.ok(shown.includes('<button class="compare" data-to="compare">Compare them</button>'));
+  const compare = '<button class="compare" data-to="compare">Compare them</button>';
+  assert.ok(shown.includes(compare), "no Compare them with a pair ready");
   assert.ok(!shown.includes("liggen"), "a pair not ready is listed");
   assert.ok(!shown.includes("groot"), "a pair not easy to confuse is listed");
 
@@ -209,7 +210,8 @@ test("C05.6: pairsView lists the ready pairs with Compare them and the pairs tha
     words: Object.fromEntries(["kennen", "weten", "liggen", "leggen"].map((w) => [w, entry(1)])),
   };
   const none = pairsView({ screen: "pairs", progress: boxOne }, data, day);
-  assert.ok(none.includes("No pair is ready. A pair is ready when you know both words."));
+  const sentence = "No pair is ready. A pair is ready when you know both words.";
+  assert.ok(none.includes(sentence), "no pair ready is not said");
   assert.ok(!none.includes("Compare them"), "Compare them shows with no ready pair");
 
   const problem = pairsView({ screen: "pairs", progress: null, problem: "P<" }, data, day);
