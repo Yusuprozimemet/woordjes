@@ -14,7 +14,7 @@ The maintainer asked on 2026-12-27 for the app to follow the canvas "Woordjes ph
 ## Acceptance criteria
 - [ ] S-mockup-look.1 **new** — The words to repeat with their button, and a card's word on the front
       in both languages and on the back, are in a sign; the sign and a pair's sentence are blue with
-      white text. Test: `S-mockup-look.1:`
+      white text and a white line. Test: `S-mockup-look.1:`
       Red today: `Today has no sign`.
 - [ ] S-mockup-look.2 **new** — "Start repeating", "Turn", "Next word", "Next" and "Replace my
       progress" are orange; the other buttons are not. Test: `S-mockup-look.2:`
@@ -22,6 +22,9 @@ The maintainer asked on 2026-12-27 for the app to follow the canvas "Woordjes ph
 - [ ] S-mockup-look.3 **new** — The tabs are a bar fixed at the foot, and the page leaves more room
       under its last line than the bar is high. Test: `S-mockup-look.3:`
       Red today: `.tabs is not fixed`.
+- [ ] S-mockup-look.6 **new** — The next group, the ready pairs and a picked backup are each on a
+      white panel. Test: `S-mockup-look.6:`
+      Red today: `the next group has no panel`.
 - [ ] S-mockup-look.4 **hold** — `index.html` asks no other site for a font or a style, so the page
       looks the same without a connection. Test: `S-mockup-look.4:`
 - [ ] S-mockup-look.5 **hold** — Each category keeps its fill and border, and each kind of link its
@@ -44,4 +47,15 @@ node --test tests/mockup-look.test.js tests/looks.test.js tests/today-look.test.
   there are five tabs.
 - **Differs from the mockup:** what needs new text or a new action is not here: the page titles, the
   date, the card's progress bar, "Practise these words" and the large figures.
+- "Start repeating" is now as wide as its sign, not as the page (S-today-look.2 says the page; its
+  test, `width: 100%`, still holds). The groups on the Maps screen are rows with a line between
+  them, as in the mockup, so they have no gap (S-today-look.4 says buttons keep one).
 - "Stop" is drawn at the top right, and stays the last button of a card for a keyboard.
+- **Defect** — found: track-reviewer · cause: implementation · made: none · catchable: self · at 320
+  pixels a long choice of the drill and a long word of the Words screen ran out of their boxes; fixed
+  in this PR.
+- **Defect** — found: track-reviewer · cause: implementation · made: none · catchable: self · no test
+  held the white panels or the sign's line, and the check that other buttons are not orange listed six
+  of them; fixed in this PR.
+- **Defect** — found: self · cause: implementation · made: none · catchable: self · at 320 pixels the
+  words of a group's map broke in the middle; fixed in this PR for all but the longest words.

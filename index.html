@@ -235,7 +235,8 @@
         margin-right: 0.5rem;
       }
       .choice {
-        font-size: 1.5rem;
+        font-size: 1.375rem;
+        overflow-wrap: anywhere;
       }
       .when,
       .choice .word {
@@ -369,6 +370,7 @@
       }
       .pair .box {
         flex: 1;
+        padding: 0.5rem 0.125rem;
         min-width: 0;
         overflow-wrap: anywhere;
       }
@@ -445,7 +447,8 @@
         width: 100%;
         margin-right: 0;
       }
-      .compare + h2 {
+      .compare + h2,
+      .none + h2 {
         margin-top: 1.25rem;
       }
       .ready li,
@@ -462,7 +465,8 @@
       .word-row {
         display: grid;
         grid-auto-flow: column;
-        grid-template: auto auto / 1fr auto;
+        grid-template: auto auto / minmax(0, 1fr) auto;
+        overflow-wrap: anywhere;
         gap: 0 0.75rem;
         padding: 0.625rem 0;
         border-bottom: 1px solid #cbd5e3;

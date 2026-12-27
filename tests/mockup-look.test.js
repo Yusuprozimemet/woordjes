@@ -47,6 +47,7 @@ test("S-mockup-look.1: the words to repeat and a card's word stand on a blue sig
   for (const sign of [".sign", ".sentence"]) {
     assert.equal(declared(sign).get("background"), "#0a4191", `${sign} is not blue`);
     assert.equal(declared(sign).get("color"), "#fff", `${sign} has no white text`);
+    assert.match(declared(sign).get("box-shadow") ?? "", /#fff$/, `${sign} has no white line`);
   }
 });
 
@@ -54,9 +55,10 @@ test("S-mockup-look.2: the one main action of a screen is orange, the others are
   for (const main of [".start", ".turn", "button.next", ".replace"]) {
     assert.equal(declared(main).get("background"), "#f59a1b", `${main} is not orange`);
   }
-  for (const other of ["button", ".compare", ".keep", ".didnot", ".knew", ".save-backup"]) {
-    assert.notEqual(declared(other).get("background"), "#f59a1b", `${other} is orange`);
-  }
+  const orange = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .filter(([, , body]) => /background(-color)?:\s*#f59a1b/i.test(body))
+    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()));
+  assert.deepEqual(orange.sort(), [".replace", ".start", ".turn", "button.next"], "more is orange");
 });
 
 test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room for it", () => {
@@ -65,6 +67,16 @@ test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room 
   const bar = parseFloat(declared(".tab").get("min-height"));
   const room = parseFloat(declared("body").get("padding-bottom"));
   assert.ok(room > bar, `the page leaves ${room}rem for a bar of ${bar}rem`);
+});
+
+test("S-mockup-look.6: the next group, the ready pairs and a picked backup are on white panels", () => {
+  const today = page("today");
+  assert.match(today, /<section class="panel"><p class="next">/, "the next group has no panel");
+  assert.match(today, /<section class="panel"><p class="ready">/, "the pairs have no panel");
+  const picked = { progress: { words: {} }, saved: "2027-01-09" };
+  const backup = page("backup", "English", { picked });
+  assert.match(backup, /<section class="panel"><p class="in-file">/, "the backup has no panel");
+  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
 });
 
 test("S-mockup-look.4: the page asks no other site for a font or a style", () => {
