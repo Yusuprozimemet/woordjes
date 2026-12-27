@@ -112,7 +112,7 @@ function rngDraw(R, get, onDay) {
   const ht = el("text", { class: "t-head", x: f(x1), y: 10 }, "The whole project ");
   el("tspan", { class: "t-note" }, `· ${n(R.drawn, "line", "lines")}, by what the file is`, ht);
   sides.forEach(([S, name, key, hatched], i) => {
-    const x = i ? x2 : x1, w = unit * S.lines, right = x + w;
+    const x = i ? x2 : x1, w = Math.max(2, unit * S.lines), right = x + w;
     el("text", { class: "t-day", x: f(x), y: 28 }, name); el("text", { class: "t-lines", x: f(x), y: 40 }, `${comma(S.lines)} · ${S.share}`);
     const b = el("g", { class: hatched ? "b out" : "b", tabindex: 0, role: "img", "data-k": key, "aria-label": `${name}: ${n(S.lines, "line", "lines")} changed. ` + S.k.map(k => `${lower(RNG_NAME[k[0]])} ${k[2]}`).join(", ") });
     let y = G.up; const marks = [];

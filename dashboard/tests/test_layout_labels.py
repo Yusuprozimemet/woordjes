@@ -108,6 +108,16 @@ class LayoutLabels(unittest.TestCase):
         self.assertLess(max(x1 for _, x1 in labels[:5]), float(second["x"]))
         self.assertLessEqual(max(x1 for _, x1 in labels), 1198)
 
+    def test_a_column_of_very_few_lines_is_still_seen(self):
+        rings = self.data["rings"]
+        for part, lines, only in (("inside", 125720, "prod"), ("out", 300, "test")):
+            k = [[kind, lines, "100%", 1] if kind == only else [kind, 0, "0%", 0]
+                 for kind in ("prod", "test", "spec", "context", "tooling")]  # fmt: skip
+            rings[part].update(lines=lines, k=k)
+        got = draw("rng", self.data)
+        x = float(next(a for a, w in of(got, "t-day") if w == "Outside any Day")["x"])
+        self.assertEqual([float(a["width"]) for a, _ in of(got, "k-test", "rect") if float(a["x"]) == x], [2])
+
     def start_and_hand(self, **now):
         self.data["where_ring"]["now"].update(now)
         got = draw("whr", self.data)
@@ -120,7 +130,7 @@ class LayoutLabels(unittest.TestCase):
         for slot in (-1, last):  # before the first Day, and after the last
             y, turn = self.start_and_hand(day=None, slot=slot)
             self.assertLess(min(turn % 360, -turn % 360), 10)
-            self.assertGreater(y - 9, 70)  # under the hand, which ends at y 70
+            self.assertGreaterEqual(y - 8, 82)  # under the hand, which ends at y 70, and a stop's bar, at 81
         y, _ = self.start_and_hand(day=None, slot=last // 2)
         self.assertEqual(y, 13)
 
@@ -141,6 +151,11 @@ class TheRingOfFiles(unittest.TestCase):
             self.assertEqual((n, len(inside)), (n, 0))
             self.assertLessEqual(c["x"] + c["r"], 1236)
             self.assertEqual(ring["x"], c["x"])
+
+    def test_the_ring_stands_beside_the_last_column_where_there_is_room(self):
+        m, ring, _ = self.ring_and_others(40)
+        last = next(g for g in m["groups"] if g["x"] == files.COLUMNS["s7"]["x"] and g["files"] > 80)
+        self.assertLess(ring["y"], max(d[2] for d in last["dots"]))
 
     def test_the_rings_dots_do_not_run_into_each_other(self):
         _, ring, _ = self.ring_and_others(40)
