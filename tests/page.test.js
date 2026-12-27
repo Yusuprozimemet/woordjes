@@ -161,6 +161,19 @@ test("C04.14: each tab names its screen, and the Practise screen counts the card
   assert.ok(!cardHtml.includes(">Maps<"), "on the card screen the Maps tab is shown");
   assert.ok(!cardHtml.includes("aria-current"), "on the card screen aria-current is shown");
 
+  assert.equal(cardHtml, views.cardView(card, data), "the card screen is not the card alone");
+  for (const [s, body] of [
+    [maps, views.mapsView(data)],
+    [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", data)],
+    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", data)],
+    [{ screen: "done", of: 2, counts, progress: p }, views.doneView({ of: 2, counts })],
+  ]) {
+    assert.ok(
+      views.pageView(s, data, day).endsWith(body),
+      `on ${s.screen} the page does not end with that screen's view`,
+    );
+  }
+
   const practiseTo = tabTo(views.pageView(maps, data, day), "Practise");
   assert.equal(practiseTo, "practise", "the Practise tab on the maps page does not go to practise");
   assert.equal(
@@ -195,6 +208,21 @@ test("C04.14: each tab names its screen, and the Practise screen counts the card
     assert.ok(
       html.includes('<button class="start" data-to="start">Start</button>'),
       `with newPerDay ${newPerDay} the Practise screen has no Start button`,
+    );
+  }
+
+  // The count is of the day handed in: a word due on that day waits, the day before it does not.
+  const due = {
+    ...progressWith(0),
+    words: { "de kat": { box: 2, due: day, started: "2027-01-01" } },
+  };
+  for (const [on, sentence] of [
+    [day, "1 card waits."],
+    ["2027-01-09", "0 cards wait."],
+  ]) {
+    assert.ok(
+      views.pageView({ screen: "practise", progress: due }, data, on).includes(sentence),
+      `with a word due on ${day} the Practise screen of ${on} does not say "${sentence}"`,
     );
   }
 
