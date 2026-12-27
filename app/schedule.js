@@ -2,6 +2,8 @@
 // Days are YYYY-MM-DD strings and are counted in UTC, so the answer does not depend on the
 // time zone the phone is set to. The day is always passed in: this module reads no clock.
 
+import { readBackup } from "./progress.js";
+
 // Days until a word is due again, by the box it is put in.
 export const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
@@ -52,12 +54,16 @@ const byLearned = (a, b) => {
 };
 
 // The words of a session on a day: the due words, then as many new words as newPerDay leaves room
-// for. Every word started that day counts against newPerDay, in any topic. New words come in the
-// groups' order, then the ungrouped ones, oldest learned first.
+// for. Every word of the word file started that day counts against newPerDay, in any topic; a
+// retired word does not (C06.13). New words come in the groups' order, then the ungrouped ones,
+// oldest learned first.
 export function session(data, progress, day, { newPerDay, topic } = {}) {
   const words = topic === undefined ? data.words : data.words.filter((w) => w.topic === topic);
   const due = dueWords(words, progress, day);
-  const started = Object.values(progress.words ?? {}).filter((s) => s.started === day).length;
+  const inFile = new Set(data.words.map((w) => w.dutch));
+  const started = Object.entries(progress.words ?? {}).filter(
+    ([dutch, s]) => s.started === day && inFile.has(dutch),
+  ).length;
   const room = Math.max(0, newPerDay - started);
   const fresh = words.filter((w) => !progress.words?.[w.dutch]);
   const groupOrder = data.groups.flatMap((g) => g.words);
@@ -305,14 +311,41 @@ function setFront(state, front, save) {
   return setting(state, "front", front, save);
 }
 
+// The Backup screen's presses. A problem does not leave them out: loading a backup is how a page
+// with one is put back in use. Picking a file reads it and saves nothing; keeping drops it;
+// replacing saves its progress and opens Today on it, or keeps the screen with the message.
+function pickBackup(state, text) {
+  if (state.screen !== "backup") return state;
+  return { ...state, picked: readBackup(text) };
+}
+
+function keep(state) {
+  if (state.screen !== "backup") return state;
+  const next = { ...state };
+  delete next.picked;
+  return next;
+}
+
+function replace(state, save) {
+  const progress = state.screen === "backup" ? state.picked?.progress : undefined;
+  if (!progress) return state;
+  if (!stored(save, progress)) return { ...state, message: NOT_SAVED };
+  return { screen: "today", topic: "", message: "", progress };
+}
+
 // The screen after one tap. A press saves through `save`, which answers true when the progress
-// is stored; a problem leaves every press out. `compare`, `choose` and `nextPair` run the drill;
-// `chooseTopic`, `setNewPerDay` and `setFront` are Today's. The day is passed in: this function
-// reads no clock.
+// is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
+// `chooseTopic`, `setNewPerDay` and `setFront` are Today's. `backup`, `pickBackup`, `keep` and
+// `replace` are the Backup screen's, which a problem does not leave out. The day is passed in: this
+// function reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
   if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
+  if (action.to === "backup") return carry(state, { screen: "backup", message: "" });
+  if (action.to === "pickBackup") return pickBackup(state, action.text);
+  if (action.to === "keep") return keep(state);
+  if (action.to === "replace") return replace(state, save);
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
   if (action.to === "setNewPerDay") return setNewPerDay(state, action.value, save);
   if (action.to === "setFront") return setFront(state, action.front, save);
