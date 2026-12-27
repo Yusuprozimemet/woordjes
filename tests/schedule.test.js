@@ -38,6 +38,7 @@ test("C02.1: addDays gives the same day in Amsterdam, Los Angeles and Kiritimati
       encoding: "utf8",
       timeout: 10000,
     });
+    assert.equal(child.signal, null, `${zone}: the child process did not finish`);
     assert.equal(child.status, 0, `${zone}: the child process failed`);
     assert.deepEqual(JSON.parse(child.stdout), { zone, days: expected });
   }
@@ -114,6 +115,12 @@ test("C02.3: did not know it puts a word back in box 1 and counts one more miss"
     misses: 1,
     started: "2026-12-27",
   });
+  assert.deepEqual(answerWord({ version: 1 }, "nieuw", false, day).words.nieuw, {
+    box: 1,
+    due: "2026-12-28",
+    misses: 1,
+    started: "2026-12-27",
+  });
   const progress = {
     version: 1,
     words: { oud: { box: 4, due: "2027-01-01", misses: 2, started: "2026-12-01" } },
@@ -137,7 +144,7 @@ test("C02.4: an answer returns new progress and leaves the progress it was given
     settings: { newPerDay: 8 },
     extra: { kept: true },
     words: {
-      huis: { box: 2, due: "2026-12-27", misses: 1, started: "2026-12-01" },
+      huis: { box: 2, due: "2026-12-27", misses: 1, started: "2026-12-01", note: "x" },
       boom: { box: 3, due: "2027-01-02", misses: 0, started: "2026-12-01" },
     },
     pairs: { "a|b": { box: 2, due: "2026-12-30", misses: 0 } },
@@ -152,6 +159,8 @@ test("C02.4: an answer returns new progress and leaves the progress it was given
     assert.deepEqual({ ...result, words: undefined }, { ...progress, words: undefined });
     assert.deepEqual(result.words.boom, progress.words.boom);
   }
+  assert.deepEqual(missed.words.huis, progress.words.huis);
+  assert.equal(knew.words.huis.note, "x");
   assert.equal(missed.words.fiets.started, "2026-12-27");
   assert.equal(knew.words.huis.started, "2026-12-01");
 
