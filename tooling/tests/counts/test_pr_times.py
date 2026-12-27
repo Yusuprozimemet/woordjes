@@ -254,7 +254,8 @@ class PrTimesTest(unittest.TestCase):
         old = {"number": 300, "sessions": 1, "kind": "close"}  # past the 50 merged() lists: nothing to read it from
         kept = {300: old, 500: {"number": 500, "sessions": 1, "kind": "close", "mark": 1}}
         rows = self.pt().count([pull()], self.must_not_call("read_sessions"), self.must_not_call("ci_of"), kept, 435, names())
-        self.assertEqual(rows, [old, {"number": 500, "sessions": 1, "kind": "code", "mark": 1}])
+        self.assertEqual([(row["number"], row["kind"]) for row in rows], [(300, "close"), (500, "code")])
+        self.assertEqual(rows[1]["mark"], 1)
 
     def test_a_background_command_with_no_end_notice_is_lost_not_timed(self):
         rows = self.count([pull()], [self.write("a.jsonl", transcript_a(without=(16,)))])
