@@ -336,13 +336,17 @@ function replace(state, save) {
 // The screen after one tap. A press saves through `save`, which answers true when the progress
 // is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
 // `chooseTopic`, `setNewPerDay` and `setFront` are Today's. `backup`, `pickBackup`, `keep` and
-// `replace` are the Backup screen's, which a problem does not leave out. The day is passed in: this
-// function reads no clock.
+// `replace` are the Backup screen's, and `words` and `search` the Words screen's, which a problem
+// does not leave out. The day is passed in: this function reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
   if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
   if (action.to === "backup") return carry(state, { screen: "backup", message: "" });
+  if (action.to === "words") return carry(state, { screen: "words", search: "" });
+  if (action.to === "search") {
+    return state.screen === "words" ? { ...state, search: String(action.text ?? "") } : state;
+  }
   if (action.to === "pickBackup") return pickBackup(state, action.text);
   if (action.to === "keep") return keep(state);
   if (action.to === "replace") return replace(state, save);
