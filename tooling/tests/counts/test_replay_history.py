@@ -208,7 +208,7 @@ class Classify(unittest.TestCase):
         # the app's code, its words and the page: a change to one is a change to what the checks run on
         for path in ("app/x.js", "words/x.csv", "scripts/x.js", "sw.js", "index.html"):
             before = rh.key(rh.git("rev-parse", "HEAD").strip(), BREAK, [], False)
-            self.assertNotEqual(rh.key(self.commit({path: "x"}), BREAK, [], False), before, path)
+            self.assertFalse(rh.key(self.commit({path: "x"}), BREAK, [], False) == before, path)
 
     def sample(self, count, jobs):
         """The rows of one merge of `count` checks, each a break of its own name."""
