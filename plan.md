@@ -180,6 +180,9 @@ progress.
 
 ## Stopping points
 
+Both are lifted in advance for one test run of the driver ("Course corrections", 27 Dec 2026). What
+follows is what each stop is for when it holds.
+
 - **Day 1 (Phase 0) is a stopping point.** No project from the kit has been JavaScript. The
   maintainer opens the page on the phone, and the plan-auditor reads the plan against what Day 1
   showed about the kit's checks on this stack, before any rule is written. The
@@ -257,6 +260,17 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **Phase 0 stop:** lifted on 27 Dec 2026, before Day 1. The maintainer chose to test
+  agentic-workflow-driver on this project at its level 3, Days 1 to 7 in one run, and to let it run:
+  the test succeeds or it fails. The run does not wait after Day 1 for the page to be opened on the
+  phone; what the stop would have checked is read after the run. Nor does it wait for the maintainer's
+  two reads, of the links before Day 1 merges them and of the pairs' sentences drafted for Day 5: a
+  read not done by then comes after the run.
+- **Phase 1 stop:** lifted on 27 Dec 2026, for the same run. Phase 2 is built as this plan has it, Day 6
+  and then Day 7, without waiting for the week of use, which comes after Day 7.
+- **27 Dec 2026, before Day 1: the driver finds the kit's scripts.** It starts `scripts/spec-drift.py`
+  and `scripts/pr-names.py`, the paths they had before `kit-v3`. Two small files there run the kit's
+  own, and the kit's files stay as copied.
 - **26 Dec 2026, before Day 1: the seen-red check runs Node's test runner itself.** The plan named
   the kit's `npm` runner, which looks for a summary line Node's test runner never prints, so every
   new test would have failed the check. The maintainer set `TRACK_RED_RUNNER` to
