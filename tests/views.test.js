@@ -1,7 +1,7 @@
-// What app/views.js writes for the page (the spec's C03.5 to C03.9 and C03.11): the topics and
-// groups, a group's map, a word's map, the escaping of both and the actions of their buttons, as
-// text. Each test loads the module inside itself, so that on a tree without a function the test
-// fails by an assertion and not by an import error that prints an absolute path.
+// What app/views.js writes for the page (the spec's C03.5 to C03.9 and C03.11, and C08.3): the
+// topics and groups, a group's map, a word's map, the escaping of both and the actions of their
+// buttons, as text. Each test loads the module inside itself, so that on a tree without a
+// function the test fails by an assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { go } from "../app/schedule.js";
@@ -321,6 +321,87 @@ test("C03.7: wordView of a word in no group has no next button, and of a neighbo
   assert.ok(
     fromB.includes("&lt;s&gt;&quot;bee&quot;&amp;"),
     "b's own English is not shown escaped",
+  );
+});
+
+// The words, the group and the links of C08.3's views: a and b are linked as easy to confuse, b and
+// c as similar, and the three are in one group.
+const confuseData = {
+  words: [word("a", "ay", "Noun"), word("b", "bee", "Noun"), word("c", "cee", "Noun")],
+  groups: [{ name: "G", words: ["a", "b", "c"] }],
+  links: [link("a", "b", "easy to confuse"), link("b", "c", "similar")],
+};
+
+// The position of a part of a named view, so that two views missing the same part say which.
+function placeIn(view, text, part) {
+  assert.ok(text.includes(part), `${view} has no ${part}`);
+  return text.indexOf(part);
+}
+
+// The text of a word's button in a named view, from its data-dutch to the end of the button.
+function buttonAt(view, text, dutch) {
+  const start = placeIn(view, text, `data-dutch="${dutch}"`);
+  const end = text.indexOf("</button>", start);
+  assert.ok(end > start, `${view}: the button of ${dutch} does not end`);
+  return text.slice(start, end);
+}
+
+test("C08.3: an easy to confuse link is drawn with its kind on the group map, on both words' maps and on both cards' backs", async () => {
+  const { groupView } = await load("groupView");
+  const drawn = groupView("G", confuseData);
+  const first = placeIn("the group map", drawn, 'data-dutch="a"');
+  const kind = placeIn("the group map", drawn, "easy to confuse");
+  const second = placeIn("the group map", drawn, 'data-dutch="b"');
+  assert.ok(first < kind && kind < second, "the group map does not draw a, its kind and then b");
+
+  const { wordView } = await load("wordView");
+  assert.ok(
+    buttonAt("the word map of a", wordView("a", confuseData), "b").includes("easy to confuse"),
+    "the word map of a does not draw b with the kind",
+  );
+  assert.ok(
+    buttonAt("the word map of b", wordView("b", confuseData), "a").includes("easy to confuse"),
+    "the word map of b does not draw a with the kind",
+  );
+
+  const { cardView } = await load("cardView");
+  const progress = {
+    version: 1,
+    words: {},
+    pairs: {},
+    settings: { newPerDay: 8, front: "English" },
+  };
+  const counts = { knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 };
+  const back = (dutch) => ({
+    screen: "card",
+    cards: [dutch],
+    at: 0,
+    side: "back",
+    message: "",
+    counts,
+    progress,
+  });
+  const cardOfA = cardView(back("a"), confuseData);
+  const headingA = placeIn("the card of a", cardOfA, "Linked words");
+  const liOfB = cardOfA.lastIndexOf(
+    "<li>",
+    placeIn("the card of a", cardOfA, '<span class="dutch" lang="nl">b</span>'),
+  );
+  assert.ok(liOfB > headingA, "the link of b is not under Linked words on a's card");
+  assert.ok(
+    cardOfA.slice(liOfB, cardOfA.indexOf("</li>", liOfB)).includes("easy to confuse"),
+    "the link of b on a's card does not hold the kind",
+  );
+  const cardOfB = cardView(back("b"), confuseData);
+  const headingB = placeIn("the card of b", cardOfB, "Linked words");
+  const liOfA = cardOfB.lastIndexOf(
+    "<li>",
+    placeIn("the card of b", cardOfB, '<span class="dutch" lang="nl">a</span>'),
+  );
+  assert.ok(liOfA > headingB, "the link of a is not under Linked words on b's card");
+  assert.ok(
+    cardOfB.slice(liOfA, cardOfB.indexOf("</li>", liOfA)).includes("easy to confuse"),
+    "the link of a on b's card does not hold the kind",
   );
 });
 
