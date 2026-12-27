@@ -175,6 +175,8 @@ test('C03.8: mapsView and groupView escape every cell and mark Dutch text lang="
     links: [link(bad, "b", "similar")],
   };
   const shown = groupView('<i>"g"&z', data);
+  // Both words are in the pair: no empty list of words alone is drawn.
+  assert.ok(!shown.includes('class="alone"'), "an empty list of words alone is drawn");
   assert.ok(!shown.includes("<b>"));
   assert.ok(!shown.includes("<u>"));
   assert.ok(!shown.includes("<i>"));
