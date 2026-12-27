@@ -66,7 +66,7 @@ def kind(pr):
     head, title = pr.get("headRefName") or "", (pr.get("title") or "").lower()
     if head.startswith(("specs/", "plan/")) or re.match(r"day-\d+/spec-", head) or "spec change" in title:
         return "spec"
-    if re.match(r"day-\d+/close", head):  # not the word anywhere: tooling/recheck-before-the-close was a fix
+    if re.match(r"day-\d+/close-the-day\b", head):  # not the word anywhere: tooling/recheck-before-the-close was a fix
         return "close"
     size = re.search(r"(?mi)^[ \t]*Size of change:.*$", pr.get("body") or "")
     if size and re.search(r"(?i)\blight\b", size.group(0)) and not re.search(r"(?i)not (?:a )?light", size.group(0)):

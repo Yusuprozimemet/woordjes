@@ -48,6 +48,7 @@ Days keep their numbers; they run in this order:
         # #75, a fix to the tooling, was drawn as a Day's close.
         self.assertEqual(sd.kind("The re-check calls nothing broken before its Day has closed",
                                  "tooling/recheck-before-the-close"), "other")
+        self.assertEqual(sd.kind("Day 07: the closest words", "day-07/closest-words"), "other")
 
     def test_a_commit_with_no_pr_keeps_its_subject_and_a_repo_without_main_says_so(self):
         repo = Repo().merge({"plan.md": "# Plan\n"})

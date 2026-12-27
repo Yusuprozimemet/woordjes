@@ -232,7 +232,7 @@ def kind(title, branch, files=None):
             return "spec"
         return "other"
     # The word tick, and a Day's close branch: #96's "yardsticks" and #75's recheck-before-the-close were not closes.
-    if re.search(r"\btick", t) or re.match(r"day-\d+/close", b):
+    if re.search(r"\btick", t) or re.match(r"day-\d+/close-the-day\b", b):
         return "close"
     if "track" in b or "track" in t:
         return "code"
