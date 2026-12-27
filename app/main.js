@@ -1,10 +1,10 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
 // every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
-// writes the saved progress and the day. It is the only file of app/ that touches the page, the
-// storage and the clock.
+// writes the saved progress and the day, saves a backup file and reads a picked one. It is the only
+// file of app/ that touches the page, the storage and the clock.
 import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
-import { firstState, writeProgress } from "./progress.js";
+import { backupOf, firstState, writeProgress } from "./progress.js";
 import { readWords } from "./words.js";
 import { pageView, problemView } from "./views.js";
 
@@ -61,6 +61,19 @@ function save(progress) {
   return true;
 }
 
+// Saves the progress as a backup file. The state does not change, so the page is not drawn again.
+function saveBackup() {
+  if (state.progress === null) return;
+  const { name, text } = backupOf(state.progress, today());
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  // Revoked later: on some phones a link revoked at once saves nothing.
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 // Writes the view of the state.
 function draw() {
   document.getElementById("app").innerHTML = pageView(state, data, today());
@@ -82,6 +95,7 @@ function actionOf(el) {
 function tap(event) {
   const el = event.target.closest("button[data-to]");
   if (el === null) return;
+  if (el.dataset.to === "saveBackup") return saveBackup();
   state = act(state, actionOf(el), data, today(), save);
   draw();
   window.scrollTo(0, 0);
@@ -89,15 +103,19 @@ function tap(event) {
 
 document.getElementById("app").addEventListener("click", tap);
 
-// A choice in a select or a number typed in an input moves the state, and the page stays where it is.
-document.getElementById("app").addEventListener("change", (event) => {
+// A choice in a select, a number typed in an input or a file picked in the field moves the state, and
+// the page stays where it is. A picked file is read and sent; one that cannot be read is sent as "".
+document.getElementById("app").addEventListener("change", async (event) => {
   const el = event.target.closest("[data-to]");
   if (el === null || (el.tagName !== "SELECT" && el.tagName !== "INPUT")) return;
   const { to } = el.dataset;
   let action;
   if (to === "chooseTopic") action = { to, topic: el.value };
   else if (to === "setNewPerDay") action = { to, value: el.value };
-  else return;
+  else if (to === "pickBackup") {
+    if (el.files.length === 0) return;
+    action = { to, text: await el.files[0].text().catch(() => "") };
+  } else return;
   state = act(state, action, data, today(), save);
   draw();
 });
