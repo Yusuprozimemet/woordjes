@@ -114,10 +114,33 @@
   found 14 of 29, 9 of them on a brief. Two tracks ran their breaks before the reviewer's read of the
   diff (D06.28, D06.29), as Day 5's D05.49 did: the order is read past.
 
+### Day 07: without a connection, and the Words screen (Phase 2)
+
+- Merged: the spec change (#63) and tracks A to D (#65, #69, #70, #71); this close is the sixth PR,
+  as the spec expected. All 12 criteria ticked: 11 `new`, each seen red on the code before its
+  track, and one `hold`, broken once for each of its three tests.
+- Breaks on purpose: 43, all recorded by the tracks with `break.py --record` in `specs/breaks/day-07.json`;
+  Track D pinned Day 6's seven of C06.11 at `be0ee46`.
+- **Defects:** 44. auditor 18, track-reviewer 21, Track A 1, Track C 1, review 2, close 1.
+  Causes: process 25, spec 19. Escapes: 15, from Day 01 (D07.1, D07.2, D07.3, D07.4, D07.5, D07.6, D07.7, D07.8, D07.9, D07.10, D07.11, D07.12, D07.13, D07.14, D07.15).
+  Catchable earlier: 4 of 44 (D07.28 found by track-reviewer, catchable by auditor; D07.35 found by Track C, catchable by track-reviewer; D07.43 found by review, catchable by track-reviewer; D07.44 found by close, catchable by self).
+- The blind relabel of Phase 2 (Days 6 and 7): stage agreed on 52 of 73, cause on 45, made on 52.
+  The rater put 27 brief, test and code faults under `implementation` where the Days put `process`,
+  and read the 21 audit lines as the Day's own spec where the Days put `made: Day 01`. Every tag
+  kept, with reasons in Day 7's Notes.
+- Token figures: not recorded. The `dashboard-data` branch holds no row for Day 7.
+- By hand: not yet seen. Offline use, the home screen, the next version's arrival and the search's
+  typing were not tried on the phone, nor the Assumed browser behaviours in a desktop browser (no
+  session had one). Checked: the published `sw.js` names #71's merge commit as its version, and
+  Pages answers `max-age=600`.
+- What Day 7 showed: the audit's 18 on the spec held 15 escapes, all from Day 1; the track-reviewer
+  found 21 of 44, 12 of them on a brief. Track C recorded its breaks before the reviewer's read of
+  the diff (D07.44), the third Day in a row (D05.49, D06.28, D06.29).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief |
 
 ## Retrospective
