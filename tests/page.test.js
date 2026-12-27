@@ -1,11 +1,11 @@
-// What the page opens on and what it shows on each tab (the spec's C04.13, C04.14 and C04.18): the
-// sentence for a saved text that cannot be used, the two tabs and the screen each names, the count
-// on the Practise screen, and the first state read from the saved text. Each test loads the module
+// What the page opens on and what it shows on each tab (the spec's C04.13, C05.12 and C05.14): the
+// sentence for a saved text that cannot be used, the three tabs and the screen each names, and the
+// first state read from the saved text. Each test loads the module
 // inside itself, so that on a tree without a function the test fails by an assertion and not by an
 // import error.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { act } from "../app/schedule.js";
+import { act, pairKey } from "../app/schedule.js";
 import { writeProgress } from "../app/progress.js";
 
 async function loadViews(name) {
@@ -112,37 +112,84 @@ test("C04.13: a saved text that cannot be used shows its sentence, and no Start"
   }
 });
 
-test("C04.14: each tab names its screen, and the Practise screen counts the cards", async () => {
+test("C05.12: the tabs are Today, Maps and Pairs, and the page ends with the screen's own view", async () => {
   const views = await loadViews("pageView");
-  const progress = await loadProgress("firstState");
+  const K = {
+    from: "kennen",
+    to: "weten",
+    kind: "easy to confuse",
+    note: "",
+    sentence: "Ik [ken] hem al tien jaar.",
+    other: "weet",
+  };
+  const T = {
+    from: "tijdens",
+    to: "gedurende",
+    kind: "easy to confuse",
+    note: "Both fit.",
+    sentence: "",
+    other: "",
+  };
+  const dataP = {
+    ...data,
+    words: [
+      ...data.words,
+      word("kennen", "to know"),
+      word("weten", "to know a fact"),
+      word("tijdens", "during"),
+      word("gedurende", "during"),
+    ],
+    links: [K, T],
+  };
   const p = progressWith(8);
+  const labels = (html) => tabs(html).map((tab) => tab.replace(/^.*>([^<]*)<\/button>$/, "$1"));
   const maps = { screen: "maps", progress: p };
-  const screens = [
-    maps,
-    { screen: "group", name: "Dieren", progress: p },
-    { screen: "word", dutch: "de kat", progress: p },
+  const html = views.pageView(maps, dataP, day);
+  assert.deepEqual(
+    labels(html),
+    ["Today", "Maps", "Pairs"],
+    "the tabs are not Today, Maps and Pairs",
+  );
+  assert.equal(tabTo(html, "Today"), "today", "the Today tab does not go to today");
+  assert.equal(tabTo(html, "Maps"), "maps", "the Maps tab does not go to maps");
+  assert.equal(tabTo(html, "Pairs"), "pairs", "the Pairs tab does not go to pairs");
+
+  const openTab = [
+    [
+      "Today",
+      [
+        { screen: "today", topic: "", message: "", progress: p },
+        { screen: "done", of: 2, counts, progress: p },
+      ],
+    ],
+    [
+      "Maps",
+      [
+        maps,
+        { screen: "group", name: "Dieren", progress: p },
+        { screen: "word", dutch: "de kat", progress: p },
+      ],
+    ],
+    [
+      "Pairs",
+      [
+        { screen: "pairs", progress: p },
+        { screen: "both", name: pairKey(T), progress: p },
+      ],
+    ],
   ];
-  for (const s of screens) {
-    const html = views.pageView(s, data, day);
-    assert.equal(tabs(html).length, 2, `on ${s.screen} the page does not show two tabs`);
-    assert.deepEqual(
-      currentTabs(html),
-      ["Maps"],
-      `on ${s.screen} aria-current is not on Maps alone`,
-    );
+  for (const [label, screens] of openTab) {
+    for (const s of screens) {
+      const page = views.pageView(s, dataP, day);
+      assert.equal(tabs(page).length, 3, `on ${s.screen} the page does not show three tabs`);
+      assert.deepEqual(
+        currentTabs(page),
+        [label],
+        `on ${s.screen} aria-current is not on ${label} alone`,
+      );
+    }
   }
-  for (const s of [
-    { screen: "practise", progress: p },
-    { screen: "done", of: 2, counts, progress: p },
-  ]) {
-    const html = views.pageView(s, data, day);
-    assert.equal(tabs(html).length, 2, `on ${s.screen} the page does not show two tabs`);
-    assert.deepEqual(
-      currentTabs(html),
-      ["Practise"],
-      `on ${s.screen} aria-current is not on Practise alone`,
-    );
-  }
+
   const card = {
     screen: "card",
     cards: ["de kat", "de hond"],
@@ -152,106 +199,100 @@ test("C04.14: each tab names its screen, and the Practise screen counts the card
     counts,
     progress: p,
   };
-  const cardHtml = views.pageView(card, data, day);
-  assert.equal(tabs(cardHtml).length, 0, "on the card screen the page shows tabs");
-  assert.ok(
-    !cardHtml.includes('data-to="practise"'),
-    "on the card screen the Practise tab is shown",
+  const drill = {
+    screen: "pair",
+    pairs: [pairKey(K)],
+    at: 0,
+    chosen: "",
+    message: "",
+    progress: p,
+  };
+  assert.equal(
+    views.pageView(card, dataP, day),
+    views.cardView(card, dataP),
+    "the card screen is not the card alone",
   );
-  assert.ok(!cardHtml.includes(">Maps<"), "on the card screen the Maps tab is shown");
-  assert.ok(!cardHtml.includes("aria-current"), "on the card screen aria-current is shown");
+  assert.equal(
+    views.pageView(drill, dataP, day),
+    views.pairView(drill, dataP),
+    "the pair screen is not the pair alone",
+  );
+  for (const s of [card, drill]) {
+    const page = views.pageView(s, dataP, day);
+    assert.equal(tabs(page).length, 0, `on ${s.screen} the page shows tabs`);
+    assert.ok(!page.includes("aria-current"), `on ${s.screen} aria-current is shown`);
+  }
 
-  assert.equal(cardHtml, views.cardView(card, data), "the card screen is not the card alone");
+  const today = { screen: "today", topic: "", message: "", progress: p };
+  const pairs = { screen: "pairs", progress: p };
+  const both = { screen: "both", name: pairKey(T), progress: p };
+  const done = { screen: "done", of: 2, counts, progress: p };
   for (const [s, body] of [
-    [maps, views.mapsView(data)],
-    [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", data)],
-    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", data)],
-    [{ screen: "done", of: 2, counts, progress: p }, views.doneView({ of: 2, counts })],
+    [today, views.todayView(today, dataP, day)],
+    [pairs, views.pairsView(pairs, dataP, day)],
+    [both, views.bothView(both, dataP)],
+    [done, views.doneView({ of: 2, counts })],
+    [maps, views.mapsView(dataP)],
+    [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", dataP)],
+    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", dataP)],
   ]) {
     assert.ok(
-      views.pageView(s, data, day).endsWith(body),
+      views.pageView(s, dataP, day).endsWith(body),
       `on ${s.screen} the page does not end with that screen's view`,
     );
   }
-
-  const practiseTo = tabTo(views.pageView(maps, data, day), "Practise");
-  assert.equal(practiseTo, "practise", "the Practise tab on the maps page does not go to practise");
-  assert.equal(
-    act(maps, { to: practiseTo }, data, day, recorder().save).screen,
-    "practise",
-    "a press on the Practise tab does not open the Practise screen",
+  assert.ok(
+    !views.pageView(pairs, dataP, day).endsWith(views.mapsView(dataP)),
+    "on pairs the page ends with the maps view",
   );
 
-  for (const text of [null, "not json", writeProgress(p)]) {
-    assert.equal(
-      progress.firstState(text).screen,
-      "practise",
-      `firstState(${JSON.stringify(text)}) does not open on practise`,
-    );
-  }
-
-  for (const [newPerDay, sentence] of [
-    [8, "3 cards wait."],
-    [1, "1 card waits."],
-    [0, "0 cards wait."],
-  ]) {
-    const s = progress.firstState(writeProgress(progressWith(newPerDay)));
-    const html = views.pageView(s, data, day);
-    assert.ok(
-      html.includes(`<p class="wait">${sentence}</p>`),
-      `with newPerDay ${newPerDay} the Practise screen does not say "${sentence}"`,
-    );
-    assert.ok(
-      !html.includes("1 cards"),
-      `with newPerDay ${newPerDay} the Practise screen says "1 cards"`,
-    );
-    assert.ok(
-      html.includes('<button class="start" data-to="start">Start</button>'),
-      `with newPerDay ${newPerDay} the Practise screen has no Start button`,
-    );
-  }
-
-  // The count is of the day handed in: a word due on that day waits, the day before it does not.
   const due = {
     ...progressWith(0),
-    words: { "de kat": { box: 2, due: day, started: "2027-01-01" } },
+    words: { "de kat": { box: 2, due: day, misses: 0, started: "2027-01-01" } },
   };
-  for (const [on, sentence] of [
-    [day, "1 card waits."],
-    ["2027-01-09", "0 cards wait."],
-  ]) {
-    assert.ok(
-      views.pageView({ screen: "practise", progress: due }, data, on).includes(sentence),
-      `with a word due on ${day} the Practise screen of ${on} does not say "${sentence}"`,
-    );
-  }
-
-  const refused = progress.firstState("not json");
-  const refusedHtml = views.pageView(refused, data, day);
+  const dueToday = { screen: "today", topic: "", message: "", progress: due };
   assert.ok(
-    !refusedHtml.includes('class="wait"'),
-    "with a saved text that cannot be used the page counts the cards",
+    views.pageView(dueToday, data, day).includes('<p class="due">1 word to repeat</p>'),
+    "the Today screen does not count the word due on that day",
+  );
+  assert.ok(
+    views.pageView(dueToday, data, "2027-01-09").includes('<p class="due">0 words to repeat</p>'),
+    "the Today screen counts a word the day before it is due",
   );
 });
 
-test("C04.18: the first state is the Practise screen with the progress, or with the sentence", async () => {
+test("C05.14: firstState opens on Today with the progress, or with no progress and the problem", async () => {
   const progress = await loadProgress("firstState");
-  assert.deepEqual(
-    progress.firstState("not json"),
-    { screen: "practise", progress: null, problem: "The saved progress cannot be read." },
-    'firstState("not json") is not the Practise screen with no progress and the sentence',
-  );
-  const p = {
+  const p5 = {
     version: 1,
     words: { "de kat": { box: 2, due: "2027-01-12" } },
     pairs: {},
     settings: { newPerDay: 5, front: "Dutch" },
   };
-  const s = progress.firstState(writeProgress(p));
+  const s = progress.firstState(writeProgress(p5));
   assert.deepEqual(
     s,
-    { screen: "practise", progress: p },
-    "firstState of a saved progress is not the Practise screen with that progress",
+    { screen: "today", topic: "", message: "", progress: p5 },
+    "firstState of a saved progress does not open on Today with it",
   );
   assert.ok(!("problem" in s), "firstState of a saved progress has a problem key");
+
+  const fresh = progress.firstState(null);
+  assert.deepEqual(
+    fresh,
+    { screen: "today", topic: "", message: "", progress: progressWith(8) },
+    "firstState(null) does not open on Today with a new progress",
+  );
+  assert.ok(!("problem" in fresh), "firstState(null) has a problem key");
+
+  for (const [text, problem] of [
+    ["not json", "The saved progress cannot be read."],
+    ['{"version":2}', "This progress was saved by a newer version of the page."],
+  ]) {
+    assert.deepEqual(
+      progress.firstState(text),
+      { screen: "today", topic: "", message: "", progress: null, problem },
+      `firstState(${JSON.stringify(text)}) does not open on Today with the problem`,
+    );
+  }
 });

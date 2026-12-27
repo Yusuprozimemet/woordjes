@@ -1,4 +1,4 @@
-// What each press does (the spec's C04.4 to C04.8 and C04.16): the cards of a session, the turn,
+// What each press does (the spec's C04.4 to C04.8 and C05.15): the cards of a session, the turn,
 // the answer and its save, the end of the session and the problem that stops every press. Each
 // test loads its module inside itself, so that a missing function fails by an assertion and not
 // by an import error.
@@ -337,63 +337,89 @@ test("C04.8: a saved session deals on the next start without the cards it answer
   );
 });
 
-test("C04.16: a problem makes every press return the state unchanged and saves nothing", async () => {
+test("C05.15: on a problem the presses change nothing, the screens keep it, and today resets the topic", async () => {
   const { act } = await load();
-  const data = deepFreeze({ words: [word("a"), word("b")], groups: [], links: [] });
   const problem = "The saved progress cannot be read.";
-  const states = [
-    deepFreeze({ screen: "practise", progress: null, problem }),
-    deepFreeze({ screen: "maps", progress: null, problem }),
-  ];
-  for (const state of states) {
+  const day = "2027-03-01";
+  const data = deepFreeze({
+    words: [word("a"), word("b")],
+    groups: [{ name: "G", words: ["a"] }],
+    links: [],
+  });
+  const todayP = deepFreeze({ screen: "today", topic: "", message: "", progress: null, problem });
+  const mapsP = deepFreeze({ screen: "maps", progress: null, problem });
+  for (const state of [todayP, mapsP]) {
     for (const to of ["start", "turn", "knew", "didNot", "stop"]) {
       const { save, calls } = fakeSave(true);
       const label = `${state.screen} with ${to}`;
       let got;
       assert.doesNotThrow(() => {
-        got = act(state, { to }, data, "2027-03-01", save);
+        got = act(state, { to }, data, day, save);
       }, `${label}: the press does not throw`);
       assert.deepEqual(got, state, `${label}: the press changes nothing`);
       assert.equal(calls.length, 0, `${label}: nothing is saved`);
     }
   }
 
-  // The second case of this criterion, in its own block so its names stay its own.
-  {
-    const { act } = await load();
-    const data = deepFreeze({
-      words: [word("a")],
-      groups: [{ name: "G", words: ["a"] }],
-      links: [],
-    });
-    const problem = "The saved progress cannot be read.";
-    const day = "2027-03-01";
-    const { save } = fakeSave(true);
-    const practise = deepFreeze({ screen: "practise", progress: null, problem });
-    const maps = deepFreeze({ screen: "maps", progress: null, problem });
+  const { save, calls } = fakeSave(true);
+  assert.deepEqual(
+    act(mapsP, { to: "today" }, data, day, save),
+    { screen: "today", topic: "", message: "", progress: null, problem },
+    "today does not keep the problem",
+  );
+  assert.deepEqual(
+    act(mapsP, { to: "pairs" }, data, day, save),
+    { screen: "pairs", progress: null, problem },
+    "pairs does not keep the problem",
+  );
+  assert.deepEqual(
+    act(todayP, { to: "maps" }, data, day, save),
+    { screen: "maps", progress: null, problem },
+    "maps does not keep the problem",
+  );
+  assert.equal(calls.length, 0, "a press with a problem saved the progress");
+
+  const progress = deepFreeze(startProgress());
+  const froms = [
+    ["maps", { screen: "maps" }],
+    ["group", { screen: "group", name: "G" }],
+    ["word", { screen: "word", dutch: "a" }],
+    ["pairs", { screen: "pairs" }],
+    ["both", { screen: "both", name: "x" }],
+    ["done", { screen: "done", of: 0, counts: zeros }],
+    ["card", { screen: "card", cards: ["a"], at: 0, side: "back", message: "", counts: zeros }],
+    ["pair", { screen: "pair", pairs: ["x"], at: 0, chosen: "", message: "" }],
+    [
+      "today with a topic",
+      { screen: "today", topic: "T", message: "Give a whole number from 0 to 50." },
+    ],
+  ];
+  for (const [name, from] of froms) {
+    const next = act(deepFreeze({ ...from, progress }), { to: "today" }, data, day, save);
     assert.deepEqual(
-      act(maps, { to: "practise" }, data, day, save),
-      { screen: "practise", progress: null, problem },
-      "practise keeps the problem",
+      next,
+      { screen: "today", topic: "", message: "", progress },
+      `from ${name} the today press does not open Today with no topic`,
     );
-    assert.deepEqual(
-      act(practise, { to: "maps" }, data, day, save),
-      { screen: "maps", progress: null, problem },
-      "maps keeps the problem",
-    );
-    const progress = deepFreeze(startProgress());
-    const plain = deepFreeze({ screen: "practise", progress });
-    assert.deepEqual(
-      act(plain, { to: "maps" }, data, day, save),
-      { screen: "maps", progress },
-      "maps without a problem carries no problem key",
-    );
-    assert.deepEqual(
-      act(plain, { to: "group", name: "G" }, data, day, save),
-      { screen: "group", name: "G", progress },
-      "a group without a problem carries no problem key",
-    );
+    assert.ok(!("problem" in next), `from ${name} the today press has a problem key`);
   }
+
+  const plain = deepFreeze({ screen: "today", topic: "", message: "", progress });
+  assert.deepEqual(
+    act(plain, { to: "pairs" }, data, day, save),
+    { screen: "pairs", progress },
+    "pairs from Today has no problem key",
+  );
+  assert.deepEqual(
+    act(plain, { to: "maps" }, data, day, save),
+    { screen: "maps", progress },
+    "maps from Today has no problem key",
+  );
+  assert.deepEqual(
+    act(plain, { to: "group", name: "G" }, data, day, save),
+    { screen: "group", name: "G", progress },
+    "a group from Today has no problem key",
+  );
 });
 
 function deepFreeze(value) {
