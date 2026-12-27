@@ -112,7 +112,7 @@ test("C03.4: go gives the screen each tap names, back to the group or the list, 
     ["next from e", wd("e"), { to: "next" }, wd("e")],
     ["next on group", grp("G1"), { to: "next" }, grp("G1")],
     ["next on maps", M, { to: "next" }, M],
-    ["group Nope", M, { to: "group", name: "Nope" }, M],
+    ["group Nope", wd("b"), { to: "group", name: "Nope" }, wd("b")],
     ["word zz", grp("G1"), { to: "word", dutch: "zz" }, grp("G1")],
   ];
   for (const [name, state, action, expected] of rows) {

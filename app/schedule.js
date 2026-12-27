@@ -122,11 +122,11 @@ export function go(state, action, data) {
       : state;
   }
   if (action.to === "back") {
-    if (group && state.screen === "word") return { screen: "group", name: group.name };
+    if (group) return { screen: "group", name: group.name };
     return { screen: "maps" };
   }
   if (action.to === "next") {
-    if (!group || state.screen !== "word") return state;
+    if (!group) return state;
     const i = group.words.indexOf(state.dutch);
     return { screen: "word", dutch: group.words[(i + 1) % group.words.length] };
   }
