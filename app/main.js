@@ -158,3 +158,5 @@ async function show() {
 }
 
 show();
+// Keeps the site's files on the phone where the browser has service workers.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

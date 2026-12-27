@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node scripts/site.js site
+          node scripts/site.js site --version "$GITHUB_SHA"
           mkdir -p site/dashboard
           python dashboard/build/spec-drift.py --build site/dashboard/index.html
 
