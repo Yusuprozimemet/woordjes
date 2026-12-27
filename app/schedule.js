@@ -312,7 +312,7 @@ function setFront(state, front, save) {
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
-  if (action.to === "practise") return carry(state, { screen: "practise" });
+  if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
   if (action.to === "setNewPerDay") return setNewPerDay(state, action.value, save);
   if (action.to === "setFront") return setFront(state, action.front, save);

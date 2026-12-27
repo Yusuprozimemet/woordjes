@@ -66,17 +66,21 @@ function draw() {
   document.getElementById("app").innerHTML = pageView(state, data, today());
 }
 
-// The action a button names: its target, and the name or the Dutch word it carries.
+// The action a button names: its target, and the name, the Dutch word, the form or the front side
+// it carries.
 function actionOf(el) {
   const action = { to: el.dataset.to };
   if ("name" in el.dataset) action.name = el.dataset.name;
   if ("dutch" in el.dataset) action.dutch = el.dataset.dutch;
+  if ("form" in el.dataset) action.form = el.dataset.form;
+  if ("front" in el.dataset) action.front = el.dataset.front;
   return action;
 }
 
-// A tap on a button moves the state by act's rules, and the page scrolls to the top.
+// A tap on a button moves the state by act's rules, and the page scrolls to the top. Only a button
+// sends: a select or an input sends its own change, below.
 function tap(event) {
-  const el = event.target.closest("[data-to]");
+  const el = event.target.closest("button[data-to]");
   if (el === null) return;
   state = act(state, actionOf(el), data, today(), save);
   draw();
@@ -84,6 +88,19 @@ function tap(event) {
 }
 
 document.getElementById("app").addEventListener("click", tap);
+
+// A choice in a select or a number typed in an input moves the state, and the page stays where it is.
+document.getElementById("app").addEventListener("change", (event) => {
+  const el = event.target.closest("[data-to]");
+  if (el === null || (el.tagName !== "SELECT" && el.tagName !== "INPUT")) return;
+  const { to } = el.dataset;
+  let action;
+  if (to === "chooseTopic") action = { to, topic: el.value };
+  else if (to === "setNewPerDay") action = { to, value: el.value };
+  else return;
+  state = act(state, action, data, today(), save);
+  draw();
+});
 
 // A page left open comes back on the new day's count. An open card is left as it is.
 document.addEventListener("visibilitychange", () => {

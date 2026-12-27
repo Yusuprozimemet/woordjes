@@ -63,10 +63,13 @@ export function writeProgress(progress) {
   return JSON.stringify({ ...progress, version: 1 });
 }
 
-// The state the page opens on, from the saved text: the Practise screen, with the progress, or
-// with no progress and the sentence that says why it cannot be used.
+// The state the page opens on, from the saved text: the Today screen, with the progress, or with
+// no progress and the sentence that says why it cannot be used. Today starts with no topic and no
+// message, as the presses that come back to it leave them.
 export function firstState(text) {
   const read = readProgress(text);
-  if (read.problem) return { screen: "practise", progress: null, problem: read.problem };
-  return { screen: "practise", progress: read.progress };
+  if (read.problem) {
+    return { screen: "today", topic: "", message: "", progress: null, problem: read.problem };
+  }
+  return { screen: "today", topic: "", message: "", progress: read.progress };
 }
