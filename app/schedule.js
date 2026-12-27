@@ -88,6 +88,35 @@ export function readyPairs(data, progress, day) {
   });
 }
 
+// What Today counts on a day, for a topic (`""` or undefined is every topic): the words due, the
+// new words of today's session, the boxes 1 to 5, the words not started, the ready pairs, and the
+// first group with a word not started. The words are narrowed to the topic; the pairs are not.
+export function today(data, progress, day, topic) {
+  const words = topic ? data.words.filter((w) => w.topic === topic) : data.words;
+  const due = dueWords(words, progress, day).length;
+  const dealt = session(data, progress, day, {
+    newPerDay: progress.settings.newPerDay,
+    topic: topic || undefined,
+  });
+  const newToday = dealt.slice(due);
+  const boxes = [1, 2, 3, 4, 5].map(
+    (box) => words.filter((w) => progress.words?.[w.dutch]?.box === box).length,
+  );
+  const notStarted = words.filter((w) => !progress.words?.[w.dutch]);
+  const inTopic = new Set(words.map((w) => w.dutch));
+  const group = data.groups.find((g) =>
+    g.words.some((dutch) => inTopic.has(dutch) && !progress.words?.[dutch]),
+  );
+  let next = null;
+  if (group) {
+    const among = group.words.filter((dutch) => inTopic.has(dutch));
+    const fresh = among.filter((dutch) => newToday.includes(dutch)).length;
+    next = { name: group.name, size: among.length, fresh };
+  }
+  const ready = readyPairs(data, progress, day).length;
+  return { due, fresh: newToday.length, boxes, notStarted: notStarted.length, ready, next };
+}
+
 // The progress after one answer of a pair. The pair moves in its own box with the words'
 // intervals; a wrong answer also puts the link's From word, the right form, back in box 1.
 export function answerPair(progress, link, right, day) {
@@ -145,6 +174,9 @@ const NOT_SAVED = "Not saved. The phone refused to store it.";
 // The presses: the taps that change a session or a drill. A problem leaves all of them out.
 const PRESSES = ["start", "turn", "knew", "didNot", "stop", "compare", "choose", "nextPair"];
 
+// Today's presses, the topic and the settings: a problem leaves them out too.
+const TODAY_PRESSES = ["chooseTopic", "setNewPerDay", "setFront"];
+
 // The counts of a session that has answered nothing yet. A new object each time, so that no
 // session shares a count with another.
 const zeroCounts = () => ({ knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 });
@@ -156,10 +188,12 @@ function carry(state, next) {
   return { ...next, progress: state.progress };
 }
 
-// The first card of a session, or the done screen when the day has no words to deal.
+// The first card of a session, or the done screen when the day has no words to deal. The topic
+// comes from a `today` state; the empty topic, or none, is every topic.
 function begin(state, data, day) {
   const { progress } = state;
-  const cards = session(data, progress, day, { newPerDay: progress.settings.newPerDay });
+  const topic = state.topic || undefined;
+  const cards = session(data, progress, day, { newPerDay: progress.settings.newPerDay, topic });
   if (cards.length === 0) return { screen: "done", of: 0, counts: zeroCounts(), progress };
   const counts = zeroCounts();
   return { screen: "card", cards, at: 0, side: "front", message: "", counts, progress };
@@ -244,12 +278,44 @@ function nextPair(state) {
   return { ...state, at: state.at + 1, chosen: "", message: "" };
 }
 
+// The topic Today narrows to. A press only names it: nothing is saved.
+function chooseTopic(state, topic) {
+  return { ...state, topic };
+}
+
+// One setting, saved with the progress like a press does: the message is cleared when it is
+// stored, and the progress stays as it was when it is not.
+function setting(state, key, value, save) {
+  const next = { ...state.progress, settings: { ...state.progress.settings, [key]: value } };
+  if (!stored(save, next)) return { ...state, message: NOT_SAVED };
+  return { ...state, message: "", progress: next };
+}
+
+// The new words a day: a whole number from 0 to 50, as typed. Anything else is refused, unsaved.
+function setNewPerDay(state, text, save) {
+  if (!/^\d+$/.test(text) || Number(text) > 50) {
+    return { ...state, message: "Give a whole number from 0 to 50." };
+  }
+  return setting(state, "newPerDay", Number(text), save);
+}
+
+// The side of the card the words show first: English or Dutch. Any other value gives the state back.
+function setFront(state, front, save) {
+  if (front !== "English" && front !== "Dutch") return state;
+  return setting(state, "front", front, save);
+}
+
 // The screen after one tap. A press saves through `save`, which answers true when the progress
-// is stored; a problem leaves every press out. `compare`, `choose` and `nextPair` run the drill.
-// The day is passed in: this function reads no clock.
+// is stored; a problem leaves every press out. `compare`, `choose` and `nextPair` run the drill;
+// `chooseTopic`, `setNewPerDay` and `setFront` are Today's. The day is passed in: this function
+// reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
+  if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
   if (action.to === "practise") return carry(state, { screen: "practise" });
+  if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
+  if (action.to === "setNewPerDay") return setNewPerDay(state, action.value, save);
+  if (action.to === "setFront") return setFront(state, action.front, save);
   if (action.to === "start") return begin(state, data, day);
   if (action.to === "turn") return state.screen === "card" ? { ...state, side: "back" } : state;
   if (action.to === "knew" || action.to === "didNot") {
