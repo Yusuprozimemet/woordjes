@@ -349,11 +349,11 @@ test("C04.16: a problem makes every press return the state unchanged and saves n
     for (const to of ["start", "turn", "knew", "didNot", "stop"]) {
       const { save, calls } = fakeSave(true);
       const label = `${state.screen} with ${to}`;
-      assert.deepEqual(
-        act(state, { to }, data, "2027-03-01", save),
-        state,
-        `${label}: the press changes nothing`,
-      );
+      let got;
+      assert.doesNotThrow(() => {
+        got = act(state, { to }, data, "2027-03-01", save);
+      }, `${label}: the press does not throw`);
+      assert.deepEqual(got, state, `${label}: the press changes nothing`);
       assert.equal(calls.length, 0, `${label}: nothing is saved`);
     }
   }
