@@ -247,3 +247,18 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
 - **Defect** D01.12 — found: review · at: Track A diff · cause: implementation · made: Day 01 · catchable: review · `app/words.js` compared with the byte-order mark as the invisible character itself; it is written `\uFEFF` now.
 - **Defect** D01.13 — found: self · at: Track A diff · cause: process · made: Day 01 · catchable: self · Track A's breaks ran before the track-reviewer read the diff, not after.
 - **Defect** D01.14 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no test held a blank line, so deleting the skip of an empty row failed nothing; C01.2 now reads one.
+- **Track B's choices beyond the spec's words:** a refused row still names its word for a later
+  row of `groups.csv`, and its pair for a later row of `links.csv`, as `readWords` does (D01.5;
+  `plan.md`: the check refuses "a word in two groups … and a pair given twice"); a pair given again
+  is refused whatever other problem its row has; any row of `table.rows`, refused or not, ends the
+  group before it, and once ended every later row of that group is refused; a row refused for its
+  cell count never reaches the rows, so it ends no group; a group appears only once a row of it is
+  accepted; `"a" and "b" are already linked` names the current row's `From` and `To`, in its order.
+  `app/words.js` now exports `rowOf`, so the two readers sort problems alike: in scope by "In
+  scope", though Track B's row names only `app/links.js`.
+- **Defect** D01.15 — found: track-reviewer · at: Track B brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief let a refused row not count for a later word in a second group or a pair given again, against D01.5 and `plan.md`'s "a word in two groups … and a pair given twice"; C01.7's row 7 and C01.9's row 8 now pin it.
+- **Defect** D01.16 — found: track-reviewer · at: Track B brief · cause: process · made: Day 01 · catchable: track-reviewer · the brief's "otherwise, the pair already linked" left open whether a row with an unknown `Kind` is also checked for a repeated pair.
+- **Defect** D01.17 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no test gave `readGroups` or `readLinks` a row of the wrong cell count, so dropping the table's problems or their sort failed nothing, and the PR's draft said Track A's C01.4 covered it, which reads only `readWords`; C01.7's row 8 and C01.9's row 11 now hold one.
+- **Defect** D01.18 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no test pinned that a refused row ends the group before it, or that a row refused for its cell count ends none; C01.7's rows 8 to 11 now do.
+- **Defect** D01.19 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · the only word linked to itself was a known word given once, so deleting either `from !== to` guard failed nothing; C01.9's rows 9 and 10 (`x,x` unknown, `c,c` again) now do.
+- **Defect** D01.20 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 01 · catchable: track-reviewer · no repeated pair had another problem, so D01.16's rule was not pinned; C01.9's row 8 is now `a,c,synonym` and gives both strings.
