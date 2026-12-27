@@ -13,11 +13,11 @@ def _class(states):
     s = set(states)
     if "broken" in s:
         return "fails"
-    for state, cls in (("proven", "proved"), ("unproven", "unproved"), ("skipped", "unreplayable"), ("repair", "repair"),
-                       ("unchecked", "unchecked")):
+    for state, cls in (("proven", "proved"), ("unproven", "unproved"), ("skipped", "unreplayable"), ("repair", "repair")):
         if state in s:
             return cls
-    return "unbuilt"
+    # built only when every criterion is: one on an open Day, or left unticked, is still to come
+    return "unchecked" if s == {"unchecked"} else "unbuilt"
 
 
 def gene(plan, index, days):

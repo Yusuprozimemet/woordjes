@@ -14,17 +14,14 @@ branch has none), so the page's rebuild is asked for on `main`; the build reads 
 branch (dashboard/build/spec-drift.py, data_branch). Nothing commits them to `main`: the branch is their only
 store, and a count starts from what it holds.
 
-Where a driver runs the project and brings its counter, tooling/counts/driver-runs.py, the count runs it too and
-pushes driver-runs.json as a sixth file; a project without that script gets no such file, and the page draws no
-step of a driver. It runs tooling/counts/pr-times.py too, where the project has it, which times each merged pull request from the same transcripts
+Where a driver runs the project, dashboard/config.json names its state folder and its run-log counter (`driver`):
+the count reads the sessions the driver ran in its container beside the maintainer's own, and pushes the counter's
+driver-runs.json as a sixth file; with none named, or not on this machine, the page draws no step of a driver. The
+container holds no session where a count looks, so one started there pushes nothing. It runs tooling/counts/pr-times.py too, where the project has it, which times each merged pull request from the same transcripts
 and GitHub's runs, and pushes pr-times.json as a seventh; when that count fails (no gh, no network) the
 branch keeps its last one. The re-check job in CI (recheck.yml) pushes replay-history.json to the same branch with --put. Each
 push keeps the files it does not write, and a push rejected because another one landed first is
 built again on the branch as it now stands.
-
-dashboard/config.json names the driver's state folder and its counter (`driver`), so the count reads the sessions
-the driver ran in its container beside the maintainer's own. The container itself holds no session where a count
-looks, so a count started there pushes nothing.
 """
 import argparse
 import atexit
@@ -139,14 +136,17 @@ def optional(counter, out, *more):
 def driver_of(repo):
     """The state folder of a driver that runs this project, and the driver's own run-log counter, as
     dashboard/config.json names them (`driver`: state, counter; paths from the project's root). None for each that
-    is not named, or is not on this machine: the driver's container and CI have neither."""
+    is not named or not on this machine, and for both with no state: the driver's container and CI have neither."""
     try:
         with open(os.path.join(repo, "dashboard", "config.json"), encoding="utf-8") as f:
             named = json.load(f).get("driver") or {}
     except FileNotFoundError:
         named = {}
-    paths = [os.path.normpath(os.path.join(repo, named[k])) if named.get(k) else None for k in ("state", "counter")]
-    return [p if p and os.path.exists(p) else None for p in paths]
+    state, counter = (os.path.normpath(os.path.join(repo, named[k])) if named.get(k) else None for k in ("state", "counter"))
+    # The counter is the driver's own and serves every project: with no state to give it, it would read another's log.
+    if not state or not os.path.isdir(state):
+        return None, None
+    return state, counter if counter and os.path.isfile(counter) else None
 
 
 def count(repo, counter, driver_counter, pr_counter, parent):
@@ -183,7 +183,7 @@ def count(repo, counter, driver_counter, pr_counter, parent):
             with open(os.path.join(tmp, DRIVER), "rb") as f:
                 new[DRIVER] = f.read()
         # A count that fails (no gh, no network) pushes no file: the branch keeps its last one.
-        times = optional(pr_counter, os.path.join(tmp, PR_TIMES))
+        times = optional(pr_counter, os.path.join(tmp, PR_TIMES), *more)
         if times and times.returncode:
             print(f"publish-counts: the pull request times count failed: {times.stderr.decode('utf-8', 'replace').strip()[-300:]}")
         elif os.path.exists(os.path.join(tmp, PR_TIMES)):

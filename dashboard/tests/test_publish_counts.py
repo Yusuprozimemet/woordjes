@@ -167,6 +167,16 @@ class PublishCountsTest(unittest.TestCase):
                          ["--container", os.path.join(state, "claude", "projects")])
         self.assertEqual(json.loads(self.on_branch("driver-runs.json"))["steps"], ["--state", state])
 
+        # the counter serves every project: with the state folder gone it is not run, or it would read another's log
+        os.rmdir(state)
+        with open(self.driver_counter, "w") as f:
+            f.write("import sys\nopen(sys.argv[2], 'w').write('{\"steps\": \"another project\"}')\n")
+        p = subprocess.run([sys.executable, SCRIPT, "--repo", self.repo, "--counter", self.counter, "--pr-counter",
+                            self.pr_counter, "--no-dispatch"], capture_output=True, text=True,
+                           env=dict(ENV, COUNT="two", AT="2026-01-04T00:00:00+01:00"))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(self.on_branch("driver-runs.json"))["steps"], ["--state", state])
+
     def test_a_machine_with_no_session_of_the_project_pushes_nothing(self):
         with open(self.counter, "w") as f:
             f.write("import sys\nsys.exit(3)\n")

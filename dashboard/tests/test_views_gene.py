@@ -72,8 +72,9 @@ class GeneTest(unittest.TestCase):
     def test_a_closed_days_commitment_the_replay_never_ran_is_unchecked_not_unbuilt(self):
         from spec_drift_view_gene import _class
 
-        self.assertEqual([_class(["unchecked"]), _class(["building"]), _class(["unchecked", "proven"])],
-                         ["unchecked", "unbuilt", "proved"])
+        self.assertEqual([_class(["unchecked"]), _class(["building"]), _class(["unchecked", "proven"]),
+                          _class(["unchecked", "building"]), _class(["unchecked", "open"])],
+                         ["unchecked", "unbuilt", "proved", "unbuilt", "unbuilt"])
 
     def test_uncovered_is_what_is_due_and_named_by_no_criterion_in_force(self):
         g = self.gene()

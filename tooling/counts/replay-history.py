@@ -32,8 +32,8 @@ Each check gets one state:
   DRIVER_LIVE_CLI), a check on an installed program that has no replay;
 - not yet in force: a merge before the day's close, where the named test or the edited code is not there yet.
 
-A check is keyed by a hash of what it reads at the merge: the trees and files of READS (tests/ and
-dashboard/ here; a project adds the folders its code is in), the file a break edits and the files the named test modules name under scripts/
+A check is keyed by a hash of what it reads at the merge: the trees and files of READS (the
+tests, the app and what else they read), the file a break edits and the files the named test modules name under scripts/
 or the root, the entry, break.py, the platform and Python. A key already measured is copied, with
 `reused_from`, not run again. Rows are written in a fixed order, one a line, with no times.
 
@@ -85,9 +85,9 @@ def upgrade(row):
     if row.get("state") == "holds" and (row.get("detail") or "").startswith("teeth unchecked"):
         return dict(row, state=NEVER_BROKEN)
     return row
-# What every check's key reads beside its own files: a change to anything not here measures nothing again. What the tests read.
+# What every check's key reads beside its own files: a change to anything not here measures nothing again. What the tests and style check read.
 READS = ["tests", "app", "words", "scripts", "icons", "index.html", "sw.js", "manifest.webmanifest", "package.json", "package-lock.json", "eslint.config.js",
-         ".prettierrc.json", ".prettierignore", ".node-version", ".github/workflows", "dashboard", ".gitignore"]
+         "tooling/gates/pr-names.py", ".prettierrc.json", ".prettierignore", ".node-version", ".github/workflows", "dashboard", ".gitignore"]
 # The variable a criterion names when its check runs on an installed program and has no replay.
 LIVE = re.compile(r"\b\w*LIVE_CLI\b")
 DAY_BRANCH = re.compile(r"^Merge pull request #\d+ from \S+?/day-(\d{2})/|^Day (\d{2}) ")
