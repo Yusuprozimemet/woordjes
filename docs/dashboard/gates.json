@@ -1,0 +1,5 @@
+[
+{"date":"2026-12-26","day":null,"gate":"break on purpose","runs":6,"replies":10,"context":1855720,"output":11628,"cost":1.0628},
+{"date":"2026-12-26","day":null,"gate":"evidence replay","runs":15,"replies":21,"context":3659051,"output":38942,"cost":3.024},
+{"date":"2026-12-26","day":null,"gate":"seen red","runs":5,"replies":7,"context":1288535,"output":9342,"cost":0.9227}
+]
