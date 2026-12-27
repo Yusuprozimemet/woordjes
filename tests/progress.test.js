@@ -1,6 +1,7 @@
 // What app/progress.js does with the saved text (the spec's "The saved text and the presses,
-// exactly", C04.1 to C04.3). The module is loaded inside each test, so that on a tree without it
-// each test fails by an assertion and not by an import error that prints an absolute path.
+// exactly", C04.1 to C04.3), and C08.1: progress saved before Day 8 is read whole.
+// The module is loaded inside each test, so that on a tree without it each test fails by an
+// assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -167,4 +168,90 @@ test("C04.3: text that cannot be read, or of a newer version, gives a problem an
     { progress: extra },
     "fields the check does not name are kept unchanged",
   );
+});
+
+// The text the phone held before Day 8, written out: version 1, a word in each box, one pair,
+// newPerDay 5 and front Dutch. The pair's key is the JSON text of the sorted pair.
+const SAVED_BEFORE_DAY_8 =
+  '{"version":1,"words":{"een":{"box":1,"due":"2026-12-28","misses":0,"started":"2026-12-20"},"twee":{"box":2,"due":"2027-01-02","misses":1,"started":"2026-12-21"},"drie":{"box":3,"due":"2027-01-07","misses":2,"started":"2026-12-22"},"vier":{"box":4,"due":"2027-01-11","misses":3,"started":"2026-12-23"},"vijf":{"box":5,"due":"2027-01-27","misses":4,"started":"2026-12-24"}},"pairs":{"[\\"een\\",\\"twee\\"]":{"box":2,"due":"2027-01-02","misses":1}},"settings":{"newPerDay":5,"front":"Dutch"}}';
+
+test("C08.1: progress saved before Day 8 is read whole, and an answer keeps the pair, newPerDay and the other words", async () => {
+  const { firstState, writeProgress } = await load();
+  const { act, today } = await import("../app/schedule.js");
+  const DAY = "2026-12-28";
+  const first = firstState(SAVED_BEFORE_DAY_8);
+  assert.equal(first.problem, undefined, "the text saved before Day 8 is read with no problem");
+  assert.deepEqual(
+    first.progress.words,
+    {
+      een: { box: 1, due: "2026-12-28", misses: 0, started: "2026-12-20" },
+      twee: { box: 2, due: "2027-01-02", misses: 1, started: "2026-12-21" },
+      drie: { box: 3, due: "2027-01-07", misses: 2, started: "2026-12-22" },
+      vier: { box: 4, due: "2027-01-11", misses: 3, started: "2026-12-23" },
+      vijf: { box: 5, due: "2027-01-27", misses: 4, started: "2026-12-24" },
+    },
+    "every word keeps its box, due day, misses and started",
+  );
+  const data = {
+    words: ["een", "twee", "drie", "vier", "vijf"].map((dutch) => ({
+      dutch,
+      english: dutch,
+      topic: "T",
+      learned: "",
+    })),
+    groups: [],
+    links: [],
+  };
+  assert.deepEqual(
+    today(data, first.progress, DAY).boxes,
+    [1, 1, 1, 1, 1],
+    "Today counts one word in each box",
+  );
+  const saves = [];
+  const save = (progress) => {
+    saves.push(progress);
+    return true;
+  };
+  const started = act(first, { to: "start" }, data, DAY, save);
+  assert.deepEqual(started.cards, ["een"], "the session holds only een, the word due today");
+  const answered = act(
+    act(started, { to: "turn" }, data, DAY, save),
+    { to: "knew" },
+    data,
+    DAY,
+    save,
+  );
+  assert.ok(answered, "the answer gives a state");
+  assert.equal(saves.length, 1, "one answer is saved once");
+  const written = JSON.parse(writeProgress(saves[0]));
+  assert.deepEqual(
+    written.pairs,
+    { '["een","twee"]': { box: 2, due: "2027-01-02", misses: 1 } },
+    "the saved text still holds the pair as it was",
+  );
+  assert.ok(written.settings, "the saved text still holds the settings");
+  assert.equal(written.settings.newPerDay, 5, "newPerDay is still 5");
+  assert.ok(written.words, "the saved text still holds the words");
+  assert.deepEqual(
+    written.words.twee,
+    { box: 2, due: "2027-01-02", misses: 1, started: "2026-12-21" },
+    "twee is kept as it was",
+  );
+  assert.deepEqual(
+    written.words.drie,
+    { box: 3, due: "2027-01-07", misses: 2, started: "2026-12-22" },
+    "drie is kept as it was",
+  );
+  assert.deepEqual(
+    written.words.vier,
+    { box: 4, due: "2027-01-11", misses: 3, started: "2026-12-23" },
+    "vier is kept as it was",
+  );
+  assert.deepEqual(
+    written.words.vijf,
+    { box: 5, due: "2027-01-27", misses: 4, started: "2026-12-24" },
+    "vijf is kept as it was",
+  );
+  assert.ok("een" in written.words, "the saved text holds een");
+  assert.equal(written.words.een.box, 2, "een moved from box 1 to box 2 on its answer");
 });

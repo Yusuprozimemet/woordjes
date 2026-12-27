@@ -1,4 +1,4 @@
-// What each press does (the spec's C04.4 to C04.8 and C05.15): the cards of a session, the turn,
+// What each press does (the spec's C04.4 to C04.8 and C08.4): the cards of a session, the turn,
 // the answer and its save, the end of the session and the problem that stops every press. Each
 // test loads its module inside itself, so that a missing function fails by an assertion and not
 // by an import error.
@@ -337,7 +337,7 @@ test("C04.8: a saved session deals on the next start without the cards it answer
   );
 });
 
-test("C05.15: on a problem the presses change nothing, the screens keep it, and today resets the topic", async () => {
+test("C08.4: on a problem the presses change nothing, today and maps keep it, and today resets the topic", async () => {
   const { act } = await load();
   const problem = "The saved progress cannot be read.";
   const day = "2027-03-01";
@@ -368,11 +368,6 @@ test("C05.15: on a problem the presses change nothing, the screens keep it, and 
     "today does not keep the problem",
   );
   assert.deepEqual(
-    act(mapsP, { to: "pairs" }, data, day, save),
-    { screen: "pairs", progress: null, problem },
-    "pairs does not keep the problem",
-  );
-  assert.deepEqual(
     act(todayP, { to: "maps" }, data, day, save),
     { screen: "maps", progress: null, problem },
     "maps does not keep the problem",
@@ -384,11 +379,9 @@ test("C05.15: on a problem the presses change nothing, the screens keep it, and 
     ["maps", { screen: "maps" }],
     ["group", { screen: "group", name: "G" }],
     ["word", { screen: "word", dutch: "a" }],
-    ["pairs", { screen: "pairs" }],
-    ["both", { screen: "both", name: "x" }],
     ["done", { screen: "done", of: 0, counts: zeros }],
     ["card", { screen: "card", cards: ["a"], at: 0, side: "back", message: "", counts: zeros }],
-    ["pair", { screen: "pair", pairs: ["x"], at: 0, chosen: "", message: "" }],
+    ["words", { screen: "words", search: "x" }],
     [
       "today with a topic",
       { screen: "today", topic: "T", message: "Give a whole number from 0 to 50." },
@@ -405,11 +398,6 @@ test("C05.15: on a problem the presses change nothing, the screens keep it, and 
   }
 
   const plain = deepFreeze({ screen: "today", topic: "", message: "", progress });
-  assert.deepEqual(
-    act(plain, { to: "pairs" }, data, day, save),
-    { screen: "pairs", progress },
-    "pairs from Today has no problem key",
-  );
   assert.deepEqual(
     act(plain, { to: "maps" }, data, day, save),
     { screen: "maps", progress },

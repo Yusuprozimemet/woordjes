@@ -1,12 +1,13 @@
-// C06.1 to C06.4, C06.14 and C06.15: what a new word file does to the progress there is. The
-// maintainer replaces words.csv whole; progress is kept by Dutch, so the words are read from the
-// file's text with readWords, as the page reads them. All six are holds: true before Day 6's code.
+// C06.1, C06.3, C06.4, C06.14 and C06.15, and C08.2 in place of C06.2: what a new word file does
+// to the progress there is. The maintainer replaces words.csv whole; progress is kept by Dutch, so
+// the words are read from the file's text with readWords, as the page reads them. All six are
+// holds: C08.2 is true before Day 8's code, the others before Day 6's.
 // C06.13 is new, not a hold: it fails before Day 6's code, where a retired word took a place.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readProgress, writeProgress } from "../app/progress.js";
-import { act, pairKey, readyPairs, rightForm, session, today } from "../app/schedule.js";
+import { act, pairKey, rightForm, session, today } from "../app/schedule.js";
 import { todayView } from "../app/views.js";
 import { readWords } from "../app/words.js";
 
@@ -112,21 +113,17 @@ function removedAndAnswered() {
   return { data, cards, saved: calls.at(-1) };
 }
 
-test("C06.2: a removed row's word is in no session, no count and no pair, and its progress is still saved", () => {
+test("C08.2: a removed row's word is in no session, no box and not among those not started, and its progress is still saved", () => {
   const { data, cards, saved } = removedAndAnswered();
-  assert.deepEqual(cards, ["drie"]);
+  assert.deepEqual(cards, ["drie"], "the session holds only drie");
 
   const counts = today(data, PROGRESS, DAY);
-  assert.equal(counts.due, 1);
-  assert.equal(counts.fresh, 0);
-  assert.equal(counts.notStarted, 0);
-  assert.deepEqual(counts.boxes, [0, 1, 1, 0, 0]);
-  assert.equal(counts.ready, 0);
-
-  assert.deepEqual(readyPairs(data, PROGRESS, DAY), []);
+  assert.equal(counts.due, 1, "one word is due: drie");
+  assert.equal(counts.notStarted, 0, "een is not counted as not started");
+  assert.deepEqual(counts.boxes, [0, 1, 1, 0, 0], "een is in no box");
 
   const savedWords = JSON.parse(writeProgress(saved)).words;
-  assert.deepEqual(savedWords.een, PROGRESS.words.een);
+  assert.deepEqual(savedWords.een, PROGRESS.words.een, "een's progress is still saved as it was");
 });
 
 test("C06.3: with the row back, the word has the box, day and misses it had", () => {
