@@ -71,10 +71,33 @@
   red" found the one fault the spec-auditor's two reads had missed, a `new` criterion in no row
   of the Tracks table, and cost a second spec change.
 
+### Day 05: the pair drill and the Today screen (Phase 1)
+
+- Merged: the spec change (#45) and tracks A to F (#46 to #51); this close is the eighth PR, as the
+  spec expected. All 15 criteria ticked: 14 `new`, each seen red on the code before its track, and
+  one `hold`.
+- Breaks on purpose: 52, all recorded by the tracks with `break.py --record` in `specs/breaks/day-05.json`,
+  one of them C04.13's break moved onto Today; Track F pinned eleven of Day 4's at `e7021dc`.
+- **Defects:** 54. auditor 13, track-reviewer 30, review 7, break on purpose 1, driver reviewer 2, CI 1.
+  Causes: process 30, spec 14, implementation 10. Escapes: 11, from Day 01 (D05.1, D05.3, D05.4, D05.5, D05.6, D05.7, D05.8, D05.9, D05.10, D05.11), Day 04 (D05.2).
+  Catchable earlier: 11 of 54 (D05.14 found by driver reviewer, catchable by auditor; D05.15 found by driver reviewer, catchable by self; D05.26 found by review, catchable by self; D05.27 found by review, catchable by self; D05.33 found by review, catchable by self; D05.34 found by break on purpose, catchable by self; D05.35 found by review, catchable by track-reviewer; D05.46 found by review, catchable by track-reviewer; D05.49 found by review, catchable by self; D05.54 found by CI, catchable by self; D05.53 found by review, catchable by self).
+- The blind relabel of Phase 1 (Days 2 to 5): stage agreed on 118 of 148, cause on 102, made on 138.
+  The rater put 36 brief and fixture faults under `implementation` where the Days put `process`, and
+  could not place 27 audit lines without `found:`. Two tags changed (D03.15, D03.18); the rest kept,
+  with reasons in Day 5's Notes.
+- Token figures: not recorded. The `dashboard-data` branch holds no row for Day 5.
+- By hand: not yet seen. The sentences of `words/links.csv`, Today's numbers kept across a reload on
+  the phone, and the Assumed `change` events were not tried (no session had a browser); `main.js`
+  has no test.
+- What Day 5 showed: the auditor's 13 and the driver reviewer's 2 on the spec held 11 escapes, 10
+  of them from Day 1, where the spec was written; the track-reviewer found 30 of 54, 15 of them on a
+  brief. Five defects were code that moved a recorded break, four of them an earlier Day's, and one
+  rule about replaced criteria (D05.54) cost Track F a CI round.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 54, 15 of them on a brief |
 
 ## Retrospective
