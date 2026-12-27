@@ -263,7 +263,9 @@ entry left here lifts it only if it names "Phase N"; one that names only the day
 - **Phase 0 stop:** lifted on 27 Dec 2026, before Day 1. The maintainer chose to test
   agentic-workflow-driver on this project at its level 3, Days 1 to 7 in one run, and to let it run:
   the test succeeds or it fails. The run does not wait after Day 1 for the page to be opened on the
-  phone; what the stop would have checked is read after the run.
+  phone; what the stop would have checked is read after the run. Nor does it wait for the maintainer's
+  two reads, of the links before Day 1 merges them and of the pairs' sentences drafted for Day 5: a
+  read not done by then comes after the run.
 - **Phase 1 stop:** lifted on 27 Dec 2026, for the same run. Phase 2 is built as this plan has it, Day 6
   and then Day 7, without waiting for the week of use, which comes after Day 7.
 - **27 Dec 2026, before Day 1: the driver finds the kit's scripts.** It starts `scripts/spec-drift.py`

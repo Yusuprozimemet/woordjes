@@ -28,7 +28,8 @@ test("scripts/pr-names.py refuses a branch as the kit's own does", () => {
   assert.deepEqual(run("scripts/pr-names.py", ["HEAD", "HEAD"]), kit);
 });
 
-// CI's runner for these tests has no numpy: there both stop on the same missing module.
+// CI's runner for these tests has no numpy: there both stop on the same missing module, so CI sees
+// only that the kit's file is found and started. Lost arguments are seen where numpy is installed.
 test("scripts/spec-drift.py answers as the kit's own does", () => {
   const kit = run("dashboard/build/spec-drift.py", ["--help"]);
   assert.match(kit.out + kit.error, /--cache|numpy/);
