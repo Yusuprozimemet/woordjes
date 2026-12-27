@@ -125,8 +125,9 @@ export function groupView(name, data) {
 function sideBySide(link, byDutch) {
   const side = (dutch) => {
     const { word, english } = looks(dutch, byDutch);
-    const example = word?.example ? `<p class="example" lang="nl">${escape(word.example)}</p>` : "";
-    return `<div class="side"><h3 lang="nl">${escape(dutch)}</h3><p class="english">${english}</p>${example}</div>`;
+    const { example: text = "" } = word ?? {};
+    const shown = text === "" ? "" : `<p class="example" lang="nl">${escape(text)}</p>`;
+    return `<div class="side"><h3 lang="nl">${escape(dutch)}</h3><p class="english">${english}</p>${shown}</div>`;
   };
   const note = link.note ? `<p class="note">${escape(link.note)}</p>` : "";
   return `<div class="both">${side(link.from)}${side(link.to)}</div>${note}`;
@@ -169,8 +170,9 @@ function pairWords(link) {
 // The Pairs screen: the pairs ready to compare with the button that starts it, then the pairs that
 // both fit (easy to confuse, with no sentence), each a button that opens the two side by side.
 export function pairsView(state, data, day) {
-  if (state.problem) return `<p class="problem">${escape(state.problem)}</p>`;
-  const ready = readyPairs(data, state.progress, day);
+  const { problem, progress } = state;
+  if (problem) return `<p class="problem">${escape(problem)}</p>`;
+  const ready = readyPairs(data, progress, day);
   const readyText =
     ready.length > 0
       ? `<ul class="ready">${ready.map((link) => `<li>${pairWords(link)}</li>`).join("")}</ul><button class="compare" data-to="compare">Compare them</button>`

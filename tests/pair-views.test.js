@@ -115,15 +115,25 @@ test("C05.3: pairView shows the sentence with a gap and the two forms in Dutch o
   const first = buttons[0].replaceAll("kennen", "W").replaceAll("ken", "F");
   const second = buttons[1].replaceAll("weten", "W").replaceAll("weet", "F");
   assert.equal(first, second, "the two choices differ by more than their words");
-  const before = shown.slice(0, shown.indexOf("<button"));
-  assert.ok(!before.includes(">ken<"), "the text says which form is right");
-  assert.ok(!before.includes("ken "), "the text says which form is right");
+  const rest = shown.replace(buttons[0], "").replace(buttons[1], "");
+  assert.ok(!rest.includes("ken"), "the text outside the choices names the right form");
 
   const turned = buttonsOf(pairView({ ...state, at: 1 }, data));
   assert.deepEqual(
     turned.map((b) => attr(b, "data-form")),
     ["leg", "lig"],
     "the right form is first at pair L",
+  );
+
+  // localeCompare and not <, which puts capitals first: "aan" before "Bij".
+  const C = { from: "a", to: "b", kind: "easy to confuse", note: "", other: "Bij" };
+  C.sentence = "Ik ga [aan] het werk.";
+  const capital = { ...data, links: [...data.links, C] };
+  const caps = buttonsOf(pairView({ ...state, pairs: [pairKey(C)] }, capital));
+  assert.deepEqual(
+    caps.map((b) => attr(b, "data-form")),
+    ["aan", "Bij"],
+    "capitals go first",
   );
 
   const messaged = pairView({ ...state, message: "M" }, data);
