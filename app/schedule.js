@@ -68,3 +68,39 @@ export function session(data, progress, day, { newPerDay, topic } = {}) {
   const newOnes = [...grouped, ...ungrouped].map((w) => w.dutch);
   return [...due, ...newOnes.slice(0, room)];
 }
+
+// One key for the two words of a link, the same both ways round. JSON of the sorted pair, so
+// no word, whatever it holds, makes two pairs share a key.
+export function pairKey(link) {
+  return JSON.stringify([link.from, link.to].sort());
+}
+
+// The links ready to drill on a day, in the links file's order: `easy to confuse`, with a
+// sentence, both words in the word list and in box 2 or higher, the pair new or due.
+export function readyPairs(data, progress, day) {
+  const known = new Set(data.words.map((w) => w.dutch));
+  const ready = (word) => known.has(word) && progress.words?.[word]?.box >= 2;
+  return data.links.filter((link) => {
+    if (link.kind !== "easy to confuse" || !link.sentence) return false;
+    if (!ready(link.from) || !ready(link.to)) return false;
+    const pair = progress.pairs?.[pairKey(link)];
+    return !pair || pair.due <= day;
+  });
+}
+
+// The progress after one answer of a pair. The pair moves in its own box with the words'
+// intervals; a wrong answer also puts the link's From word, the right form, back in box 1.
+export function answerPair(progress, link, right, day) {
+  const key = pairKey(link);
+  const prev = progress.pairs?.[key];
+  const box = right && prev ? Math.min(5, prev.box + 1) : 1;
+  const misses = (prev ? prev.misses : 0) + (right ? 0 : 1);
+  const due = addDays(day, INTERVALS[box]);
+  const pairs = { ...progress.pairs, [key]: { ...prev, box, due, misses } };
+  if (right) return { ...progress, pairs };
+  const words = {
+    ...progress.words,
+    [link.from]: { ...progress.words?.[link.from], box: 1, due: addDays(day, 1) },
+  };
+  return { ...progress, pairs, words };
+}
