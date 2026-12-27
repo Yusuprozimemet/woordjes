@@ -1,7 +1,7 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
 // every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
-// writes the saved progress and the day, saves a backup file and reads a picked one. It is the only
-// file of app/ that touches the page, the storage and the clock.
+// writes the saved progress and the day, saves a backup file, reads a picked one and takes a search
+// as it is typed. It is the only file of app/ that touches the page, the storage and the clock.
 import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
 import { backupOf, firstState, writeProgress } from "./progress.js";
@@ -119,6 +119,21 @@ document.getElementById("app").addEventListener("change", async (event) => {
   state = act(state, action, data, today(), save);
   draw();
 });
+
+// A search typed in the Words screen's field moves the state at each key. Drawing replaces the field,
+// so the focus and the caret go back to its end (the spec's "The search keeps its focus").
+function typeSearch(event) {
+  const el = event.target.closest('input[data-to="search"]');
+  if (el === null) return;
+  state = act(state, { to: "search", text: el.value }, data, today(), save);
+  draw();
+  const field = document.querySelector('#app input[data-to="search"]');
+  if (field === null) return;
+  field.focus();
+  field.setSelectionRange(field.value.length, field.value.length);
+}
+
+document.getElementById("app").addEventListener("input", typeSearch);
 
 // A page left open comes back on the new day's count. An open card is left as it is.
 document.addEventListener("visibilitychange", () => {

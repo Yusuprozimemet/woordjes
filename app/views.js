@@ -3,7 +3,8 @@
 import { groupMap, neighbours, topicsOf } from "./links.js";
 import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, today } from "./schedule.js";
 import { backupView } from "./backup-view.js";
-export { backupView };
+import { wordsView } from "./words-view.js";
+export { backupView, wordsView };
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -308,7 +309,7 @@ export function todayView(state, data, day) {
 
 // The screen that holds each tab's button: Today for the Today screen and the end of a session,
 // Maps for the maps, a group and a word, Pairs for the pairs and a pair's both screen, Backup for the
-// Backup screen. Only the tab of the screen carries aria-current.
+// Backup screen, Words for the Words screen. Only the tab of the screen carries aria-current.
 const tabOf = {
   today: "today",
   done: "today",
@@ -318,11 +319,12 @@ const tabOf = {
   pairs: "pairs",
   both: "pairs",
   backup: "backup",
+  words: "words",
 };
 
 function tabsView(screen) {
   const current = (tab) => (tabOf[screen] === tab ? ' aria-current="page"' : "");
-  return `<nav class="tabs"><button class="tab" data-to="today"${current("today")}>Today</button><button class="tab" data-to="maps"${current("maps")}>Maps</button><button class="tab" data-to="pairs"${current("pairs")}>Pairs</button><button class="tab" data-to="backup"${current("backup")}>Backup</button></nav>`;
+  return `<nav class="tabs"><button class="tab" data-to="today"${current("today")}>Today</button><button class="tab" data-to="maps"${current("maps")}>Maps</button><button class="tab" data-to="pairs"${current("pairs")}>Pairs</button><button class="tab" data-to="words"${current("words")}>Words</button><button class="tab" data-to="backup"${current("backup")}>Backup</button></nav>`;
 }
 
 // The body of a screen other than the card and the pair.
@@ -333,6 +335,7 @@ function screenView(state, data, day) {
   if (state.screen === "group") return groupView(state.name, data);
   if (state.screen === "word") return wordView(state.dutch, data);
   if (state.screen === "done") return doneView(state);
+  if (state.screen === "words") return wordsView(state, data, day);
   if (state.screen === "backup") return backupView(state);
   return mapsView(data);
 }
