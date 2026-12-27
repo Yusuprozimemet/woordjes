@@ -82,7 +82,11 @@ test("C06.1: an added row is a new word, and every other word keeps its box and 
   const data = dataOf([...ROWS, ["vier", "four", "T"]]);
   const before = structuredClone(PROGRESS);
 
-  const counts = today(data, PROGRESS, DAY);
+  // A word with no progress must not be read as due: the call itself must not throw.
+  let counts;
+  assert.doesNotThrow(() => {
+    counts = today(data, PROGRESS, DAY);
+  });
   assert.equal(counts.due, 2);
   assert.equal(counts.fresh, 1);
   assert.equal(counts.notStarted, 1);
@@ -216,7 +220,10 @@ test("C06.15: choose, after the pair under the drill left the word file, gives t
     ROWS.filter(([d]) => d !== "een"),
     [],
   );
-  const next = act(drill, { to: "choose", form: rightForm(LINK) }, after, DAY, save);
+  let next;
+  assert.doesNotThrow(() => {
+    next = act(drill, { to: "choose", form: rightForm(LINK) }, after, DAY, save);
+  });
 
   assert.equal(next, drill);
   assert.equal(calls.length, 0);
