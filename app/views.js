@@ -1,6 +1,7 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
+import { answerWord, INTERVALS } from "./schedule.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -117,4 +118,61 @@ export function groupView(name, data) {
       ? `<div class="alone">${alone.map((dutch) => box(dutch, byDutch)).join("")}</div>`
       : "";
   return `<button class="back" data-to="maps">Back</button><h2>${escape(name)}</h2>${drawn}${loose}`;
+}
+
+// The box a Knew it leads to, written as the days it waits. The box does not depend on the day, so
+// answerWord gets a fixed one.
+function knewWhen(progress, dutch) {
+  const { box } = answerWord(progress, dutch, true, "2000-01-01").words[dutch];
+  const days = INTERVALS[box];
+  return days === 1 ? "back tomorrow" : `back in ${days} days`;
+}
+
+// A card's screen: the front shows only the English; the back shows the word, its cells that are
+// filled, its linked words as text, and the buttons that answer it.
+export function cardView(state, data) {
+  const { cards, at, side, message, progress } = state;
+  const dutch = cards[at];
+  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
+  const { word, english } = looks(dutch, byDutch);
+  const { example = "", grammar = "", notes = "" } = word ?? {};
+  const place = `<p class="place">Card ${at + 1} of ${cards.length}</p>`;
+  const notice = message === "" ? "" : `<p class="message">${escape(message)}</p>`;
+  const stop = `<button class="stop" data-to="stop">Stop</button>`;
+  if (side === "front") {
+    return `${place}<p class="english">${english}</p>${notice}<button class="turn" data-to="turn">Turn</button>${stop}`;
+  }
+  const cells = [
+    example === "" ? "" : `<h3>Example</h3><p class="example" lang="nl">${escape(example)}</p>`,
+    grammar === "" ? "" : `<h3>Grammar</h3><p class="grammar">${escape(grammar)}</p>`,
+    notes === "" ? "" : `<h3>Notes</h3><p class="notes">${escape(notes)}</p>`,
+  ].join("");
+  const links = data.links;
+  const linked = neighbours(dutch, links);
+  const near =
+    linked.length === 0
+      ? ""
+      : `<h3>Linked words</h3><ul class="linked">${linked
+          .map(
+            (n) =>
+              `<li><span class="kind">${escape(n.kind)}</span> <span class="dutch" lang="nl">${escape(n.dutch)}</span> <span class="english">${escape(byDutch.get(n.dutch)?.english ?? "")}</span></li>`,
+          )
+          .join("")}</ul>`;
+  const knew = `<button class="knew" data-to="knew">Knew it <span class="when">${knewWhen(progress, dutch)}</span></button>`;
+  const didNot = `<button class="didnot" data-to="didNot">Did not <span class="when">back tomorrow</span></button>`;
+  return `${place}<h2 class="dutch" lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${cells}${near}${notice}${didNot}${knew}${stop}`;
+}
+
+// The end of a session: the five counts of its answers, or that nothing was due to practise.
+export function doneView({ of, counts }) {
+  if (of === 0) return `<p class="done">Nothing to practise today.</p>`;
+  const rows = [
+    ["Knew it", counts.knew],
+    ["Did not", counts.didNot],
+    ["Back tomorrow", counts.tomorrow],
+    ["Back later", counts.later],
+    ["New words started", counts.started],
+  ];
+  const lines = rows.map(([label, n]) => `<li>${label}: ${countText(n)}</li>`);
+  return `<h2>End of the session</h2><ul class="done">${lines.join("")}</ul>`;
 }
