@@ -3,6 +3,7 @@
 // that on a tree without it each test fails by an assertion and not by an import error that prints
 // an absolute path.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 async function load() {
@@ -83,7 +84,7 @@ test("C01.8: readLinks gives a link of each kind with its six fields, and missin
     "groot,klein,opposite,size,,",
     "werken,de werker,same root,,,",
     'mooi,prachtig,similar,"nice, very",,',
-    "liggen,leggen,easy to confuse,lie or lay,Ik _ op bed.,leggen",
+    "liggen,leggen,easy to confuse,lie or lay,Ik [lig] op bed.,leggen",
   ].join("\n");
   assert.deepEqual(readLinks(text, words), {
     links: [
@@ -102,7 +103,7 @@ test("C01.8: readLinks gives a link of each kind with its six fields, and missin
         to: "leggen",
         kind: "easy to confuse",
         note: "lie or lay",
-        sentence: "Ik _ op bed.",
+        sentence: "Ik [lig] op bed.",
         other: "leggen",
       },
     ],
@@ -148,4 +149,90 @@ test("C01.9: unknown words, an unknown kind, a pair given again and a word linke
       "row 11: 2 cells, the header has 6",
     ],
   });
+});
+
+test("C05.1: readLinks refuses a Sentence without one [form], without its Other, with Other as the form, or on another kind", async () => {
+  const { readLinks } = await load();
+  const words = list(
+    "weten",
+    "kennen",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+  );
+  const text = [
+    "From,To,Kind,Note,Sentence,Other",
+    "kennen,weten,easy to confuse,,Ik [ken] hem.,weet", // row 2: right, kept
+    "a,b,easy to confuse,same,,", // row 3: neither cell, kept
+    "c,d,easy to confuse,,Ik ken hem.,weet", // row 4: no brackets
+    "e,f,easy to confuse,,Ik [ken] [hem].,weet", // row 5: two
+    "g,h,easy to confuse,,Ik [] hem.,weet", // row 6: empty
+    "i,j,easy to confuse,,Ik [ken hem.,weet", // row 7: not closed
+    "k,l,easy to confuse,,Ik [ken] hem.,", // row 8: no Other
+    "m,n,easy to confuse,,,weet", // row 9: no Sentence
+    "o,p,easy to confuse,,Ik [ken] hem.,ken", // row 10: Other is the form
+    "q,r,similar,,Ik [ken] hem.,weet", // row 11: another kind
+    "s,t,easy to confuse,,Ik [ ] hem.,weet", // row 12: blank
+  ].join("\n");
+  assert.deepEqual(readLinks(text, words), {
+    links: [
+      {
+        from: "kennen",
+        to: "weten",
+        kind: "easy to confuse",
+        note: "",
+        sentence: "Ik [ken] hem.",
+        other: "weet",
+      },
+      { from: "a", to: "b", kind: "easy to confuse", note: "same", sentence: "", other: "" },
+    ],
+    problems: [
+      "row 4: Sentence needs one [form]",
+      "row 5: Sentence needs one [form]",
+      "row 6: Sentence needs one [form]",
+      "row 7: Sentence needs one [form]",
+      "row 8: Sentence and Other go together",
+      "row 9: Sentence and Other go together",
+      "row 10: Other is the right form",
+      'row 11: only "easy to confuse" has a Sentence',
+      "row 12: Sentence needs one [form]",
+    ],
+  });
+});
+
+test("C05.2: every easy-to-confuse link of words/links.csv has a Sentence or a Note, and one has a Sentence", async () => {
+  const { readTable } = await import("../app/words.js");
+  const text = readFileSync(new URL("../words/links.csv", import.meta.url), "utf8");
+  const confusing = readTable(
+    text,
+    ["From", "To", "Kind"],
+    ["From", "To", "Kind", "Note", "Sentence", "Other"],
+  )
+    .rows.map((r) => r.cells)
+    .filter((c) => c.Kind === "easy to confuse");
+  const neither = confusing
+    .filter((c) => c.Sentence === "" && c.Note === "")
+    .map((c) => `${c.From} and ${c.To}`);
+  const withSentence = confusing.filter((c) => c.Sentence !== "").length;
+  assert.deepEqual(
+    { neither, someHaveASentence: withSentence > 0 },
+    { neither: [], someHaveASentence: true },
+  );
 });

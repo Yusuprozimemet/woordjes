@@ -1,18 +1,18 @@
 From,To,Kind,Note,Sentence,Other
-weten – wist,kennen – gekend,easy to confuse,fact vs person/place,,
-omdat,doordat,easy to confuse,reason vs cause,,
-toen,als,easy to confuse,one past moment vs if/when,,
+weten – wist,kennen – gekend,easy to confuse,fact vs person/place,Ik [weet] niet hoe laat het is.,ken
+omdat,doordat,easy to confuse,reason vs cause,Ik blijf thuis [omdat] ik wil uitrusten.,doordat
+toen,als,easy to confuse,one past moment vs if/when,Ik was moe [toen] ik gisteren thuiskwam.,als
 tijdens,gedurende,easy to confuse,same meaning; gedurende = formal,,
 beslissen,besluiten,easy to confuse,both 'decide'; besluiten = after thinking,,
 zich herinneren,herinneren aan,easy to confuse,remember vs remind of,,
-zich herinneren,onthouden,easy to confuse,remember vs keep in memory,,
+zich herinneren,onthouden,easy to confuse,remember vs keep in memory,Ik [herinner] me mijn eerste schooldag nog goed.,onthoud
 beseffen,merken,easy to confuse,realize vs notice,,
-realiseren,beseffen,easy to confuse,zich realiseren = beseffen,,
+realiseren,beseffen,easy to confuse,realiseren = make happen; zich realiseren = beseffen,De gemeente wil 500 nieuwe woningen [realiseren].,beseffen
 uitgeven – uitgegeven,besteden aan,easy to confuse,spend money vs spend on,,
-slagen (voor),halen – gehaald,easy to confuse,pass (slagen voor) vs pass (halen),,
-slagen (voor),zakken (voor),easy to confuse,pass vs fail,,
-vertrekken – vertrok,verlaten,easy to confuse,depart vs leave a place/person,,
-druk – drukker,bezig,easy to confuse,busy place vs busy doing,,
+slagen (voor),halen – gehaald,easy to confuse,pass (slagen voor) vs pass (halen),Ik ben [geslaagd] voor mijn examen.,gehaald
+slagen (voor),zakken (voor),easy to confuse,pass vs fail,Ik ben [geslaagd] voor mijn examen en krijg nu mijn diploma.,gezakt
+vertrekken – vertrok,verlaten,easy to confuse,depart vs leave a place/person,De trein [vertrok] om acht uur.,verliet
+druk – drukker,bezig,easy to confuse,busy place vs busy doing,Het is erg [druk] in de stad vandaag.,bezig
 saai,vervelend,easy to confuse,boring vs annoying,,
 raar,vreemd,easy to confuse,weird vs strange/foreign,,
 blij,gelukkig,easy to confuse,glad vs happy/luckily,,
@@ -22,9 +22,9 @@ de samenleving,de maatschappij,easy to confuse,society vs society/company,,
 uitleggen,verklaren,easy to confuse,explain vs explain/declare,,
 steeds,nog steeds,easy to confuse,increasingly vs still,,
 inmiddels,ondertussen,easy to confuse,by now vs meanwhile,,
-de afspraak,de vergadering,easy to confuse,appointment vs meeting,,
+de afspraak,de vergadering,easy to confuse,appointment vs meeting,Ik heb morgen een [afspraak] bij de tandarts.,vergadering
 sommige,enkele,easy to confuse,some vs a few,,
-hoeven,moeten – moest,easy to confuse,need not vs must,,
+hoeven,moeten – moest,easy to confuse,need not vs must,Je [hoeft] morgen niet te werken.,moet
 trouwen,scheiden – gescheiden,opposite,,,
 de vriendin,de vriend,same root,,,
 de oom,de tante,opposite,,,
@@ -70,9 +70,9 @@ stelen,inbreken,similar,,,
 de verblijfsvergunning,de vergunning,same root,,,
 in bezit nemen,in bezit genomen worden door,same root,,,
 voeren,oorlog voeren,same root,,,
-beweren,bewijzen – bewezen,easy to confuse,,,
+beweren,bewijzen – bewezen,easy to confuse,claim vs prove,"Hij [beweert] dat hij onschuldig is, maar hij heeft geen bewijs.",bewijst
 een gesprek voeren,het hebben over,similar,,,
-bepalen,besluiten,easy to confuse,,,
+bepalen,besluiten,easy to confuse,determine vs decide,Het weer [bepaalt] wat we morgen doen.,besluit
 vaststellen,bepalen,similar,,,
 geloven,de waarheid,similar,,,
 besluiten,een beslissing nemen,same root,,,
@@ -87,7 +87,7 @@ het eens zijn met,gelijk hebben,similar,,,
 zich vervelen,vervelend,same root,,,
 geweldig,vreselijk,opposite,,,
 slecht,uitstekend,opposite,,,
-vreemd,gek,easy to confuse,,,
+vreemd,gek,easy to confuse,strange/foreign vs crazy,,
 kwart over acht (8:15),acht uur vijftien (8:15),similar,,,
 half negen (8:30),tien voor half negen (8:20),similar,,,
 's ochtends / 's middags / 's avonds / 's nachts,'s avonds,same root,,,
@@ -103,7 +103,7 @@ zichzelf,zich / zichzelf,same root,,,
 het voordeel,het nadeel,opposite,,,
 de manier,de wijze,similar,,,
 de gelegenheid,de aanleiding,similar,,,
-enige,sommige,easy to confuse,,,
+enige,sommige,easy to confuse,some (an amount) vs some (of a group),Het duurt [enige] tijd.,sommige
 zulke,dergelijk,similar,,,
 ondanks het feit dat,hoewel,similar,,,
 nadat,voordat,opposite,,,
