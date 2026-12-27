@@ -313,10 +313,9 @@ for i in $(seq 1 16); do grep -rq "C01\.$i:" tests || { echo "no test is titled 
   nothing beside it: after `node scripts/site.js /tmp/te/site` (`9 files copied`), the build into
   `/tmp/te/site/dashboard/index.html` left that one file in `dashboard/` (27 Dec 2026, Track E).
 - **Track E departs from the spec's Note on the addresses:** the session that built it may not edit
-  `CLAUDE.md` (the driver's rule), so `CLAUDE.md`'s two lines (110, 279) still name the old address
-  for the dashboard, which the app now takes. **Hand-off** to the maintainer: change both to
-  `https://yusuprozimemet.github.io/woordjes/dashboard/`. The other four places are changed, and
-  `docs/end-to-end.md`'s drawing of the site too.
+  `CLAUDE.md` (the driver's rule), so it left `CLAUDE.md`'s two places as they were, and the driver's
+  reviewer blocked #16 on them. They were changed in #16 by hand, on the maintainer's word. The other
+  four places are changed, and `docs/end-to-end.md`'s drawing of the site too.
 - **Track E's Red today are the tests' own messages,** as Track A's: `app/views.js cannot be loaded:
   ERR_MODULE_NOT_FOUND` for "`app/views.js` does not exist", `scripts/site.js is not there` for "no
   `scripts/site.js`", `dashboard.yml builds to site/index.html` for "it builds to `site/index.html`".
