@@ -1,7 +1,7 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
-import { answerWord, INTERVALS } from "./schedule.js";
+import { answerWord, INTERVALS, session } from "./schedule.js";
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -175,4 +175,42 @@ export function doneView({ of, counts }) {
   ];
   const lines = rows.map(([label, n]) => `<li>${label}: ${countText(n)}</li>`);
   return `<h2>End of the session</h2><ul class="done">${lines.join("")}</ul>`;
+}
+
+// The words that wait today, as a sentence, with the number in digits.
+function waitText(n) {
+  return n === 1 ? "1 card waits." : `${n} cards wait.`;
+}
+
+// The Practise screen: the sentence that says why the saved progress cannot be used, or the number
+// of cards that wait and the button that starts them, at zero too.
+export function practiseView(state, data, day) {
+  if (state.problem) return `<p class="problem">${escape(state.problem)}</p>`;
+  const { newPerDay } = state.progress.settings;
+  const n = session(data, state.progress, day, { newPerDay }).length;
+  return `<p class="wait">${waitText(n)}</p><button class="start" data-to="start">Start</button>`;
+}
+
+// The screen that holds each tab's button: Maps for the maps, a group and a word, Practise for the
+// Practise screen and the end of a session. Only the tab of the screen carries aria-current.
+const tabOf = { maps: "maps", group: "maps", word: "maps", practise: "practise", done: "practise" };
+
+function tabsView(screen) {
+  const current = (tab) => (tabOf[screen] === tab ? ' aria-current="page"' : "");
+  return `<nav class="tabs"><button class="tab" data-to="practise"${current("practise")}>Practise</button><button class="tab" data-to="maps"${current("maps")}>Maps</button></nav>`;
+}
+
+// The body of a screen other than the card.
+function screenView(state, data, day) {
+  if (state.screen === "group") return groupView(state.name, data);
+  if (state.screen === "word") return wordView(state.dutch, data);
+  if (state.screen === "practise") return practiseView(state, data, day);
+  if (state.screen === "done") return doneView(state);
+  return mapsView(data);
+}
+
+// The page: the card alone, or the tabs and the screen the state names.
+export function pageView(state, data, day) {
+  if (state.screen === "card") return cardView(state, data);
+  return tabsView(state.screen) + screenView(state, data, day);
 }

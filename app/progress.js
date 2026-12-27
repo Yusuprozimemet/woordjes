@@ -62,3 +62,11 @@ export function readProgress(text) {
 export function writeProgress(progress) {
   return JSON.stringify({ ...progress, version: 1 });
 }
+
+// The state the page opens on, from the saved text: the Practise screen, with the progress, or
+// with no progress and the sentence that says why it cannot be used.
+export function firstState(text) {
+  const read = readProgress(text);
+  if (read.problem) return { screen: "practise", progress: null, problem: read.problem };
+  return { screen: "practise", progress: read.progress };
+}
