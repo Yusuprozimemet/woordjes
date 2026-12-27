@@ -1,5 +1,5 @@
-// What app/views.js writes for the page (the spec's C03.5, C03.6, C03.8, C03.9 and C03.11): the
-// topics and groups, a group's map, the escaping of both and the actions of their buttons, as
+// What app/views.js writes for the page (the spec's C03.5 to C03.9 and C03.11): the topics and
+// groups, a group's map, a word's map, the escaping of both and the actions of their buttons, as
 // text. Each test loads the module inside itself, so that on a tree without a function the test
 // fails by an assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
@@ -151,6 +151,177 @@ test("C03.6: groupView draws each pair with its kind between two boxes, colours 
     ),
   );
   assert.ok(shown.includes(`<div class="alone">${box("expr", "ding", "thing")}</div>`));
+});
+
+// The words, groups and links of C03.7's views: a hostile word in a group of three, linked as the
+// From of one link and the To of two, one from another group; a word with no link; a word in no
+// group with a link.
+const bad = '<b>"x"&y';
+const badEsc = "&lt;b&gt;&quot;x&quot;&amp;y";
+const wordData = {
+  words: [
+    { ...word(bad, '<u>"e"&q', "Verb"), example: '<i>"v"&w' },
+    word("b", '<s>"bee"&', "Noun"),
+    word("c", "cee", "Adjective"),
+    word("d", "dee", "Adverb"),
+    word("lone", "alone", "Noun"),
+    word("e", "eee", "Noun"),
+    word("f", "eff", "Noun"),
+  ],
+  groups: [
+    { name: '<i>"g"&z', words: [bad, "c", "b"] },
+    { name: "other", words: ["d"] },
+    { name: "solo", words: ["lone", "e"] },
+  ],
+  links: [
+    link(bad, "b", "opposite"),
+    link("c", bad, "same root"),
+    link("b", "c", "similar"),
+    link("d", bad, "easy to confuse"),
+    link("f", "b", "similar"),
+  ],
+};
+
+// The open tags and inner texts of a view's buttons, with the action each carries.
+function buttonsOf(view) {
+  return [...view.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({
+    action: actionOf(m[1]),
+    inner: m[2],
+  }));
+}
+
+test("C03.7: wordView shows the word escaped, its English and example, each Dutch text lang=nl", async () => {
+  const { wordView } = await load("wordView");
+  const shown = wordView(bad, wordData);
+  assert.ok(!shown.includes("<b>"), "the word is not escaped");
+  assert.ok(!shown.includes("<u>"), "the English is not escaped");
+  assert.ok(!shown.includes("<i>"), "the example is not escaped");
+  assert.ok(!shown.includes("<s>"), "a neighbour's English is not escaped");
+  assert.ok(!shown.includes('"x"'), "a quote is not escaped");
+  assert.ok(shown.includes(badEsc), "the word is not shown escaped");
+  assert.ok(
+    shown.includes("&lt;u&gt;&quot;e&quot;&amp;q"),
+    "the word's English is not shown escaped",
+  );
+  assert.equal(count(shown, "&lt;i&gt;&quot;v&quot;&amp;w"), 1, "the example is not shown once");
+  assert.ok(shown.includes('class="word box verb"'), "the word's box has not its category's class");
+  assert.ok(!shown.includes("No linked words."), "the word with links says no linked words");
+  // Each Dutch text is the whole text of a tag of its own, and that tag is marked lang="nl".
+  const dutch = [badEsc, "b", "c", "d", "&lt;i&gt;&quot;v&quot;&amp;w"];
+  const nodes = [...shown.matchAll(/<([a-z0-9]+)([^>]*)>([^<]*)(?=<)/g)].filter((m) =>
+    dutch.includes(m[3]),
+  );
+  assert.equal(nodes.length, 5, "a Dutch text is not a tag of its own");
+  assert.ok(
+    nodes.every((m) => m[2].includes('lang="nl"')),
+    'a Dutch text is not lang="nl"',
+  );
+});
+
+test("C03.7: wordView's neighbours, next and Back are buttons go turns into the word, the next word and the group", async () => {
+  const { wordView } = await load("wordView");
+  const buttons = buttonsOf(wordView(bad, wordData));
+  const from = { screen: "word", dutch: bad };
+  assert.equal(buttons.length, 5, "the view does not have 5 buttons");
+  const neighbours = buttons.filter((b) => b.action.to === "word");
+  assert.deepEqual(
+    neighbours.map((b) => go(from, b.action, wordData)),
+    [
+      { screen: "word", dutch: "b" },
+      { screen: "word", dutch: "c" },
+      { screen: "word", dutch: "d" },
+    ],
+    "the neighbours' buttons do not give b, c and d in that order",
+  );
+  const expected = [
+    ["b", "opposite", "&lt;s&gt;&quot;bee&quot;&amp;"],
+    ["c", "same root", "cee"],
+    ["d", "easy to confuse", "dee"],
+  ];
+  expected.forEach(([dutchText, kind, english], i) => {
+    const inner = neighbours[i].inner;
+    assert.ok(
+      inner.includes(`<span lang="nl">${dutchText}</span>`),
+      `${dutchText}'s button has not its Dutch`,
+    );
+    assert.ok(inner.includes(kind), `${dutchText}'s button has not its kind`);
+    assert.ok(inner.includes(english), `${dutchText}'s button has not its English`);
+  });
+  const nexts = buttons.filter((b) => b.action.to === "next");
+  assert.equal(nexts.length, 1, "the view does not have one next button");
+  assert.deepEqual(
+    go(from, nexts[0].action, wordData),
+    { screen: "word", dutch: "c" },
+    "the next button does not give the group's next word",
+  );
+  const backs = buttons.filter((b) => b.action.to === "back");
+  assert.equal(backs.length, 1, "the view does not have one Back button");
+  assert.equal(backs[0].inner, "Back", "the Back button is not labelled Back");
+  assert.deepEqual(
+    go(from, backs[0].action, wordData),
+    { screen: "group", name: '<i>"g"&z' },
+    "Back does not give the word's group",
+  );
+});
+
+test("C03.7: wordView of a word with no link says so, keeps its next button and writes no empty element", async () => {
+  const { wordView } = await load("wordView");
+  const lone = wordView("lone", wordData);
+  assert.equal(count(lone, "No linked words."), 1, "a word with no link does not say so");
+  const actions = buttonsOf(lone).map((b) => b.action);
+  assert.ok(!actions.some((a) => a.to === "word"), "a word with no link has a neighbour button");
+  const next = actions.filter((a) => a.to === "next");
+  assert.equal(next.length, 1, "a word with no link has no next button");
+  assert.deepEqual(
+    go({ screen: "word", dutch: "lone" }, next[0], wordData),
+    { screen: "word", dutch: "e" },
+    "the next button of a word with no link is not e",
+  );
+  assert.ok(!/<([a-z0-9]+)[^>]*><\/\1>/.test(lone), "an empty element is written");
+});
+
+test("C03.7: wordView of a word in no group has no next button, and of a neighbour's view reads the hostile word back whole", async () => {
+  const { wordView } = await load("wordView");
+  const stray = buttonsOf(wordView("f", wordData)).map((b) => b.action);
+  assert.ok(!stray.some((a) => a.to === "next"), "a word in no group has a next button");
+  const back = stray.filter((a) => a.to === "back");
+  assert.equal(back.length, 1, "a word in no group has no Back button");
+  assert.deepEqual(
+    go({ screen: "word", dutch: "f" }, back[0], wordData),
+    { screen: "maps" },
+    "Back from a word in no group is not the maps",
+  );
+  assert.deepEqual(
+    stray.filter((a) => a.to === "word").map((a) => a.dutch),
+    ["b"],
+    "f's one neighbour is not b",
+  );
+
+  // A neighbour's cells are escaped too, and its data-dutch reads back whole.
+  const fromB = wordView("b", wordData);
+  const words = buttonsOf(fromB)
+    .map((b) => b.action)
+    .filter((a) => a.to === "word");
+  assert.deepEqual(
+    words.map((a) => go({ screen: "word", dutch: "b" }, a, wordData)),
+    [
+      { screen: "word", dutch: bad },
+      { screen: "word", dutch: "c" },
+      { screen: "word", dutch: "f" },
+    ],
+    "b's neighbours do not read back as the hostile word, c and f",
+  );
+  assert.ok(!fromB.includes("<b>") && !fromB.includes("<s>"), "a cell is not escaped");
+  assert.ok(!fromB.includes('"x"'), "a neighbour's quote is not escaped");
+  assert.ok(fromB.includes(badEsc), "the neighbour's Dutch is not shown escaped");
+  assert.ok(
+    fromB.includes("&lt;u&gt;&quot;e&quot;&amp;q"),
+    "the neighbour's English is not shown escaped",
+  );
+  assert.ok(
+    fromB.includes("&lt;s&gt;&quot;bee&quot;&amp;"),
+    "b's own English is not shown escaped",
+  );
 });
 
 test('C03.8: mapsView and groupView escape every cell and mark Dutch text lang="nl"', async () => {
