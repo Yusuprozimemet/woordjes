@@ -148,16 +148,18 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       lines at `0 words`. Red today: no `doneView`.
       Test: `C04.12:`
       Plan: P19 "the end of the session"
-- [ ] C04.13 **new** — With a `problem` from C04.3, `pageView` on the Practise screen shows its
-      sentence and no `Start` button, and its `Maps` tab carries `{ to: "maps" }`, which `act`
-      turns into `{ screen: "maps" }` with the `problem` kept. Red today: no `pageView`.
+- [ ] C04.13 **new** — With text C04.3 refuses, `pageView` on the state `firstState` gives shows the
+      `problem`'s sentence and no button with `data-to="start"`, and its `Maps` tab carries
+      `{ to: "maps" }`, which `act` turns into `{ screen: "maps" }` with the `problem` kept. Red
+      today: no `pageView`.
       Test: `C04.13:`
       Plan: P18 "progress is never dropped silently"
 - [ ] C04.14 **new** — `pageView` gives every screen but a card the tabs `Practise` and `Maps`, the
       open one marked `aria-current="page"` (`Maps` on Day 3's three screens, `Practise` on the
       Practise screen and the end), and a card none; the `Practise` tab carries
-      `{ to: "practise" }`, which `act` turns into `{ screen: "practise" }`. `firstState(null)` is
-      the Practise screen, which shows how many cards wait (`3 cards wait.`, `1 card waits.`,
+      `{ to: "practise" }`, which `act` turns into `{ screen: "practise" }`. `firstState(text)` is
+      the Practise screen for every text, `null`, refused or saved; with a `problem` it shows what
+      C04.13 says; without one it shows how many cards wait (`3 cards wait.`, `1 card waits.`,
       `0 cards wait.`) and a button `Start` with `data-to="start"`, there at 0 too. Red today: no
       `pageView`.
       Test: `C04.14:`
@@ -176,9 +178,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       text stands in an element with `lang="nl"`. Red today: no `cardView`.
       Test: `C04.17:`
       Plan: P04 "a screen is a function from the state to text"
-- [ ] C04.18 **new** — `firstState(text)` with text C04.3 refuses gives the Practise screen with
-      `progress: null` and that `problem`; with text `writeProgress` gave, the Practise screen with
-      that progress. Red today: no `firstState`.
+- [ ] C04.18 **new** — `firstState(text)` with text C04.3 refuses gives a state with
+      `progress: null` and that `problem`; with text `writeProgress` gave, a state with that
+      progress and no `problem`. The screen it opens on is C04.14's, for every text. Red today: no `firstState`.
       Test: `C04.18:`
       Plan: P18 "progress is never dropped silently"
 
@@ -218,9 +220,14 @@ for i in $(seq 1 14) 16 17 18; do grep -rq "C04\.$i:" tests || { echo "no test i
   Days 5 and 6 cite them. Its recheck found the card's running counts, the buttons' `data-to`, a
   `Stop` button, the open tab on the end screen and the 0 case missing; they were added. A second
   recheck added the `null` texts to C04.3 and Day 3's `name` and `dutch` to the action.
-- **Hand-off to Day 5's spec change.** Day 5 opens the page on `Today` and has `Replaces: C04.14`
-  only. C04.13 and C04.18 also name the Practise screen, and C04.14 now holds the count and
-  `Start` too: Day 5 adds `Replaces:` lines for C04.13 and C04.18 and widens C04.14's `was:`.
+- **Day 5's `Today` replaces C04.14 alone.** C05.12 opens the page on `Today` with
+  `Replaces: C04.14`. So C04.14 is the one criterion that names the Practise screen as the first
+  one, for every text; C04.13, C04.16 and C04.18 name `firstState`'s state and the `practise`
+  action, not the first screen, and stay in force after Day 5. This PR widened C05.12's `was:` to
+  the whole of C04.14, the `practise` action left out, since C04.16 keeps it.
+- **Day 5's `Start repeating` and a problem.** C04.13 stays in force on Day 5's Today screen: with
+  a `problem` it shows the sentence and no button with `data-to="start"`. This PR added to C05.10
+  that `Start repeating` is left out when the saved progress cannot be read, citing C04.13.
 - C04.13's and C04.14's `act` halves are true from Track B (C04.16 and the shapes); each criterion
   is red until Track D through `pageView` and `firstState`.
 - A linked word on a card's back is text, not a button: leaving a card for a map would drop the
@@ -238,5 +245,6 @@ for i in $(seq 1 14) 16 17 18; do grep -rq "C04\.$i:" tests || { echo "no test i
 - **Defect** D04.2 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor · Tabs drawn inside Day 3's views would fail C03.7's and C03.11's button counts, and the spec named neither.
 - **Defect** D04.3 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor · C04.13's `act` half, in Track C, was red only until Track B; C04.15's break named a file `main` does not have and could not reach C01.15.
 - **Defect** D04.4 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor · C04.12's `Nothing to practise today.` and C04.7's zeros after an early `stop` gave one state two screens; a card's cells had no escaping criterion; C04.3 refused five texts and named no rule.
-- **Defect** D04.5 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor · The spec change's first fix gave the card no running counts and its buttons no `data-to` or `Stop`, left the end screen's open tab and the 0 count unsaid, and timed By hand to Track C, which has no `main.js`.
-- **Defect** D04.6 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor · The second fix's C04.3 had no `null` text, which a `typeof` check lets through to a throw.
+- **Defect** D04.5 — found: auditor · at: recheck · cause: spec · made: Day 04 · catchable: auditor · The spec change's first fix gave the card no running counts and its buttons no `data-to` or `Stop`, left the end screen's open tab and the 0 count unsaid, and timed By hand to Track C, which has no `main.js`.
+- **Defect** D04.6 — found: auditor · at: recheck · cause: spec · made: Day 04 · catchable: auditor · The second fix's C04.3 had no `null` text, which a `typeof` check lets through to a throw.
+- **Defect** D04.7 — found: driver reviewer · at: spec-change PR · cause: spec · made: Day 04 · catchable: auditor · The spec change made C04.13 and C04.18 name the Practise screen as the first one and left Day 5's `Replaces: C04.14` as their only replacement, so C05.12's `Today` would have contradicted two criteria in force; the fix was deferred to Day 5 instead of made here.
