@@ -123,3 +123,12 @@ test("C01.11: the command prints each problem under its file's name and exits 1"
   assert.equal(noArgument.stdout, "");
   assert.equal(noArgument.stderr, "usage: node app/check-words.js <folder>/words.csv\n");
 });
+
+test("C01.13: the repository's own word files pass the check", () => {
+  const words = fileURLToPath(new URL("../words/words.csv", import.meta.url));
+  assert.ok(existsSync(words), "words/words.csv is not there");
+  const result = runWith([words]);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  assert.match(result.stdout, /^\d+ words, \d+ groups, \d+ links\n$/);
+});
