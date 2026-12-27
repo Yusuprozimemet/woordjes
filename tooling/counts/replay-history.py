@@ -85,9 +85,9 @@ def upgrade(row):
     if row.get("state") == "holds" and (row.get("detail") or "").startswith("teeth unchecked"):
         return dict(row, state=NEVER_BROKEN)
     return row
-# What every check's key reads beside its own files. A change under a folder that is not here measures nothing
-# again: a project adds the folders its code is in (the driver's were "driver", "hooks", "rules", "run-steps.py").
-READS = ["tests", "dashboard", ".gitignore", "pyproject.toml", "requirements.txt"]
+# What every check's key reads beside its own files: a change to anything not here measures nothing again. What the tests read.
+READS = ["tests", "app", "words", "scripts", "icons", "index.html", "sw.js", "manifest.webmanifest", "package.json", "package-lock.json", "eslint.config.js",
+         ".prettierrc.json", ".prettierignore", ".node-version", ".github/workflows", "dashboard", ".gitignore"]
 # The variable a criterion names when its check runs on an installed program and has no replay.
 LIVE = re.compile(r"\b\w*LIVE_CLI\b")
 DAY_BRANCH = re.compile(r"^Merge pull request #\d+ from \S+?/day-(\d{2})/|^Day (\d{2}) ")

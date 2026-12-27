@@ -21,6 +21,10 @@ and GitHub's runs, and pushes pr-times.json as a seventh; when that count fails 
 branch keeps its last one. The re-check job in CI (recheck.yml) pushes replay-history.json to the same branch with --put. Each
 push keeps the files it does not write, and a push rejected because another one landed first is
 built again on the branch as it now stands.
+
+dashboard/config.json names the driver's state folder and its counter (`driver`), so the count reads the sessions
+the driver ran in its container beside the maintainer's own. The container itself holds no session where a count
+looks, so a count started there pushes nothing.
 """
 import argparse
 import atexit
@@ -45,6 +49,7 @@ FOLDER = "docs/dashboard"
 BRANCH = "dashboard-data"
 # Two sessions that end together push together: 4 of the first 13 pushes were rejected that way.
 TRIES = 4
+NO_SESSIONS = 3  # token-usage.py's exit where it finds no transcript of this project
 REJECTED = ("non-fast-forward", "fetch first", "[rejected]", "failed to update ref", "cannot lock ref")
 
 
@@ -124,11 +129,24 @@ def steps_of(data):
         return data
 
 
-def optional(counter, out):
+def optional(counter, out, *more):
     """One of the two counters a project may not have, run; None, and no file, where its script is not there."""
     if not os.path.isfile(counter):
         return None
-    return subprocess.run([sys.executable, counter, "--out", out], capture_output=True)
+    return subprocess.run([sys.executable, counter, "--out", out, *more], capture_output=True)
+
+
+def driver_of(repo):
+    """The state folder of a driver that runs this project, and the driver's own run-log counter, as
+    dashboard/config.json names them (`driver`: state, counter; paths from the project's root). None for each that
+    is not named, or is not on this machine: the driver's container and CI have neither."""
+    try:
+        with open(os.path.join(repo, "dashboard", "config.json"), encoding="utf-8") as f:
+            named = json.load(f).get("driver") or {}
+    except FileNotFoundError:
+        named = {}
+    paths = [os.path.normpath(os.path.join(repo, named[k])) if named.get(k) else None for k in ("state", "counter")]
+    return [p if p and os.path.exists(p) else None for p in paths]
 
 
 def count(repo, counter, driver_counter, pr_counter, parent):
@@ -142,15 +160,23 @@ def count(repo, counter, driver_counter, pr_counter, parent):
             if old is not None:
                 with open(os.path.join(tmp, name), "wb") as f:
                     f.write(old)
-        done = subprocess.run([sys.executable, counter, "--out", os.path.join(tmp, FILES[0])], capture_output=True)
+        state, own_counter = driver_of(repo)
+        more = ["--container", os.path.join(state, "claude", "projects")] if state else []
+        done = subprocess.run([sys.executable, counter, "--out", os.path.join(tmp, FILES[0]), *more], capture_output=True)
+        if done.returncode == NO_SESSIONS:
+            print("publish-counts: no session of this project is on this machine, so nothing is counted")
+            return None
         if done.returncode:
             sys.exit(f"publish-counts: the count failed: {done.stderr.decode('utf-8', 'replace').strip()[-500:]}")
         new = {}
         for name in FILES:
-            with open(os.path.join(tmp, name), "rb") as f:
-                new[name] = f.read()
+            # A counter writes no file for what never happened, such as a new project's first refusal: an empty list.
+            new[name] = b"[]\n"
+            if os.path.exists(os.path.join(tmp, name)):
+                with open(os.path.join(tmp, name), "rb") as f:
+                    new[name] = f.read()
         # The driver's log is read whole each time; a log it cannot read leaves the last count standing.
-        driver = optional(driver_counter, os.path.join(tmp, DRIVER))
+        driver = optional(driver_counter or own_counter or "", os.path.join(tmp, DRIVER), *(["--state", state] if state else []))
         if driver and driver.returncode:
             print(f"publish-counts: the driver count failed: {driver.stderr.decode('utf-8', 'replace').strip()[-300:]}")
         elif os.path.exists(os.path.join(tmp, DRIVER)):
@@ -288,8 +314,8 @@ def main(argv=None):
     ap.add_argument("--counter", default=os.path.join(HERE, os.pardir, os.pardir, "tooling", "token-usage.py"), help="the script that writes the five files")
     ap.add_argument("--no-dispatch", action="store_true", help="push only; do not ask for the page's rebuild")
     ap.add_argument("--detach", action="store_true", help="run in the background and return at once")
-    ap.add_argument("--driver-counter", default=os.path.join(HERE, os.pardir, os.pardir, "tooling", "counts", "driver-runs.py"),
-                    help="the script that writes driver-runs.json from the driver's run log")
+    ap.add_argument("--driver-counter", help="the script that writes driver-runs.json from the driver's run log "
+                                             "(default: the one dashboard/config.json names, `driver`)")
     ap.add_argument("--pr-counter", default=os.path.join(HERE, os.pardir, os.pardir, "tooling", "counts", "pr-times.py"),
                     help="the script that writes pr-times.json, each merged pull request's times")
     ap.add_argument("--put", nargs="+", metavar="FILE", help="push these files to the branch as they are, no count")

@@ -69,6 +69,12 @@ class GeneTest(unittest.TestCase):
             (g["proved_full"], g["untranscribed"]), (1, {"rule": 1, "later": 1, "due": 1})
         )
 
+    def test_a_closed_days_commitment_the_replay_never_ran_is_unchecked_not_unbuilt(self):
+        from spec_drift_view_gene import _class
+
+        self.assertEqual([_class(["unchecked"]), _class(["building"]), _class(["unchecked", "proven"])],
+                         ["unchecked", "unbuilt", "proved"])
+
     def test_uncovered_is_what_is_due_and_named_by_no_criterion_in_force(self):
         g = self.gene()
         self.assertEqual(g["uncovered"], ["P03", "P07"])

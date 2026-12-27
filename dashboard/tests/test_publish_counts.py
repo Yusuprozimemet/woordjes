@@ -148,6 +148,40 @@ class PublishCountsTest(unittest.TestCase):
                          sorted("docs/dashboard/" + n for n in
                                 ("token-usage.json", "refusals.json", "gates.json", "sessions.json", "counted.json")))
 
+    def test_the_driver_the_project_names_gives_its_sessions_and_its_run_log(self):
+        home = os.path.dirname(self.repo)
+        os.makedirs(os.path.join(home, "run", "state"))
+        os.makedirs(os.path.join(self.repo, "dashboard"))
+        with open(os.path.join(self.repo, "dashboard", "config.json"), "w") as f:
+            json.dump({"driver": {"state": "../run/state", "counter": "../driver.py"}}, f)
+        with open(self.counter, "a") as f:
+            f.write("open(p, 'w').write(json.dumps(sys.argv[3:]))\n")
+        with open(self.driver_counter, "w") as f:
+            f.write("import json, sys\nopen(sys.argv[2], 'w').write(json.dumps({'steps': sys.argv[3:]}))\n")
+        p = subprocess.run([sys.executable, SCRIPT, "--repo", self.repo, "--counter", self.counter, "--pr-counter",
+                            self.pr_counter, "--no-dispatch"], capture_output=True, text=True,
+                           env=dict(ENV, COUNT="one", AT="2026-01-03T00:00:00+01:00"))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        state = os.path.normpath(os.path.join(home, "run", "state"))
+        self.assertEqual(json.loads(self.on_branch("sessions.json")),
+                         ["--container", os.path.join(state, "claude", "projects")])
+        self.assertEqual(json.loads(self.on_branch("driver-runs.json"))["steps"], ["--state", state])
+
+    def test_a_machine_with_no_session_of_the_project_pushes_nothing(self):
+        with open(self.counter, "w") as f:
+            f.write("import sys\nsys.exit(3)\n")
+        p = self.run_script("--no-dispatch")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("no session of this project is on this machine", p.stdout)
+        self.assertEqual(git(self.origin, "branch", "--list", "dashboard-data"), "")
+
+    def test_a_project_with_no_refusal_yet_is_counted_with_an_empty_list(self):
+        with open(self.counter, "a") as f:
+            f.write("os.remove(os.path.join(d, 'refusals.json'))\n")
+        p = self.run_script("--no-dispatch")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(self.on_branch("refusals.json")), [])
+
     def test_the_pull_request_times_are_pushed_beside_the_counts_and_start_from_the_last(self):
         p = self.run_script("--no-dispatch")  # nothing counted: no file
         self.assertEqual(p.returncode, 0, p.stderr)
