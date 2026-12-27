@@ -37,8 +37,8 @@ Decided by the maintainer on 26 Dec 2026:
 - **The words come from one file in the repository,** `words/words.csv`, exported from the
   maintainer's word list. To add words the file is replaced in a pull request. Words are never
   added or edited in the app.
-- **Progress is kept on the phone only.** No server, no account, no sync between devices. A
-  downloaded copy put back from the repository (Phase 3) may become the one exception ("Unverified").
+- **Progress is kept on the phone only.** No server, no account, no sync between devices. The
+  one exception is a downloaded copy that the maintainer commits to the repository (Phase 3).
 - **Words are learned by their links** (decided later the same day, see "Course corrections"): word
   maps, and the linked words on the back of a card. The flashcard the user judges, with two buttons, "knew it" and
   "did not", stays the daily practice.
@@ -75,11 +75,14 @@ PR:
   graphs; the kind is also written beside the line. The page draws them itself, without Mermaid.
 - **No pair drill** (decided 27 Dec 2026, Phase 3; Day 5 built one, and Day 8 takes it out). The Pairs
   tab, its drill, its side-by-side screen and the ready pairs on Today go. The links `easy to confuse`
-  stay on the maps and on the back of a card, and `words/links.csv` keeps its columns.
+  stay on the maps and on the back of a card, and `words/links.csv` keeps its columns. The back of a
+  card shows the `Note` of a link beside the linked word (decided 28 Dec 2026), since the screens that
+  showed it go.
 - **The progress is downloaded in the app and put back from the repository** (decided 27 Dec 2026,
   Phase 3). A button on the Today screen downloads the progress as one file. The Backup tab and the
   field that loads a file go. The maintainer puts a downloaded file back from VS Code, not by picking
-  it on the phone; how it reaches the phone is still open ("Unverified").
+  it on the phone. They commit it, and it is public there, as the word list is (decided 28 Dec 2026).
+  When the phone has no progress, the page offers to load the file from the site.
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
@@ -96,7 +99,7 @@ PR:
   `node --test --test-name-pattern {test}`. No browser in CI.
 - **Progress is one JSON value in the browser's `localStorage`,** with a version number in it.
 - **A public repository, published by GitHub Pages.** The word list and its notes are public
-  with it.
+  with it, and so is a progress file committed there (Phase 3).
 - **The Days run on the kit's workflow,** by hand or under agentic-workflow-driver, at the
   level the maintainer sets for each run. The app is small enough for one session; it takes the
   workflow so that the dashboard has a real plan, real specs and real pull requests to draw.
@@ -188,8 +191,8 @@ progress.
 do not use.
 - Day 8, own pace: the session without a daily number; the Pairs tab and its drill taken out; the
   Backup tab replaced by the download button on Today and the way back from the repository; the
-  example sentences on the group map. Progress saved before Day 8 is still read, with every word in
-  its box and on its day.
+  example sentences on the group map; the notes of the links on the back of a card. Progress saved
+  before Day 8 is still read, with every word in its box and on its day.
 - **Done when:** `npm test` passes in CI, with a test that reads progress saved before Day 8; by hand
   on the phone, a session gives new words until Stop, and after the progress is downloaded, the
   site's data cleared and the file put back, the Today screen shows the counts it showed before.
@@ -249,17 +252,11 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 27 Dec 2026, after Day 7. Each is for the week of use, except the
-progress file, which comes before Day 8:
+Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
   the other 113 is recorded.
-- **How a downloaded progress file gets back onto the phone.** The maintainer puts it back from
-  VS Code. A static page cannot be sent a file, so the page has to fetch it from the site, and this
-  repository is public: the progress would be too. The maintainer decides this before Day 8's spec is
-  written. The spec also says what the page offers when the saved progress cannot be read, which today
-  is repaired by loading a backup.
 - **How long a phone's browser keeps a site's saved data,** and whether putting the page on the
   home screen changes it. It was to be checked before Phase 2 and was not. The page opened from the
   home screen may not see progress made in the browser, so it goes on the home screen before the
@@ -272,6 +269,15 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **28 Dec 2026, before Day 8: the progress file may be public, and the links keep their notes.** "Unverified"
+  left open on 27 Dec how a downloaded file gets back to the phone. The maintainer commits it here,
+  on the condition that this is safe. It holds the Dutch words and the pairs practised, with their
+  boxes, days and misses, the day each word was started, the settings and the day it was saved, and
+  no name. On this date only the maintainer can write to the repository,
+  so nobody else's file gets in unless they merge it. A committed file stays in the history after it
+  is deleted. They also keep the short notes, such as "fact vs person/place", on the back of the card.
+  Day 8's spec says what the page offers when the saved progress cannot be read, which today is
+  repaired by loading a backup.
 - **27 Dec 2026, after Day 7: Phase 3, from the maintainer's first use.** The entry below asked for a
   reason from the week of use. The maintainer gave one early: they learn at their own speed, sometimes
   much faster and sometimes slower, never 8 words a day, and see no use for the Pairs and Backup tabs.
