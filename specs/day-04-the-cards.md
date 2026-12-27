@@ -24,7 +24,7 @@ answer.
 | Track | Owner | Work |
 |---|---|---|
 | A | | `app/progress.js`: C04.1–C04.3 |
-| B | | `act`: C04.4–C04.8 |
+| B | | `act`: C04.4–C04.8, C04.16 |
 | C | | the card and the end: C04.9–C04.12, C04.17 |
 | D | | the Practise screen, the tabs, the first state and `main.js`: C04.13, C04.14, C04.18 |
 
