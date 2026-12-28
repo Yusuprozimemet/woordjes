@@ -286,6 +286,15 @@ class SpecFreezeTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("C01.1 freezes driver/a.py (unchanged since <sha>): modified", out)
 
+    def test_a_comment_after_the_paths_is_read_past_and_the_freeze_holds(self):
+        # Day 11's Verify line ended "-- app   # Day 10's close": the apostrophe stopped the script on every pull request.
+        spec = FROZEN_SPEC.format(sha=self.sha).replace("a.py hooks\n", "a.py hooks   # Day 1's close\n")
+        write(self.repo, "specs/day-01-a.md", spec)
+        self.commit("a comment on the Verify line")
+        code, out = self.change("driver/a.py")
+        self.assertEqual(code, 1, out)
+        self.assertIn("C01.1 freezes driver/a.py (unchanged since <sha>): modified", out)
+
     def test_a_file_added_under_a_frozen_directory_fails(self):
         code, out = self.change("hooks/hook_log.py")
         self.assertEqual(code, 1, out)

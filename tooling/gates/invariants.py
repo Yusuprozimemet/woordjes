@@ -96,7 +96,7 @@ def spec_freezes(base, scratch):
         for line in verify.group(1).splitlines() if verify else []:
             if not (m := FREEZE.search(line.strip())):
                 continue
-            sha, paths = m.group(1), shlex.split(m.group(2))
+            sha, paths = m.group(1), shlex.split(m.group(2), comments=True)
             for block in blocks:
                 own = re.match(r"- \[x\] (C\d+\.\d+) \*\*hold\*\*", block)
                 body = "\n".join(l for l in block.splitlines() if not NOTE.match(l))
