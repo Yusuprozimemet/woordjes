@@ -256,8 +256,9 @@ stopped.
      caches in `sw.js`. The specs of Days 4 and 7 are closed and stay as they are.
 
   How it went, 28 Dec 2026: steps 1 and 3 had no progress to carry over, and the committed
-  `progress/progress.json` holds no words. The new address is live with HTTPS enforced. The old
-  addresses of the app and the dashboard each answer 301 to the new one.
+  `progress/progress.json` holds no words, so the check by hand of the downloaded file's words has
+  nothing to compare. The new address is live with HTTPS enforced. The old addresses of the app and
+  the dashboard each answer 301 to the new one.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
