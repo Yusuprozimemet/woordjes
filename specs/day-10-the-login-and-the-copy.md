@@ -191,46 +191,64 @@ With progress that cannot be read, Today is C08.19's and has no login.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C10.1 **hold** — With `main.js` run on a faked page that has no `location`, on one whose origin is
+- [x] C10.1 **hold** — With `main.js` run on a faked page that has no `location`, on one whose origin is
       `https://yusuprozimemet.github.io`, and on one at `https://woordjes.yusup.dev` with no saved login: a
       session of two cards runs to its end, `fetch` was asked for `words/words.csv`, `words/groups.csv`,
       `words/links.csv` and `progress/progress.json` and nothing else, and the storage holds the key
       `woordjes` alone. To break, one each: `save` writes a second key; `show` fetches one more address.
       Test: `C10.1:`
       Plan: N29 "nobody is signed in, a session runs as it did before Phase 4"; N32 "never at an address shared with another site"
-- [ ] C10.2 **hold** — C01.5's test passes with the new code: no file of `app/` but `main.js` reads the
+      Evidence: `grep -c "C10.1:" tests/main.test.js` (#131); `npm test` → `# pass 184`, `# fail 0` on the close's branch: the test passed on `main` before Track A and after each track (#131, #132, #135, #138, #144).
+      broken: save writes a second key (C10.1) → AssertionError [ERR_ASSERTION]: the storage holds the key woordjes alone (#131)
+      broken: show fetches one more address (C10.1) → AssertionError [ERR_ASSERTION]: fetch was asked for the four files and nothing else (#144)
+- [x] C10.2 **hold** — C01.5's test passes with the new code: no file of `app/` but `main.js` reads the
       clock, the page or the storage, or calls `fetch(`. To break: `app/sync.js` calls `fetch(` itself.
       Plan: P03 "No file of `app/` except `main.js` reads the clock, the page or the storage"
-- [ ] C10.3 **hold** — `supabase/progress.sql`, read without its comments and with its white space made
+      Evidence: `grep -c "C01.5:" tests/words.test.js` (Day 1); `npm test` → `# pass 184`, `# fail 0` on the close's branch: the test passed on `main` before Track A and after each track (#131, #132, #135, #138, #144).
+      broken: app/sync.js calls fetch itself (C10.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#131)
+- [x] C10.3 **hold** — `supabase/progress.sql`, read without its comments and with its white space made
       single, is the SQL of "The table", statement by statement. To break, one each: the line that enables
       row level security taken out; `anon` given `select`; the policy's `with check` made `true`.
       Test: `C10.3:`
       Plan: N30 "Each row of the table can be read and written only by the account it belongs to."
-- [ ] C10.4 **new** — The six requests of "The requests" are built by functions of `app/sync.js`, each
+      Evidence: `grep -c "C10.3:" tests/supabase.test.js` (#131); `npm test` → `# pass 184`, `# fail 0` on the close's branch: the test passed on `main` before Track A and after each track (#131, #132, #135, #138, #144).
+      broken: the line that enables row level security taken out (C10.3) → AssertionError [ERR_ASSERTION]: the file is the spec's SQL, statement by statement (#131)
+      broken: anon given select (C10.3) → AssertionError [ERR_ASSERTION]: the file is the spec's SQL, statement by statement (#131)
+      broken: the policy's with check made true (C10.3) → AssertionError [ERR_ASSERTION]: the file is the spec's SQL, statement by statement (#131)
+- [x] C10.4 **new** — The six requests of "The requests" are built by functions of `app/sync.js`, each
       equal in the test to its method, whole URL, headers and parsed body written out there, for an e-mail
       address and a password holding `"`, `&` and `é`. The password is in the body of the sign-in alone.
       Red today: `app/sync.js` gives none of them.
       Test: `C10.4:`
       Plan: N30 "Each row of the table can be read and written only by the account it belongs to."
-- [ ] C10.5 **new** — `app/supabase.js` exports an address that is `https://<letters and digits>.supabase.co`
+      Evidence: `grep -c "C10.4:" tests/sync.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no signInRequest (#132).
+      broken: the next write asks for no row back (C10.4) → AssertionError [ERR_ASSERTION]: nextWriteRequest: headers (#132)
+- [x] C10.5 **new** — `app/supabase.js` exports an address that is `https://<letters and digits>.supabase.co`
       and a key that starts with `sb_publishable_`, and no file of `app/` or `supabase/` holds `sb_secret_`,
       `service_role` or a text that starts `eyJ`. Red today: no `app/supabase.js`.
       Test: `C10.5:`
       Plan: none — `plan.md` lets no secret key into the repository, and no commitment lists it
-- [ ] C10.6 **new** — The copy written for a progress with two words, a pair and changed settings is
+      Evidence: `grep -c "C10.5:" tests/supabase.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/supabase.js does not exist (#132).
+      broken: the key is the secret one (C10.5) → AssertionError [ERR_ASSERTION]: the key is the publishable one (#132)
+      broken: a file of app/ holds service_role (C10.5) → AssertionError [ERR_ASSERTION]: no secret is in app/ or supabase/ (#132)
+- [x] C10.6 **new** — The copy written for a progress with two words, a pair and changed settings is
       `{ version: 2, words }` with those two words and no other field. Read back it gives the same words;
       with `version` 3 it gives `newer`; and `null`, a list, one without `words` and one with a word in box
       9 give `unreadable`. Red today: `app/sync.js` writes no copy.
       Test: `C10.6:`
       Plan: P18 "The saved progress carries a version"; N28 "merges what it holds and replaces nothing"
-- [ ] C10.7 **new** — With an `ask` that plays the table, `exchange` gives `sent` and: with no row, one
+      Evidence: `grep -c "C10.6:" tests/sync.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no copyOf (#132).
+      broken: the copy carries the pairs (C10.6) → AssertionError [ERR_ASSERTION]: the copy is the words and version 2 alone (#132)
+- [x] C10.7 **new** — With an `ask` that plays the table, `exchange` gives `sent` and: with no row, one
       first write of the device's words; with a row holding another word, one next write at that `rev` with
       both words, and both in `words`; with a row holding the same words in another order, a fetch and no
       write; with no row and no words, a fetch and no write; with the `known` of the exchange before and one
       more answer, a next write and no fetch. Red today: no `exchange`.
       Test: `C10.7:`
       Plan: N28 "The first sign-in on a device merges what it holds and replaces nothing."; N27 "An answer is saved on the device first and then sent"
-- [ ] C10.8 **new** — When another device writes between the fetch and the write, for a first write (409)
+      Evidence: `grep -c "C10.7:" tests/exchange.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no exchange (#132).
+      broken: the order of the words counts as a change (C10.7) → AssertionError [ERR_ASSERTION]: the requests asked (#132)
+- [x] C10.8 **new** — When another device writes between the fetch and the write, for a first write (409)
       and for a next write (an empty list), `exchange` fetches again and the row ends with each word's
       newest answer: the other device's later answer to a word stays, and this device's later answer to
       another is in. An older answer sent with an old `known` never replaces a newer one. When every write
@@ -238,19 +256,27 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       end with the same words. Red today: no `exchange`.
       Test: `C10.8:`
       Plan: N31 "an older answer never replaces a newer one there."; N25 "the order of the two makes no difference to the words"
-- [ ] C10.9 **new** — A fetch answered 401 is followed by one refresh, then `keep` with the new tokens, then
+      Evidence: `grep -c "C10.8:" tests/exchange.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no exchange (#132).
+      broken: a lost write ends the exchange (C10.8) → AssertionError [ERR_ASSERTION]: the requests asked (#132)
+- [x] C10.9 **new** — A fetch answered 401 is followed by one refresh, then `keep` with the new tokens, then
       the fetch with the new access token, in that order, and the result is `sent`; the same for a write
       answered 401. A refresh answered 400, 401 or 403 gives `ended`; one answered 500, or not at all,
       gives `unsent`; a second 401 gives `unsent` with no second refresh. Red today: no `exchange`.
       Test: `C10.9:`
       Plan: N27 "one that could not be sent goes with the next answer, or when the page is opened or looked at again."
-- [ ] C10.10 **new** — No answer, 403, 429, 500, a 200 whose body is `null` or `{}`, each for a fetch and for
+      Evidence: `grep -c "C10.9:" tests/exchange.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no exchange (#132).
+      broken: the new login is not kept (C10.9) → AssertionError [ERR_ASSERTION]: the logins kept (#132)
+      broken: a second 401 refreshes again (C10.9) → AssertionError [ERR_ASSERTION]: the requests asked (#132)
+- [x] C10.10 **new** — No answer, 403, 429, 500, a 200 whose body is `null` or `{}`, each for a fetch and for
       a write, and a fetched `[{}]`, give `unsent`; a copy of version 3 gives `newer` and one that cannot be read `unreadable`,
       both with no write. `exchange` never rejects, and the progress handed in, frozen in the test, is
       unchanged. Red today: no `exchange`.
       Test: `C10.10:`
       Plan: N29 "when it is slow, paused or gone"; P18 "progress is never dropped silently"
-- [ ] C10.11 **new** — `takeIn(state, words, save)` merges the words into the state's progress, calls `save`
+      Evidence: `grep -c "C10.10:" tests/exchange.test.js` (#132); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #132: AssertionError [ERR_ASSERTION]: app/sync.js gives no exchange (#132).
+      broken: a row without a revision is taken (C10.10) → AssertionError [ERR_ASSERTION]: fetch answered 200 [{}] (#132)
+      broken: a list of two rows is taken (C10.10) → AssertionError [ERR_ASSERTION]: fetch answered two rows (#132)
+- [x] C10.11 **new** — `takeIn(state, words, save)` merges the words into the state's progress, calls `save`
       once with it and gives the state with it and nothing else changed: on a card, the cards, the place, the
       side and the counts are the same, the device's settings and pairs stay, and the next answer moves
       the box that came in. When nothing changes it gives the state back and never calls `save`; when
@@ -258,7 +284,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       today: no `takeIn`.
       Test: `C10.11:`
       Plan: N28 "merges what it holds and replaces nothing"; P04 "a press is a call of a rule"
-- [ ] C10.12 **new** — `todayView` with `data.login` `out` shows what its row of "Today, exactly" says: a
+      Evidence: `grep -c "C10.11:" tests/take-in.test.js` (#135); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #135: AssertionError [ERR_ASSERTION]: app/sync.js gives no takeIn (#135).
+      broken: a save that answers anything but false is taken as stored (C10.11) → AssertionError [ERR_ASSERTION]: a save that answers undefined: takeIn did not give the state back (#135)
+      broken: takeIn saves when nothing changes (C10.11) → AssertionError [ERR_ASSERTION]: words equal to the device's: takeIn did not give the state back (#135)
+- [x] C10.12 **new** — `todayView` with `data.login` `out` shows what its row of "Today, exactly" says: a
       `form` with `data-to="signIn"`, an `input` of type `email` named `email` with `autocomplete="username"` that
       holds the given address, an `input` of type `password` named `password` with
       `autocomplete="current-password"` and no value, and a submit button `Sign in` with no `data-to`, so that `tap` leaves it alone; each message, escaped,
@@ -267,14 +296,23 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Today has no form.
       Test: `C10.12:`
       Plan: N26 "sign in and sign out on the Today screen, which also says whether everything has been sent"
-- [ ] C10.13 **new** — Today says `Your progress is only on this phone.` only when `data.login` is `null` or
+      Evidence: `grep -c "C10.12:" tests/login-view.test.js` (#135); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #135: AssertionError [ERR_ASSERTION]: with in Today has no Signed in as (#135).
+      broken: the form has another data-to (C10.12) → AssertionError [ERR_ASSERTION]: with a word: Today has no form with data-to="signIn" (#135)
+      broken: the submit button has a data-to (C10.12) → AssertionError [ERR_ASSERTION]: with a word: the submit button has a data-to (#135)
+      broken: the message is not escaped (C10.12) → AssertionError [ERR_ASSERTION]: the message &lt;i&gt;&amp;&quot; is not shown (#135)
+- [x] C10.13 **new** — Today says `Your progress is only on this phone.` only when `data.login` is `null` or
       not given and the progress has a word; it has the button `Download my progress`
       (`data-to="saveBackup"`) whenever the progress has a word, with `null`, `out` and `in` alike. With no
       word, or progress that cannot be read, it has neither. Red today: the sentence stands there with `in`.
       Test: `C10.13:`
       Replaces: C08.18 — was: the sentence stands beside the button whenever the progress has a word
       Plan: N16 "A button on the Today screen downloads the progress as one file."; N26 "says whether everything has been sent"
-- [ ] C10.14 **new** — On the faked page at `https://woordjes.yusup.dev`, with one word on the device and
+      Evidence: `grep -c "C10.13:" tests/offer-view.test.js` (#135); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #135: AssertionError [ERR_ASSERTION]: with in Today still says Your progress is only on this phone. (#135).
+      broken: the sentence stands with a login (C10.13) → AssertionError [ERR_ASSERTION]: with in Today still says Your progress is only on this phone. (#135)
+      broken: the download comes before the login section (C10.13) → AssertionError [ERR_ASSERTION]: the download is not after the sign-in form (#135)
+      broken: the download shows with no word (C10.13) → AssertionError [ERR_ASSERTION]: with no word has Download my progress (#135)
+      broken: Download my progress goes to backup (C10.13) → AssertionError [ERR_ASSERTION]: with a word Today has no Download my progress button (#135)
+- [x] C10.14 **new** — On the faked page at `https://woordjes.yusup.dev`, with one word on the device and
       another in the row, sending the form prevents the browser's own sending, signs in, and ends with both
       words in the storage and in the row, Today counting both and saying `Everything has been sent.`;
       `woordjes-login` holds the four fields of "On the device", and no value of the storage holds the
@@ -285,7 +323,12 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       the page has no form.
       Test: `C10.14:`
       Plan: N28 "The first sign-in on a device merges what it holds and replaces nothing."; N26 "sign in and sign out on the Today screen"
-- [ ] C10.15 **new** — Signed in, a press of `knew` has the answer in the storage when the write is asked
+      Evidence: `grep -c "C10.14:" tests/signing-in.test.js` (#144); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #144: AssertionError [ERR_ASSERTION]: the page has no form: Today offers no signIn (#144).
+      broken: the form lets the browser send it too (C10.14) → AssertionError [ERR_ASSERTION]: the first sending is not prevented (#144)
+      broken: a second sending asks for a second sign-in (C10.14) → AssertionError [ERR_ASSERTION]: the sign-in is not asked once (#144)
+      broken: coming back draws over a login field with text (C10.14) → AssertionError [ERR_ASSERTION]: coming back drew over the field's text (#144)
+      broken: the offer draws over a login field with text (C10.14) → AssertionError [ERR_ASSERTION]: the offer's arrival drew over the field's text (#144)
+- [x] C10.15 **new** — Signed in, a press of `knew` has the answer in the storage when the write is asked
       for. With a `fetch` to Supabase that never answers, the page opens, the next card comes at once and
       the session runs to its end. With one that fails, Today says `Not everything has been sent. …`, also
       after the page is opened again without a connection; the next answer, with the connection back, sends both words, and
@@ -295,33 +338,49 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       still comes. Red today: nothing is sent.
       Test: `C10.15:`
       Plan: N27 "one that could not be sent goes with the next answer, or when the page is opened or looked at again."; N29 "The page never waits for Supabase"; P20 "A press is saved before the next card is shown."
-- [ ] C10.16 **new** — Signed in, opening the page and coming back to it (`visibilitychange`, visible) each
+      Evidence: `grep -c "C10.15:" tests/sending.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: nothing is sent: no request was asked (#138).
+      broken: a press that changes a word asks for no exchange (C10.15) → AssertionError [ERR_ASSERTION]: nothing is sent: no write was asked for (#138)
+- [x] C10.16 **new** — Signed in, opening the page and coming back to it (`visibilitychange`, visible) each
       fetch the row: a word answered on another device is in the storage and in Today's boxes after it.
       Coming back on a card leaves the page's text as it was, and the answer to that card after it keeps the
       word that came in. Coming back while a write is out is followed by a fetch when it is done. Red today:
       nothing is fetched.
       Test: `C10.16:`
       Plan: N27 "when the page is opened or looked at again"; P19 "the day's cards one at a time"
-- [ ] C10.17 **new** — `Sign out` takes `woordjes-login` out of the storage at once, also when the request
+      Evidence: `grep -c "C10.16:" tests/fetching.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: nothing is fetched: no fetch was asked (#138).
+      broken: coming back to the page fetches nothing (C10.16) → AssertionError [ERR_ASSERTION]: nothing is fetched: no fetch was asked after the write (#144)
+- [x] C10.17 **new** — `Sign out` takes `woordjes-login` out of the storage at once, also when the request
       fails or never answers, asks for the sign-out with `scope=local`, shows the form, and leaves the
       progress as it was. A
       result `ended` does the same with its message and asks for no sign-out. Red today: no `Sign out`.
       Test: `C10.17:`
       Plan: N26 "sign in and sign out on the Today screen"
-- [ ] C10.18 **new** — At `https://yusuprozimemet.github.io`, and with no `location`, a storage that holds a
+      Evidence: `grep -c "C10.17:" tests/signing-in.test.js` (#144); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #144: AssertionError [ERR_ASSERTION]: no Sign out: an ended login leaves no form (#144).
+      broken: Sign out leaves the login in the storage (C10.17) → AssertionError [ERR_ASSERTION]: no Sign out: an ended login leaves no form (#144)
+      broken: Sign out asks for no sign-out (C10.17) → AssertionError [ERR_ASSERTION]: the table was not asked for a sign-out once (#144)
+      broken: an ended login stays saved (C10.17) → AssertionError [ERR_ASSERTION]: no Sign out: an ended login leaves no form (#144)
+- [x] C10.18 **new** — At `https://yusuprozimemet.github.io`, and with no `location`, a storage that holds a
       `woordjes-login` leads to no request to another host, Today shows no form and no `Signed in as`, and the
       value stays as it was. At `https://woordjes.yusup.dev` the same storage shows `Signed in as` and fetches.
       Red today: `Signed in as` is nowhere.
       Test: `C10.18:`
       Plan: N32 "The login is used only at `https://woordjes.yusup.dev/`"
-- [ ] C10.19 **new** — In the copy `node scripts/site.js <folder>` makes, every path `index.html` names, every
+      Evidence: `grep -c "C10.18:" tests/fetching.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: Signed in as is nowhere: Today shows no login (#138).
+      broken: the login is used at every address (C10.18) → AssertionError [ERR_ASSERTION]: asked for the four files and nothing else (#138)
+- [x] C10.19 **new** — In the copy `node scripts/site.js <folder>` makes, every path `index.html` names, every
       `import` of `app/` and every `fetch(` of `main.js` is a relative path to a file that is there, except one
       `fetch(request.url`, which must be there once; and every URL the request functions of `app/sync.js`
       build starts with the address of `app/supabase.js`. Red today: `main.js` has no `fetch(request.url`.
       Test: `C10.19:`
       Replaces: C01.15 — was: every `fetch(` of `main.js` names a file of the site
       Plan: P09 "The files in the repository are the files the phone loads."; P10 "one workflow publishes both"
-- [ ] C10.20 **new** — With the test's timer in place of `setTimeout`, signed in with `sent` `false`, and an
+      Evidence: `grep -c "C10.19:" tests/site.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: main.js has no fetch(request.url (#138).
+      broken: main.js imports a file that is not there (C10.19) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#144)
+      broken: main.js imports progress.js by an absolute path (C10.19) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#138)
+      broken: main.js fetches the links from the host's root (C10.19) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#138)
+      broken: site.js leaves out manifest.webmanifest (C10.19) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#138)
+      broken: offer-view.js imports by an absolute path (C10.19) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#138)
+- [x] C10.20 **new** — With the test's timer in place of `setTimeout`, signed in with `sent` `false`, and an
       opening whose `fetch` to Supabase never answers but rejects when it is broken off, as a browser's does: an
       answer given before the 20 seconds asks for nothing; at 20 seconds it is sent without another press,
       and Today, opened after the session, says `Everything has been sent.` With no answer given and no
@@ -329,19 +388,29 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       whose body never comes. Red today: nothing is sent.
       Test: `C10.20:`
       Plan: N29 "when it is slow, paused or gone"
-- [ ] C10.21 **new** — A press while a refresh is out leaves `woordjes-login` with the new tokens and `sent`
+      Evidence: `grep -c "C10.20:" tests/sending.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: nothing is sent: no request was asked (#138).
+      broken: a request is given up after 40 seconds, not 20 (C10.20) → AssertionError [ERR_ASSERTION]: nothing is sent: the row does not hold both words (#138)
+      broken: an answer leaves the timer running (C10.20) → AssertionError [ERR_ASSERTION]: the answer cleared its timer (#138)
+- [x] C10.21 **new** — A press while a refresh is out leaves `woordjes-login` with the new tokens and `sent`
       `false`, and the next exchange uses them. With the login taken out of the storage by another page while
       an exchange is out, nothing puts it back. With another refresh token put there meanwhile, an `ended` leaves
       it, and an answer that waited is sent with it. With a new word saved by another page while an exchange
       is out that also brings a word in, `sent` stays `false`. Red today: `main.js` refreshes nothing.
       Test: `C10.21:`
       Plan: N26 "says whether everything has been sent"; N27 "one that could not be sent goes with the next answer, or when the page is opened or looked at again."
-- [ ] C10.22 **new** — An exchange held back at `Sign out`, whose answer comes after it, and one whose answer comes
+      Evidence: `grep -c "C10.21:" tests/fetching.test.js` (#138); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #138: AssertionError [ERR_ASSERTION]: main.js refreshes nothing: no request was asked (#138).
+      broken: keep stores the new tokens over a login another page saved (C10.21) → AssertionError [ERR_ASSERTION]: main.js refreshes nothing: the row does not hold huis (#138)
+      broken: a word another page saved meanwhile is counted as sent (C10.21) → AssertionError [ERR_ASSERTION]: sent stays false (#144)
+      broken: keep puts back a login another page took out (C10.21) → AssertionError [ERR_ASSERTION]: no login is stored (#144)
+- [x] C10.22 **new** — An exchange held back at `Sign out`, whose answer comes after it, and one whose answer comes
       after a second sign-in, change neither the storage nor Today, and the second sign-in's exchange is asked
       for before that answer. After a sign-out, a sign-in fetches first: a second account, whose row has the
       `rev` the first one's had, keeps every word it held. Red today: there is no `Sign out`.
       Test: `C10.22:`
       Plan: N28 "The first sign-in on a device merges what it holds and replaces nothing."; N26 "sign in and sign out on the Today screen"
+      Evidence: `grep -c "C10.22:" tests/signing-in.test.js` (#144); `npm test` → `# pass 184`, `# fail 0` on the close's branch; seen red first on `main`'s code before #144: AssertionError [ERR_ASSERTION]: there is no Sign out: pressing it leaves woordjes-login (#144).
+      broken: a dropped exchange goes on asking the table (C10.22) → AssertionError [ERR_ASSERTION]: the dropped exchange wrote to the row (#144)
+      broken: Sign out leaves the exchange out undropped (C10.22) → AssertionError [ERR_ASSERTION]: the dropped exchange wrote to the row (#144)
 
 ## Verify
 ```bash
@@ -484,3 +553,100 @@ By hand (the maintainer), after the close. The rest of Phase 4's "Done when" is 
   what waited for a dropped exchange could be read as starting a second one beside the one running.
 - **Defect** D10.24 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: auditor ·
   the Note on a storage that refuses `sent` said the wrong line ends sooner than it does.
+- **Defect** D10.25 — found: track-reviewer · at: Track 0 brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief said `supabase/progress.sql` holds six statements; it and the spec hold five.
+- **Defect** D10.26 — found: track-reviewer · at: Track 0 diff · cause: process · made: Day 10 · catchable: track-reviewer · No C10.1 test read the `location` the faked page installs, so a fake that ignored the origin passed all three; each now checks it.
+- **Defect** D10.27 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief planned all of C10.4–C10.10 in one tree and did not mention the spec's split after C10.6; the whole track would pass 400 lines.
+- **Defect** D10.28 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief's password check (`JSON.stringify(request)` contains `p"w&é`) was false for every request, the sign-in included: the quote is escaped in the body.
+- **Defect** D10.29 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief's one seen-red run over three files with `AssertionError` in `--expect` could not show each test red for the spec's reason.
+- **Defect** D10.30 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief did not list the texts C01.5 and C10.5 refuse in `app/`, comments included.
+- **Defect** D10.31 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · For the second part: `tests/fake-table.js` imported `app/supabase.js` statically, so on `main` every exchange test would fail by an import error; and "every write loses" counted 6 requests where the brief's loop made 7 with no starting row stated.
+- **Defect** D10.32 — found: track-reviewer · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · No break reached C10.5's scan of `app/` and `supabase/`: the key break stopped at the key's own check. A second break now reaches it.
+- **Defect** D10.33 — found: track-reviewer · at: Track A diff · cause: spec · made: Day 10 · catchable: auditor · The spec's split of Track A after C10.6 meets CI's "Track tests seen red", which gives a `track-a` branch all of C10.4–C10.10. CI's run on the first push showed it: C10.7–C10.10 "does not see the change".
+- **Defect** D10.34 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · No C10.8 case had this device's later answer win over an entry the refetched row also held; an exchange that let the row win every shared word would have passed.
+- **Defect** D10.35 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · The second brief left some of C10.7's expected words and `known` unwritten, did not give each C10.9 and C10.10 sub-case a new fake table, and let a request of no known kind vanish into `unsent`.
+- **Defect** D10.36 — found: review · at: Track A diff · cause: implementation · made: Day 10 · catchable: review · `exchange` called without `known` (`undefined`) skipped the fetch and threw on the write; it now takes `known ?? null`.
+- **Defect** D10.37 — found: track-reviewer · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · No test reached a second 401 after a refresh, a row at rev 0 or 1.5 or without `copy`, two rows, a refresh answered without tokens, or a `keep` that throws; C10.7's third case did not assert its words; and the breaks of C10.7–C10.9 all reported the same unnamed deep-equal line. Tests and messages added, breaks recorded again.
+- **Defect** D10.38 — found: track-reviewer · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · The body's counts were wrong: "24 named cases" and "801 lines of tests".
+- **Defect** D10.39 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief built the card state with `act` and no moment, so the device's entries had no `at` and no incoming entry could win the merge: the "later entry" case of C10.11 tested nothing.
+- **Defect** D10.40 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief's seen-red regexes (`form`, `takeIn`) matched the tests' titles, so a test red for another reason would have passed seen-red.
+- **Defect** D10.41 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · C10.12's first test asserted the sentence before the form, so on `main` it would not fail on "Today has no form", the spec's Red today.
+- **Defect** D10.42 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief made "with progress that cannot be read Today shows neither" a test of its own, green on `main`: a `new` test with no red.
+- **Defect** D10.43 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief's run list said "four files" and listed three, and left out `todayView`'s callers `tests/page.test.js` and `tests/new-word-file.test.js` and the existing tests of `app/sync.js`.
+- **Defect** D10.44 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · C10.11's expected words were to be computed with `mergeProgress`, the code under test, not written out.
+- **Defect** D10.45 — found: review · at: Track B diff · cause: process · made: Day 10 · catchable: review · The implementer's seen-red runs, without `--test-reporter=spec`, printed `# duration_ms …` as the report, which shows nothing; run again with the spec reporter, each red for the spec's reason.
+- **Defect** D10.46 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 10 · catchable: track-reviewer · `takeIn`'s `state.problem ||` guard decided nothing `progress == null` did not, so no test saw it; it is gone.
+- **Defect** D10.47 — found: track-reviewer · at: Track B diff · cause: process · made: Day 10 · catchable: track-reviewer · The body's draft said C08.18's breaks were retired before they were, had an empty `Oversized:` line for 441 changed lines, and its "How to run" left out three callers of `todayView`.
+- **Defect** D10.48 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · C10.21's first test checked the stored login with `until` after the release, when every exchange had already run in microtasks and `sent` was `true`: it could not pass on correct code.
+- **Defect** D10.49 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · C10.15's third test read Today's line after `stop`, on the done screen, which has no login section.
+- **Defect** D10.50 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · `keep` moved the exchange's refresh token even when the storage refused the write, so the exchange was then dropped, against "a storage that refuses one of these writes stops nothing".
+- **Defect** D10.51 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief had `ended` take the login out, which is C10.17's (Track D), with no test of this track to see it.
+- **Defect** D10.52 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief named the new line function `lineOf`, already a local function of `app/views.js`, which imports from `app/login-view.js`.
+- **Defect** D10.53 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The expected requests of C10.15's fourth and C10.16's third tests left out the second fetch, of the first press's exchange (the opening's exchange gives `known` null with no row).
+- **Defect** D10.54 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · C10.15's "two answers while a write is out" read the line before the release only, so `sent` turned true between the writes would not fail it; the second write is now held.
+- **Defect** D10.55 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · C10.20's "no answer and no connection" and C10.15's "when sending fails" asserted before the exchange could end, so a wrongly written `sent: true` would pass them; both now settle first.
+- **Defect** D10.56 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · No test reached `keep`'s check of the refresh token or the timer's `clearTimeout`; a C10.21 test and a C10.20 assertion now do.
+- **Defect** D10.57 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · The body's draft claimed the breaks were retired before they were, had no `Oversized:` reason, and its "How to run" left out callers of `main.js`.
+- **Defect** D10.58 — found: track-reviewer · at: Track D brief · cause: spec · made: Day 10 · catchable: auditor · the spec's Red today for C10.17 and C10.22 ("no `Sign out`") is stale: an earlier track already draws the button.
+- **Defect** D10.59 — found: track-reviewer · at: Track D brief · cause: implementation · made: Day 10 · catchable: track-reviewer · `forget` set `running.dropped` with `running` possibly `null`, which would throw on the `ended` path.
+- **Defect** D10.60 — found: track-reviewer · at: Track D brief · cause: implementation · made: Day 10 · catchable: track-reviewer · the brief's line budget left `main.js` over 400 lines (411 as first built).
+- **Defect** D10.61 — found: track-reviewer · at: Track D brief · cause: implementation · made: Day 10 · catchable: track-reviewer · the two tests of "nothing redraws Today" could not go red for the given reason, and the offer test's file gave no offer.
+- **Defect** D10.62 — found: track-reviewer · at: Track D diff · cause: process · made: Day 10 · catchable: track-reviewer · four recorded breaks of Day 10 found lines this track moved, and would no longer apply.
+- **Defect** D10.63 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 10 · catchable: track-reviewer · a dropped exchange still wrote the first account's row after a sign-out.
+- **Defect** D10.64 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 10 · catchable: track-reviewer · a sign-in after another page took the login out waited for the dropped exchange.
+- **Defect** D10.65 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 10 · catchable: track-reviewer · the storage that refuses the login at sign-in, and a dropped exchange's writes, had no test.
+- **Defect** D10.66 — found: review · at: Track D diff · cause: implementation · made: Day 10 · catchable: review · a C10.21 test waited on a dropped exchange asking again, which the fix for D10.62 stops.
+- **Defect** D10.67 — found: driver reviewer · at: Track D PR · cause: process · made: Day 10 · catchable: review · the `Oversized:` line said 28 lines of break manifest and 714 in all; the diff had 18, and its parts made 724.
+- **Defect** D10.68 — found: driver reviewer · at: Track D PR · cause: process · made: Day 10 · catchable: track-reviewer · `app/sheets.js` moved the sheet reading into a file outside the spec's In scope; taken out, and `main.js` made room with what the files In scope can hold.
+- **Defect** D10.69 — found: close · at: close · cause: process · made: Day 10 · catchable: track-reviewer · Track D's PR (#144) gave its eleven Defect lines D10.25 to D10.35, IDs Track 0 (#131) and Track A (#132) already held; they are D10.58 to D10.68 here, and D10.66's text names D10.62 where it named D10.30.
+
+- **The close.** All 22 criteria ticked: 19 `new`, each seen red on `main`'s code before its track, and
+  three `hold`, C10.1 to C10.3, passing on `main` before Track A and after each track. The 47 `broken:`
+  lines were copied by a script from `specs/breaks/day-10.json`, which the tracks wrote with
+  `break.py --record`; each ends with the PR whose merge added its entry as it stands (Track D recorded
+  four of Track C's again, so those end with #144), and `break-lines.py --spec` agrees on all 47. Verify,
+  run on the close's branch after `npm ci`: `npm test` 184 pass, 0 fail; `check-words.js` 636 words, 70
+  groups, 121 links; every `C10.N:` title of the loop found. C10.2's test is C01.5's, from Day 1.
+- **Breaks of earlier criteria** stand in their own Days' manifests: #135 retired C08.18's two in
+  `day-08.json`, and #138 the five that ran `C01.15:` by name (`day-03.json`, `day-04.json`,
+  `day-05.json`, `day-07.json`, `day-08.json`), recorded again against `C10.19:` in `day-10.json`, as the
+  Notes above planned.
+- **By hand: not yet seen.** The six steps under Verify (both devices, the connection off, the last
+  answer wins, the table refusing the publishable key, sign-ups off, an hour-old login) are the
+  maintainer's, after this close, and this unwatched session cannot report them. They are the rest of
+  Phase 4's "Done when" (H10.3).
+- **Departures in the tracks.** #132 split Track A after C10.6 as the spec said, and CI's "Track tests
+  seen red" failed the first push, since it gives a `track-a` branch all of C10.4 to C10.10; the second
+  part went into the same PR (D10.33). #132 and #135 tagged three lines `cause: code` and four `at:
+  Track A second brief` or `second diff`, values not on the list; they are `implementation`, `Track A
+  brief` and `Track A diff` here. #135 chose the login section's classes, which the spec does not name.
+  #138 handled `ended` as `unsent` until Track D. #144 found the Red today of C10.17 and C10.22 ("no
+  `Sign out`") stale, since Track C draws the button (D10.58); its tests go red on the first assertion
+  after the press. #144 wrote `tests/signing-in.test.js`, a file In scope does not name (as #138's two
+  test files were not), changed only the wait of one of #138's C10.21 tests, rewrote five pieces of
+  #138's code in `main.js` shorter to make room, and took out `app/sheets.js` (D10.68). #144 started
+  before the expired-token check was answered, on the maintainer's word (#141, #142); it was answered
+  after, 401 (#146).
+- **Hand-off** H10.2 → the next Day that touches `app/main.js`: what no test of Day 10 reaches. No test has
+  the page choose Today's `newer` or `unreadable` line, so a `sentLine` that ignored the result passes
+  (#138); `keep` with a storage that refuses the new tokens has no test (#138); no break fails without
+  forgetting `known` at a sign-out, or without `if (kept) running = null` in the sign-in (#144); a storage
+  whose `removeItem` throws keeps the login at `Sign out`, a known limit said in the code (#144).
+- **Hand-off** H10.3 → the maintainer: Verify's six steps by hand, on the phone and the computer at
+  `https://woordjes.yusup.dev/`, and in Supabase. Phase 4 is done when they are.
+- **Local checks.** On every track, `pre-push.py --skip-tests` failed "Every service is wired into compose
+  and Prometheus" (H08.3, the kit's; on #144 it passed once PyYAML was installed) and the style check on a
+  CRLF checkout; each passed in CI.
+- **The blind relabel of Phase 4 (Days 9 and 10; Day 9 was not relabelled at its close).** `relabel.py
+  compare`, on all 107 lines: Day 9 stage 36 of 38, cause 29 of 38, made 38 of 38 agree; Day 10 stage 69
+  of 69, cause 47 of 69, made 69 of 69. Decisions:
+  - D10.62 changed to `cause: process`, as the rater read: breaks recorded against lines a track moved
+    are the record around the code, as Day 9's re-recorded breaks were tagged.
+  - D09.16 kept `before_merge`: the clashing IDs were found within the Day, before its close merged, and
+    renumbered at that close; the rater read "after #117" as an escape.
+  - D09.38 kept as the Day tagged it (`found: rehearsal`, the close's own stage): it was caught on the
+    close's draft, which the rater read as before a merge; both readings say the close caught it.
+  - The 30 other lines the rater put under `implementation` where the Days put `process` (D09.13, D09.15,
+    D09.17 to D09.20, D09.23, D09.31, D09.32; D10.25, D10.26, D10.28, D10.30, D10.31, D10.34, D10.35,
+    D10.37, D10.39, D10.41, D10.42, D10.44, D10.48 to D10.56) kept: each is a fault in a brief, a test or
+    its setup, caught before the code merged, which this repository has tagged `process` since Day 1
+    (Days 7 and 8's relabels read them the same way). D10.50 is the brief's design of `keep`, not merged code.
