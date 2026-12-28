@@ -53,18 +53,12 @@ const byLearned = (a, b) => {
   return a.learned < b.learned ? -1 : 1;
 };
 
-// The words of a session on a day: the due words, then as many new words as newPerDay leaves room
-// for. Every word of the word file started that day counts against newPerDay, in any topic; a
-// retired word does not (C06.13). New words come in the groups' order, then the ungrouped ones,
-// oldest learned first.
-export function session(data, progress, day, { newPerDay, topic } = {}) {
+// The words of a session on a day: the due words, then every word not started, in the groups'
+// order, then the ungrouped ones, oldest learned first. No number limits them, and a word answered
+// on the day is not due on it again.
+export function session(data, progress, day, { topic } = {}) {
   const words = topic === undefined ? data.words : data.words.filter((w) => w.topic === topic);
   const due = dueWords(words, progress, day);
-  const inFile = new Set(data.words.map((w) => w.dutch));
-  const started = Object.entries(progress.words ?? {}).filter(
-    ([dutch, s]) => s.started === day && inFile.has(dutch),
-  ).length;
-  const room = Math.max(0, newPerDay - started);
   const fresh = words.filter((w) => !progress.words?.[w.dutch]);
   const groupOrder = data.groups.flatMap((g) => g.words);
   const grouped = fresh
@@ -72,7 +66,7 @@ export function session(data, progress, day, { newPerDay, topic } = {}) {
     .sort((a, b) => groupOrder.indexOf(a.dutch) - groupOrder.indexOf(b.dutch));
   const ungrouped = fresh.filter((w) => !groupOrder.includes(w.dutch)).sort(byLearned);
   const newOnes = [...grouped, ...ungrouped].map((w) => w.dutch);
-  return [...due, ...newOnes.slice(0, room)];
+  return [...due, ...newOnes];
 }
 
 // One key for the two words of a link, the same both ways round. JSON of the sorted pair, so
@@ -176,7 +170,7 @@ const NOT_SAVED = "Not saved. The phone refused to store it.";
 const PRESSES = ["start", "turn", "knew", "didNot", "stop", "compare", "choose", "nextPair"];
 
 // Today's presses, the topic and the settings: a problem leaves them out too.
-const TODAY_PRESSES = ["chooseTopic", "setNewPerDay", "setFront"];
+const TODAY_PRESSES = ["chooseTopic", "setFront"];
 
 // The counts of a session that has answered nothing yet. A new object each time, so that no
 // session shares a count with another.
@@ -195,7 +189,7 @@ function carry(state, next) {
 function begin(state, data, day) {
   const { progress } = state;
   const topic = state.topic || undefined;
-  const cards = session(data, progress, day, { newPerDay: progress.settings.newPerDay, topic });
+  const cards = session(data, progress, day, { topic });
   if (cards.length === 0) return { screen: "done", of: 0, counts: zeroCounts(), progress };
   const counts = zeroCounts();
   const due = cards.filter((dutch) => progress.words?.[dutch]).length;
@@ -294,14 +288,6 @@ function setting(state, key, value, save) {
   return { ...state, message: "", progress: next };
 }
 
-// The new words a day: a whole number from 0 to 50, as typed. Anything else is refused, unsaved.
-function setNewPerDay(state, text, save) {
-  if (!/^\d+$/.test(text) || Number(text) > 50) {
-    return { ...state, message: "Give a whole number from 0 to 50." };
-  }
-  return setting(state, "newPerDay", Number(text), save);
-}
-
 // The side of the card the words show first: English or Dutch. Any other value gives the state back.
 function setFront(state, front, save) {
   if (front !== "English" && front !== "Dutch") return state;
@@ -332,7 +318,7 @@ function replace(state, save) {
 
 // The screen after one tap. A press saves through `save`, which answers true when the progress
 // is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
-// `chooseTopic`, `setNewPerDay` and `setFront` are Today's. `backup`, `pickBackup`, `keep` and
+// `chooseTopic` and `setFront` are Today's. `backup`, `pickBackup`, `keep` and
 // `replace` are the Backup screen's, and `words` and `search` the Words screen's, which a problem
 // does not leave out. The day is passed in: this function reads no clock.
 export function act(state, action, data, day, save) {
@@ -348,7 +334,6 @@ export function act(state, action, data, day, save) {
   if (action.to === "keep") return keep(state);
   if (action.to === "replace") return replace(state, save);
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
-  if (action.to === "setNewPerDay") return setNewPerDay(state, action.value, save);
   if (action.to === "setFront") return setFront(state, action.front, save);
   if (action.to === "start") return begin(state, data, day);
   if (action.to === "turn") return state.screen === "card" ? { ...state, side: "back" } : state;

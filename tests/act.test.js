@@ -53,7 +53,7 @@ function answerNamed(mod, state, dutch, knew, data, day, save) {
   return mod.act(back, { to: knew ? "knew" : "didNot" }, data, day, save);
 }
 
-test("C04.4: start deals the day's cards up to newPerDay, turn shows the back, a front press changes nothing", async () => {
+test("C04.4: start deals the day's cards with every new word, turn shows the back, a front press changes nothing", async () => {
   const mod = await load();
   const { act, session } = mod;
   const data = deepFreeze({ words: [word("a"), word("b"), word("c")], groups: [], links: [] });
@@ -71,7 +71,7 @@ test("C04.4: start deals the day's cards up to newPerDay, turn shows the back, a
     started,
     {
       screen: "card",
-      cards: ["a", "b"],
+      cards: ["a", "b", "c"],
       due: 0,
       at: 0,
       side: "front",
@@ -79,13 +79,9 @@ test("C04.4: start deals the day's cards up to newPerDay, turn shows the back, a
       counts: zeros,
       progress,
     },
-    "start deals two new cards with the front up",
+    "start deals three new cards with the front up",
   );
-  assert.deepEqual(
-    started.cards,
-    session(data, progress, day, { newPerDay: 2 }),
-    "start deals the session's cards",
-  );
+  assert.deepEqual(started.cards, session(data, progress, day), "start deals the session's cards");
   assert.equal(calls.length, 0, "start saves nothing");
   const front = deepFreeze(started);
   const back = act(front, { to: "turn" }, data, day, save);
@@ -221,11 +217,7 @@ test("C04.7: the last answer ends the session, with the counts and the progress 
   const started = deepFreeze(
     act(deepFreeze({ screen: "practise", progress }), { to: "start" }, data, day, save),
   );
-  assert.deepEqual(
-    started.cards,
-    session(data, progress, day, { newPerDay: 8 }),
-    "start deals the session's cards",
-  );
+  assert.deepEqual(started.cards, session(data, progress, day), "start deals the session's cards");
   assert.deepEqual(started.cards, ["b", "c", "a", "d"], "due words come first, then the new ones");
   let state = started;
   for (const [dutch, knew] of [

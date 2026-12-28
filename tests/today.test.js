@@ -1,4 +1,4 @@
-// C08.6 and C05.8 to C05.9: what Today counts, the topic it narrows to and the settings it saves. Each test
+// C08.6, C08.9 and C08.11: what Today counts, the topic it narrows to and the settings it saves. Each test
 // loads its module inside itself, so a missing function fails by an assertion, not an import error.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -11,7 +11,6 @@ async function load() {
 
 const DAY = "2027-03-01";
 const NOT_SAVED = "Not saved. The phone refused to store it.";
-const NOT_A_NUMBER = "Give a whole number from 0 to 50.";
 
 function fakeSave(answer) {
   const calls = [];
@@ -112,7 +111,7 @@ const withNewPerDay = (newPerDay) => ({
   settings: { ...progress.settings, newPerDay },
 });
 const withFront = (front) => ({ ...progress, settings: { ...progress.settings, front } });
-const card = (cards, due) => ({
+const card = (cards, due, from = progress) => ({
   screen: "card",
   cards,
   due,
@@ -120,7 +119,7 @@ const card = (cards, due) => ({
   side: "front",
   message: "",
   counts: { knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 },
-  progress,
+  progress: from,
 });
 
 test("C08.6: today counts the words to repeat, the words started that day, the boxes, those not started and the next group", async () => {
@@ -154,49 +153,60 @@ test("C08.6: today counts the words to repeat, the words started that day, the b
   );
 });
 
-test("C05.8: chooseTopic narrows Today's counts to the topic, and the empty topic undoes it", async () => {
+test("C08.9: chooseTopic narrows Today's counts to the topic, and the empty topic undoes it", async () => {
   const { act, today } = await load();
   const { save, calls } = fakeSave(true);
-  const werk = act(today0, { to: "chooseTopic", topic: "Werk" }, data, DAY, save);
+  const one = deepFreeze(withNewPerDay(1));
+  const state = deepFreeze({ screen: "today", topic: "", message: "", progress: one });
+  const werk = act(state, { to: "chooseTopic", topic: "Werk" }, data, DAY, save);
   assert.deepEqual(
     werk,
-    { screen: "today", topic: "Werk", message: "", progress },
+    { screen: "today", topic: "Werk", message: "", progress: one },
     "chooseTopic narrows Today to Werk",
   );
+  assert.equal(werk.progress, one, "chooseTopic keeps the progress: the choice is not saved");
   assert.deepEqual(today(data, werk.progress, DAY, werk.topic), WERK, "today counts Werk's words");
-  const huis = act(today0, { to: "chooseTopic", topic: "Huis" }, data, DAY, save);
+  const huis = act(state, { to: "chooseTopic", topic: "Huis" }, data, DAY, save);
+  assert.equal(huis.progress, one, "chooseTopic Huis keeps the progress");
   assert.deepEqual(today(data, huis.progress, DAY, huis.topic), HUIS, "today counts Huis's words");
   const undone = act(werk, { to: "chooseTopic", topic: "" }, data, DAY, save);
-  assert.deepEqual(undone, today0, 'chooseTopic "" undoes the topic');
+  assert.deepEqual(undone, state, 'chooseTopic "" undoes the topic');
+  assert.deepEqual(
+    today(data, undone.progress, DAY, undone.topic),
+    ALL,
+    'today with the topic "" counts every topic',
+  );
   assert.equal(calls.length, 0, "chooseTopic saves nothing");
 });
 
-test("C05.8: start after chooseTopic deals the topic's words, and the empty topic every word", async () => {
+test("C08.9: start after chooseTopic deals the topic's words, and the empty topic every word", async () => {
   const { act } = await load();
   const { save, calls } = fakeSave(true);
-  const werk = act(today0, { to: "chooseTopic", topic: "Werk" }, data, DAY, save);
-  const huis = act(today0, { to: "chooseTopic", topic: "Huis" }, data, DAY, save);
+  const one = deepFreeze(withNewPerDay(1));
+  const state = deepFreeze({ screen: "today", topic: "", message: "", progress: one });
+  const werk = act(state, { to: "chooseTopic", topic: "Werk" }, data, DAY, save);
+  const huis = act(state, { to: "chooseTopic", topic: "Huis" }, data, DAY, save);
   const every = act(werk, { to: "chooseTopic", topic: "" }, data, DAY, save);
   const start = { to: "start" };
   assert.deepEqual(
     act(werk, start, data, DAY, save),
-    card(["e", "f"], 1),
-    "start after chooseTopic Werk deals Werk's words",
+    card(["e", "f"], 1, one),
+    "start after chooseTopic Werk deals every new word of the topic",
   );
   assert.deepEqual(
     act(huis, start, data, DAY, save),
-    card(["a", "c"], 1),
-    "start after chooseTopic Huis deals Huis's words",
+    card(["a", "c", "d", "g"], 1, one),
+    "start after chooseTopic Huis deals every new word of the topic",
   );
   assert.deepEqual(
     act(every, start, data, DAY, save),
-    card(["a", "e", "c"], 2),
-    'start after chooseTopic "" deals every word',
+    card(["a", "e", "c", "d", "f", "g"], 2, one),
+    'start after chooseTopic "" deals every new word of every topic',
   );
   assert.equal(calls.length, 0, "start after chooseTopic saves nothing");
 });
 
-test("C05.8: chooseTopic with a problem gives the state back, and saves nothing", async () => {
+test("C08.9: chooseTopic with a problem gives the state back, and saves nothing", async () => {
   const { act } = await load();
   const { save, calls } = fakeSave(true);
   const result = act(PROBLEM, { to: "chooseTopic", topic: "Werk" }, data, DAY, save);
@@ -204,54 +214,7 @@ test("C05.8: chooseTopic with a problem gives the state back, and saves nothing"
   assert.equal(calls.length, 0, "chooseTopic with a problem saves nothing");
 });
 
-test("C05.9: setNewPerDay saves a whole number from 0 to 50 as the new words a day", async () => {
-  const { act } = await load();
-  for (const value of ["12", "0", "50"]) {
-    const { save, calls } = fakeSave(true);
-    const result = act(today0, { to: "setNewPerDay", value }, data, DAY, save);
-    const next = withNewPerDay(Number(value));
-    assert.deepEqual(calls, [next], `setNewPerDay ${value} saves the number`);
-    assert.deepEqual(
-      result,
-      { ...today0, progress: next },
-      `setNewPerDay ${value} gives the saved progress`,
-    );
-  }
-});
-
-test("C05.9: setNewPerDay refuses what is not a whole number from 0 to 50, and saves nothing", async () => {
-  const { act } = await load();
-  for (const value of ["-1", "51", "2.5", "", "abc"]) {
-    const { save, calls } = fakeSave(true);
-    const result = act(today0, { to: "setNewPerDay", value }, data, DAY, save);
-    assert.deepEqual(
-      result,
-      { ...today0, message: NOT_A_NUMBER },
-      `setNewPerDay "${value}" gives the message`,
-    );
-    assert.equal(calls.length, 0, `setNewPerDay "${value}" saves nothing`);
-  }
-});
-
-test("C05.9: a saved setting clears the message and keeps the topic", async () => {
-  const { act } = await load();
-  const { save } = fakeSave(true);
-  const state = { ...today0, topic: "Werk", message: NOT_A_NUMBER };
-  const perDay = act(state, { to: "setNewPerDay", value: "5" }, data, DAY, save);
-  assert.deepEqual(
-    perDay,
-    { ...state, message: "", progress: withNewPerDay(5) },
-    "setNewPerDay 5 clears the message and keeps the topic",
-  );
-  const front = act(state, { to: "setFront", front: "Dutch" }, data, DAY, save);
-  assert.deepEqual(
-    front,
-    { ...state, message: "", progress: withFront("Dutch") },
-    "setFront Dutch clears the message",
-  );
-});
-
-test("C05.9: setFront saves English or Dutch as the front, and another front gives the state back", async () => {
+test("C08.11: setFront Dutch and English each save once, and another front gives the state back", async () => {
   const { act } = await load();
   for (const front of ["Dutch", "English"]) {
     const { save, calls } = fakeSave(true);
@@ -269,38 +232,60 @@ test("C05.9: setFront saves English or Dutch as the front, and another front giv
   assert.equal(calls.length, 0, "setFront Klingon saves nothing");
 });
 
-test("C05.9: a setting the phone does not store gives the not-saved message, progress unchanged", async () => {
+test("C08.11: a saved setFront clears the message and keeps the topic", async () => {
   const { act } = await load();
-  const presses = [
-    { to: "setNewPerDay", value: "5" },
-    { to: "setFront", front: "Dutch" },
-  ];
+  const { save } = fakeSave(true);
+  const state = { ...today0, topic: "Werk", message: NOT_SAVED };
+  const front = act(state, { to: "setFront", front: "Dutch" }, data, DAY, save);
+  assert.deepEqual(
+    front,
+    { ...state, message: "", progress: withFront("Dutch") },
+    "setFront Dutch clears the message and keeps the topic",
+  );
+});
+
+test("C08.11: a setFront the phone does not store gives the not-saved message, progress unchanged", async () => {
+  const { act } = await load();
   for (const answer of [false, undefined, new Error("disk full")]) {
-    for (const action of presses) {
-      const { save, calls } = fakeSave(answer);
-      const result = act(today0, action, data, DAY, save);
-      assert.deepEqual(
-        result,
-        { ...today0, message: NOT_SAVED },
-        `${action.to} not stored gives the message`,
-      );
-      assert.equal(calls.length, 1, `${action.to} not stored is saved once`);
-    }
+    const { save, calls } = fakeSave(answer);
+    const result = act(today0, { to: "setFront", front: "Dutch" }, data, DAY, save);
+    assert.deepEqual(
+      result,
+      { ...today0, message: NOT_SAVED },
+      "setFront not stored gives the message",
+    );
+    assert.equal(calls.length, 1, "setFront not stored is saved once");
   }
 });
 
-test("C05.9: a setting with a problem gives the state back, and saves nothing", async () => {
+test("C08.11: setFront with a problem gives the state back, and saves nothing", async () => {
   const { act } = await load();
   const { save, calls } = fakeSave(true);
-  let perDay;
   let front;
-  assert.doesNotThrow(() => {
-    perDay = act(PROBLEM, { to: "setNewPerDay", value: "5" }, data, DAY, save);
-  }, "setNewPerDay with a problem does not throw");
-  assert.equal(perDay, PROBLEM, "setNewPerDay with a problem gives the state back");
   assert.doesNotThrow(() => {
     front = act(PROBLEM, { to: "setFront", front: "Dutch" }, data, DAY, save);
   }, "setFront with a problem does not throw");
   assert.equal(front, PROBLEM, "setFront with a problem gives the state back");
-  assert.equal(calls.length, 0, "a setting with a problem saves nothing");
+  assert.equal(calls.length, 0, "setFront with a problem saves nothing");
+});
+
+test("C08.11: a press of setNewPerDay is no action: it saves nothing and gives the state back", async () => {
+  const { act } = await load();
+  for (const value of ["5", "0", "12", "abc"]) {
+    const { save, calls } = fakeSave(true);
+    const result = act(today0, { to: "setNewPerDay", value }, data, DAY, save);
+    assert.deepEqual(result, today0, `setNewPerDay ${value} gives the state back`);
+    assert.equal(calls.length, 0, `setNewPerDay ${value} saves nothing`);
+    const problem = act(PROBLEM, { to: "setNewPerDay", value }, data, DAY, save);
+    assert.deepEqual(problem, PROBLEM, `setNewPerDay ${value} gives the state back with a problem`);
+    assert.equal(calls.length, 0, `setNewPerDay ${value} saves nothing with a problem`);
+  }
+});
+
+test("C08.11: Today holds no new-words-a-day input", async () => {
+  const { todayView } = await import("../app/views.js");
+  assert.equal(typeof todayView, "function", "no todayView");
+  const view = todayView(today0, data, DAY);
+  assert.equal(view.includes("New words a day"), false, "Today names no new words a day");
+  assert.equal(view.includes("setNewPerDay"), false, "Today has no setNewPerDay press");
 });

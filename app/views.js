@@ -294,21 +294,11 @@ export function todayView(state, data, day) {
       : `<section class="panel"><p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.notStarted} not started</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button></section>`;
   const boxes = `<ul class="boxes">${t.boxes.map((n, i) => `<li>Box ${i + 1}: ${n}</li>`).join("")}</ul>`;
   const notStarted = `<p class="not-started">${plural(t.notStarted, "word", "words")} not started</p>`;
-  const perDay = `<label class="per-day">New words a day <input type="text" inputmode="numeric" data-to="setNewPerDay" value="${progress.settings.newPerDay}"></label>`;
   const front = progress.settings.front;
   const frontButton = (side) =>
     `<button class="front" data-to="setFront" data-front="${side}" aria-pressed="${front === side}">${side}</button>`;
   const setting = `<p class="front">Card front ${frontButton("English")}${frontButton("Dutch")}</p>`;
-  return [
-    shown,
-    topicList,
-    sign(due + started + start),
-    next,
-    boxes,
-    notStarted,
-    perDay,
-    setting,
-  ].join("");
+  return [shown, topicList, sign(due + started + start), next, boxes, notStarted, setting].join("");
 }
 
 // The screen that holds each tab's button: Today for the Today screen and the end of a session,

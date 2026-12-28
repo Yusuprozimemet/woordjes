@@ -220,16 +220,6 @@ test("C08.7: Today names each count, starts, opens the next group, and holds the
       `${where}topics`,
     );
 
-    const input = view.match(/<input[^>]*>/);
-    assert.ok(input, `${where}no input`);
-    for (const part of [
-      'type="text"',
-      'inputmode="numeric"',
-      'data-to="setNewPerDay"',
-      'value="8"',
-    ]) {
-      assert.ok(input[0].includes(part), `${where}input has no ${part}`);
-    }
     const english = openTag(view, "English");
     assert.equal(attr(english, "data-to"), "setFront", `${where}setFront`);
     assert.equal(attr(english, "data-front"), "English", `${where}English`);
