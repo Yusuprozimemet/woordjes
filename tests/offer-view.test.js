@@ -1,5 +1,5 @@
 // Today with the offer of the committed progress, the download of what is saved and the restart
-// (the spec's C08.17 to C08.19). Each test loads its modules inside itself, so that a missing
+// (the spec's C08.17 to C08.19, and C10.13). Each test loads its modules inside itself, so that a missing
 // function fails by an assertion and not by an import error (as tests/offer.test.js does).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -109,7 +109,7 @@ test("C08.17: with an offer and no words Today shows the offer before Start repe
   }
 });
 
-test("C08.18: Today says the progress is only on this phone, with Download my progress, once a word is started", async () => {
+test("C10.13: Today says the progress is only on this phone only without a login, and has Download my progress whenever a word is started", async () => {
   const { todayView } = await import("../app/views.js");
   const { firstState } = await import("../app/progress.js");
   const withOffer = { ...data, offer: two };
@@ -128,6 +128,53 @@ test("C08.18: Today says the progress is only on this phone, with Download my pr
   for (const [label, state] of neither) {
     const page = todayView(state, withOffer, DAY);
     assert.ok(!page.includes("Your progress is only on this phone."), `${label} has the sentence`);
+    assert.ok(!BUTTON.test(page), `${label} has Download my progress`);
+  }
+
+  const SENTENCE = "Your progress is only on this phone.";
+  const IN = { state: "in", email: "a@x.nl", line: "Everything has been sent." };
+  const OUT = { state: "out", email: "a@x.nl", message: null };
+  const nulled = todayView(todayState(held()), { ...data, login: null }, DAY);
+  assert.ok(nulled.includes(SENTENCE), "with a word and login null Today has no sentence");
+  assert.ok(BUTTON.test(nulled), "with a word and login null Today has no Download my progress");
+
+  const signedIn = todayView(todayState(held()), { ...data, login: IN }, DAY);
+  assert.ok(BUTTON.test(signedIn), "with a word and in Today has no Download my progress");
+  assert.ok(
+    !signedIn.includes(SENTENCE),
+    "with in Today still says Your progress is only on this phone.",
+  );
+
+  const signedOut = todayView(todayState(held()), { ...data, login: OUT }, DAY);
+  assert.ok(BUTTON.test(signedOut), "with a word and out Today has no Download my progress");
+  assert.ok(
+    !signedOut.includes(SENTENCE),
+    "with out Today still says Your progress is only on this phone.",
+  );
+  const signIn = signedOut.indexOf('data-to="signIn"');
+  assert.notEqual(signIn, -1, "with out Today has no sign-in form");
+  assert.ok(
+    signedOut.indexOf('data-to="saveBackup"') > signIn,
+    "the download is not after the sign-in form",
+  );
+  const signOut = signedIn.indexOf('data-to="signOut"');
+  assert.notEqual(signOut, -1, "with in Today has no Sign out button");
+  assert.ok(
+    signedIn.indexOf('data-to="saveBackup"') > signOut,
+    "the download is not after Sign out",
+  );
+
+  for (const [label, state] of [
+    ["with no word and out", todayState(blank())],
+    ["with no word and in", todayState(blank())],
+    ["with an unreadable progress and out", firstState("not json")],
+    ["with an unreadable progress and in", firstState("not json")],
+    ["with a newer progress and out", firstState('{"version":3}')],
+    ["with a newer progress and in", firstState('{"version":3}')],
+  ]) {
+    const login = label.endsWith("out") ? OUT : IN;
+    const page = todayView(state, { ...data, login }, DAY);
+    assert.ok(!page.includes(SENTENCE), `${label} has the sentence`);
     assert.ok(!BUTTON.test(page), `${label} has Download my progress`);
   }
 });

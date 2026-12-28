@@ -4,6 +4,7 @@ import { groupMap, neighbours, topicsOf } from "./links.js";
 import { answerWord, INTERVALS, today } from "./schedule.js";
 import { wordsView } from "./words-view.js";
 import { offerView, unreadableView } from "./offer-view.js";
+import { loginView } from "./login-view.js";
 export { wordsView };
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
@@ -211,8 +212,9 @@ function plural(n, one, many) {
 }
 
 // The Today screen: the message, the offer of the committed progress when there is no word, the
-// topics, the counts with their names, the start, the next group, the boxes, the settings and, once
-// a word is started, the download of the progress; or, with a problem, what unreadableView draws.
+// topics, the counts with their names, the start, the next group, the boxes, the settings, the login
+// section (loginView, or with no login the sentence that the progress is only on this phone), and,
+// once a word is started, the download of the progress; or, with a problem, what unreadableView draws.
 export function todayView(state, data, day) {
   const { problem, progress, topic, message } = state;
   if (problem) return unreadableView(state, data);
@@ -242,9 +244,16 @@ export function todayView(state, data, day) {
   const frontButton = (side) =>
     `<button class="front" data-to="setFront" data-front="${side}" aria-pressed="${front === side}">${side}</button>`;
   const setting = `<p class="front">Card front ${frontButton("English")}${frontButton("Dutch")}</p>`;
-  const backup = hasWord
-    ? `<p class="only-here">Your progress is only on this phone.</p><button class="save-backup" data-to="saveBackup">Download my progress</button>`
+  const login = data.login ?? null;
+  const only =
+    login === null && hasWord
+      ? `<p class="only-here">Your progress is only on this phone.</p>`
+      : "";
+  const section = login === null ? "" : loginView(login);
+  const download = hasWord
+    ? `<button class="save-backup" data-to="saveBackup">Download my progress</button>`
     : "";
+  const backup = only + section + download;
   return [
     shown,
     offer,
