@@ -1,6 +1,7 @@
-// The service worker the page registers (the spec's C07.1 to C07.6). The sw.js tested is the one
-// scripts/site.js writes into a new temporary folder, never the repository's. It runs in Node's
-// vm with fakes for the caches, the network and the worker's events: no browser and no network.
+// The service worker the page registers (the spec's C07.2 to C07.6, and C08.14, which replaced
+// C07.1). The sw.js tested is the one scripts/site.js writes into a new temporary folder, never the
+// repository's. It runs in Node's vm with fakes for the caches, the network and the worker's events:
+// no browser and no network.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { afterEach, test } from "node:test";
+import { readBackup } from "../app/progress.js";
 
 const script = fileURLToPath(new URL("../scripts/site.js", import.meta.url));
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -131,21 +133,37 @@ function filesIn(folder, prefix = "") {
     .sort();
 }
 
-test("C07.1: site.js writes the version and the list of files into sw.js", async () => {
+test("C08.14: progress/ holds progress.json alone, and site.js publishes it outside sw.js's list", async () => {
+  const kept = join(repo, "progress");
+  assert.ok(existsSync(kept), "there is no progress/ in the repository");
+  assert.deepEqual(readdirSync(kept), ["progress.json"], "progress/ holds another file");
+  const text = readFileSync(join(kept, "progress.json"), "utf8");
+  assert.equal(readBackup(text).problem, undefined, "readBackup refuses progress/progress.json");
+
   const folder = scratch();
   writeFileSync(join(folder, "before.txt"), "kept");
   const first = site(["--version", "abc"], folder);
   assert.equal(first.status, 0, "site.js refused --version");
+  const copied = join(folder, "progress/progress.json");
+  assert.ok(existsSync(copied), "site.js did not copy progress/progress.json");
+  assert.equal(readFileSync(copied, "utf8"), text, "the copy of progress/progress.json differs");
   const { handlers, caches, fetched } = load(folder);
   await run(handlers.install);
   assert.deepEqual([...caches.store.keys()], ["woordjes-abc"], "the cache is not woordjes-abc");
-  const names = filesIn(folder).filter((name) => name !== "sw.js" && name !== "before.txt");
-  assert.deepEqual(listed(fetched), names, "the list is not the folder's files");
+  const left = ["sw.js", "before.txt", "progress/progress.json"];
+  const names = filesIn(folder).filter((name) => !left.includes(name));
+  assert.deepEqual(
+    listed(fetched),
+    names,
+    "the list is not the folder's files but the three left out",
+  );
   for (const name of ["index.html", "app/main.js", "words/words.csv"]) {
     assert.ok(names.includes(name), "the list lacks a file of the page");
   }
   const written = readFileSync(join(folder, "sw.js"), "utf8");
   assert.ok(!written.includes("\\"), "a listed path holds a backslash");
+  const asked = await ask(handlers.fetch, new Request(BASE + "progress/progress.json"));
+  assert.equal(asked, undefined, "the worker answered progress/progress.json");
 
   const bare = site([]);
   assert.equal(bare.status, 0, "site.js refused a run without --version");
@@ -175,7 +193,7 @@ test("C07.2: install caches every file of the list once and skips waiting", asyn
   const { handlers, calls, caches, fetched } = load(folder);
   await run(handlers.install);
   const names = filesIn(folder)
-    .filter((name) => name !== "sw.js")
+    .filter((name) => name !== "sw.js" && name !== "progress/progress.json")
     .map((name) => BASE + name);
   const cache = caches.store.get("woordjes-abc");
   assert.ok(cache, "the woordjes-abc cache is missing");

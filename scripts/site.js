@@ -2,6 +2,7 @@
 // The files come from the repository, whatever the current directory is, and nothing in the folder
 // is deleted. The dashboard's workflow publishes the folder, with the dashboard built into it. The
 // version (`dev` without --version) and the list of files are written into the copy's sw.js.
+// The committed progress, progress/progress.json, is copied but left out of that list.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
@@ -36,6 +37,7 @@ function fill(text, line, value) {
 mkdirSync(join(target, "app"), { recursive: true });
 mkdirSync(join(target, "icons"), { recursive: true });
 mkdirSync(join(target, "words"), { recursive: true });
+mkdirSync(join(target, "progress"), { recursive: true });
 // The page and its manifest, at the folder's top: the phone reads the manifest to put the page on
 // its home screen.
 const pages = ["index.html", "manifest.webmanifest"];
@@ -46,6 +48,10 @@ const files = [
   ...copyFiles("icons", ".png"),
   ...copyFiles("words", ".csv"),
 ];
+// The committed progress (the spec's "The committed file"): published, and left out of sw.js's list,
+// so that the phone asks the site for it each time and never answers it from its cache.
+const committed = "progress/progress.json";
+copyFileSync(join(root, committed), join(target, committed));
 const worker = readFileSync(join(root, "sw.js"), "utf8");
 const filled = fill(
   fill(worker, `const VERSION = "dev";`, `const VERSION = ${JSON.stringify(version)};`),
