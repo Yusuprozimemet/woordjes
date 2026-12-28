@@ -117,7 +117,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C04.4:`
       Plan: P19 "the day's cards one at a time, turn, two buttons, the end of the session"
       Evidence: `grep -c "C04.4:" tests/act.test.js` (#39); `npm test` (#39); seen red first on `76d53cb`'s code: AssertionError [ERR_ASSERTION]: no act (#39).
-      broken: start deals the back up → AssertionError [ERR_ASSERTION]: start deals two new cards with the front up (#39)
+      broken: start deals the back up → AssertionError [ERR_ASSERTION]: start deals three new cards with the front up (#94)
       broken: turn turns any screen → AssertionError [ERR_ASSERTION]: turn off a card changes nothing (#39)
       broken: stop off a card ends a session → AssertionError [ERR_ASSERTION]: stop off a card changes nothing (#39)
 - [x] C04.5 **new** — `knew` and `didNot` on a back call `save` once, with the progress `answerWord`
