@@ -1,12 +1,12 @@
-// C06.1, C06.3, C06.4, C06.14 and C06.15, and C08.2 in place of C06.2: what a new word file does
+// C06.1, C06.3, C06.4 and C06.14, and C08.2 in place of C06.2: what a new word file does
 // to the progress there is. The maintainer replaces words.csv whole; progress is kept by Dutch, so
-// the words are read from the file's text with readWords, as the page reads them. All six are
+// the words are read from the file's text with readWords, as the page reads them. All five are
 // holds: C08.2 is true before Day 8's code, the others before Day 6's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readProgress, writeProgress } from "../app/progress.js";
-import { act, pairKey, rightForm, today } from "../app/schedule.js";
+import { act, today } from "../app/schedule.js";
 import { todayView } from "../app/views.js";
 import { readWords } from "../app/words.js";
 
@@ -39,7 +39,7 @@ const PROGRESS = {
   settings: { newPerDay: 8, front: "English" },
 };
 
-// een and drie, easy to confuse, with a sentence: ready on DAY while both words are in the file.
+// een and drie, easy to confuse, with a sentence: a link of two words the file holds.
 const LINK = {
   from: "een",
   to: "drie",
@@ -193,25 +193,4 @@ test("C06.14: with a word whose Topic is empty, Today offers All topics and the 
     ["U", "U"],
   ]);
   assert.equal(choices.filter(([value]) => value === "").length, 1);
-});
-
-test("C06.15: choose, after the pair under the drill left the word file, gives the state back and saves nothing", () => {
-  const before = dataOf(ROWS);
-  const { save, calls } = fakeSave();
-
-  const drill = act(todayState(PROGRESS), { to: "compare" }, before, DAY, save);
-  assert.equal(drill.screen, "pair");
-  assert.deepEqual(drill.pairs, [pairKey(LINK)]);
-
-  const after = dataOf(
-    ROWS.filter(([d]) => d !== "een"),
-    [],
-  );
-  let next;
-  assert.doesNotThrow(() => {
-    next = act(drill, { to: "choose", form: rightForm(LINK) }, after, DAY, save);
-  });
-
-  assert.equal(next, drill);
-  assert.equal(calls.length, 0);
 });

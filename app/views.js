@@ -1,7 +1,7 @@
 // Each screen of the page as text (plan: each screen as text, from the state). Pure: the page
 // writes what these return, and nothing here reads the page, the clock or the storage.
 import { groupMap, neighbours, topicsOf } from "./links.js";
-import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, today } from "./schedule.js";
+import { answerWord, INTERVALS, today } from "./schedule.js";
 import { wordsView } from "./words-view.js";
 import { offerView, unreadableView } from "./offer-view.js";
 export { wordsView };
@@ -134,78 +134,6 @@ export function groupView(name, data) {
       ? `<div class="alone">${alone.map((dutch) => groupBox(dutch, byDutch)).join("")}</div>`
       : "";
   return `<button class="back" data-to="maps">Back</button><h2>${escape(name)}</h2>${drawn}${loose}`;
-}
-
-// The two words of a link side by side, each with its English and example, then its note. A word
-// the list does not hold has no English and no example.
-function sideBySide(link, byDutch) {
-  const side = (dutch) => {
-    const { word, english } = looks(dutch, byDutch);
-    const { example: text = "" } = word ?? {};
-    const shown = text === "" ? "" : `<p class="example" lang="nl">${escape(text)}</p>`;
-    return `<div class="side"><h3 lang="nl">${escape(dutch)}</h3><p class="english">${english}</p>${shown}</div>`;
-  };
-  const note = link.note ? `<p class="note">${escape(link.note)}</p>` : "";
-  return `<div class="both">${side(link.from)}${side(link.to)}</div>${note}`;
-}
-
-// One choice of the drill: a form and the word it is of. Both choices are written by this function.
-function choiceView(form, dutch) {
-  return `<button class="choice" data-to="choose" data-form="${escape(form)}"><span lang="nl">${escape(form)}</span> <span class="word" lang="nl">${escape(dutch)}</span></button>`;
-}
-
-// The drill on one pair: the sentence with its gap and the two forms in Dutch order. After the
-// answer, whether it was right, the whole sentence, both words side by side and Next.
-export function pairView(state, data) {
-  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
-  const link = data.links.find((l) => pairKey(l) === state.pairs[state.at]);
-  const form = rightForm(link);
-  const place = `<p class="place">Pair ${state.at + 1} of ${state.pairs.length}</p>`;
-  const message = state.message !== "" ? `<p class="message">${escape(state.message)}</p>` : "";
-  if (state.chosen === "") {
-    const gap = link.sentence.replace(/\[[^\]]*\]/, "____");
-    const choices = [
-      [form, link.from],
-      [link.other, link.to],
-    ]
-      .sort(([a], [b]) => a.localeCompare(b, "nl"))
-      .map(([f, dutch]) => choiceView(f, dutch))
-      .join("");
-    return `${place}<p class="sentence" lang="nl">${escape(gap)}</p>${message}${choices}`;
-  }
-  const verdict = state.chosen === form ? `Right: it is ${form}.` : `Not this one: it is ${form}.`;
-  const sentence = link.sentence.replace(/[[\]]/g, "");
-  return `${place}<p class="verdict">${escape(verdict)}</p><p class="sentence" lang="nl">${escape(sentence)}</p>${sideBySide(link, byDutch)}${message}<button class="next" data-to="nextPair">Next</button>`;
-}
-
-// The two words of a link as the Pairs screen writes them, each in lang="nl".
-function pairWords(link) {
-  return `<span lang="nl">${escape(link.from)}</span> – <span lang="nl">${escape(link.to)}</span>`;
-}
-
-// The Pairs screen: the pairs ready to compare with the button that starts it, then the pairs that
-// both fit (easy to confuse, with no sentence), each a button that opens the two side by side.
-export function pairsView(state, data, day) {
-  const { problem, progress } = state;
-  if (problem) return `<p class="problem">${escape(problem)}</p>`;
-  const ready = readyPairs(data, progress, day);
-  const readyText =
-    ready.length > 0
-      ? `<ul class="ready">${ready.map((link) => `<li>${pairWords(link)}</li>`).join("")}</ul><button class="compare" data-to="compare">Compare them</button>`
-      : `<p class="none">No pair is ready. A pair is ready when you know both words.</p>`;
-  const fits = data.links.filter((link) => link.kind === "easy to confuse" && !link.sentence);
-  const both =
-    fits.length > 0
-      ? `<h2>Both can fit</h2>${fits.map((link) => `<button class="both-pair" data-to="both" data-name="${escape(pairKey(link))}">${pairWords(link)}</button>`).join("")}`
-      : "";
-  return `<h2>Ready to compare</h2>${readyText}${both}`;
-}
-
-// The two words of a pair that both fit, side by side, and a button back to the Pairs screen.
-export function bothView(state, data) {
-  const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
-  const link = data.links.find((l) => !l.sentence && pairKey(l) === state.name);
-  return `<button class="back" data-to="pairs">Back</button>${sideBySide(link, byDutch)}`;
 }
 
 // What a screen is about, on the blue sign of the mockups: a card's word, or the words to repeat.
@@ -347,11 +275,9 @@ function tabsView(screen) {
   return `<nav class="tabs"><button class="tab" data-to="today"${current("today")}>Today</button><button class="tab" data-to="maps"${current("maps")}>Maps</button><button class="tab" data-to="words"${current("words")}>Words</button></nav>`;
 }
 
-// The body of a screen other than the card and the pair.
+// The body of a screen other than the card.
 function screenView(state, data, day) {
   if (state.screen === "today") return todayView(state, data, day);
-  if (state.screen === "pairs") return pairsView(state, data, day);
-  if (state.screen === "both") return bothView(state, data);
   if (state.screen === "group") return groupView(state.name, data);
   if (state.screen === "word") return wordView(state.dutch, data);
   if (state.screen === "done") return doneView(state);
@@ -359,9 +285,8 @@ function screenView(state, data, day) {
   return mapsView(data);
 }
 
-// The page: the card alone, the pair alone, or the tabs and the screen the state names.
+// The page: the card alone, or the tabs and the screen the state names.
 export function pageView(state, data, day) {
   if (state.screen === "card") return cardView(state, data);
-  if (state.screen === "pair") return pairView(state, data);
   return tabsView(state.screen) + screenView(state, data, day);
 }
