@@ -424,9 +424,11 @@ By hand (the maintainer), after the close. The rest of Phase 4's "Done when" is 
 - **Assumed** — a publishable key goes in `apikey` and never as a Bearer; an expired access token answers 401;
   without a grant the answer is `permission denied` with 401: read in Supabase's guides on 2026-12-28 | run the
   same date, on the empty table: step 4's three commands each said `permission denied for table progress` with
-  401, and a Bearer that is no token got 401 (`PGRST301`). An expired token has not been tried | not run: the
-  maintainer, before Track D, with a script of the main session's that waits until the token has expired. If
-  the answer is not 401, a spec-change PR comes first.
+  401, and a Bearer that is no token got 401 (`PGRST301`). An expired token has not been tried | not run yet: the
+  maintainer started it on 2026-12-28, with a script of the main session's that waits until the token has
+  expired, and decided the same evening that Track D starts before its answer (#141). So Track D does not wait
+  for it, and no step reports it as done until the answer is written here. If the answer is not 401, a
+  spec-change PR corrects this Day and what was built on it.
 - **Assumed** — a `PATCH` whose filter matches no row answers 200 with `[]`, a second first write answers 409, of
   two `PATCH`es at one `rev` only one matches: from memory, not found in the guides | run in the
   same script: 200 `[]`, 409 (`23505`), and one of two in each of 20 rounds.
