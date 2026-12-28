@@ -18,17 +18,19 @@ export function addDays(day, n) {
 }
 
 // The progress after one answer. The progress handed in is not changed: the result is a new
-// object, and every word and field the answer does not name is copied over as it was.
-export function answerWord(progress, dutch, knew, day) {
+// object, and every word and field the answer does not name is copied over as it was. The answered
+// word is saved with `at`, the moment of the answer as `toISOString()` gives it; called without one,
+// the word has none, so an old moment never stands for a new answer. This module still reads no
+// clock: the moment is passed in.
+export function answerWord(progress, dutch, knew, day, at) {
   const prev = progress.words?.[dutch];
   const box = knew ? (prev ? Math.min(prev.box + 1, 5) : 1) : 1;
   const misses = knew ? (prev ? prev.misses : 0) : (prev ? prev.misses : 0) + 1;
   const due = addDays(day, INTERVALS[box]);
   const started = prev?.started ?? day;
-  return {
-    ...progress,
-    words: { ...progress.words, [dutch]: { ...prev, box, due, misses, started } },
-  };
+  const word = { ...prev, box, due, misses, started, at };
+  if (at === undefined) delete word.at;
+  return { ...progress, words: { ...progress.words, [dutch]: word } };
 }
 
 // Sort helper: the earliest due day first. Array sort is stable, so ties keep the list's order.
@@ -178,11 +180,11 @@ function stored(save, next) {
 
 // One answer to the card's word, on a back (no other screen has a side). The answer is saved before the next card comes up: when the
 // save is refused, or throws, the card stays up with the message and nothing is counted.
-function answer(state, knew, day, save) {
+function answer(state, knew, day, save, moment) {
   if (state.side !== "back") return state;
   const { progress, cards, at, counts } = state;
   const dutch = cards[at];
-  const next = answerWord(progress, dutch, knew, day);
+  const next = answerWord(progress, dutch, knew, day, moment);
   let stored;
   try {
     stored = save(next) === true;
@@ -249,8 +251,9 @@ function restart(state, save) {
 // is stored; a problem leaves the others out. `chooseTopic` and `setFront` are Today's. `loadOffer`
 // loads the site's offer, which a problem does not leave out; `restart` starts again over unreadable
 // progress only. `words` and `search` are the Words screen's, which a problem does not leave out. The
-// day is passed in: this function reads no clock.
-export function act(state, action, data, day, save) {
+// day is passed in, and `at` is the moment of the press, saved with an answered word: this function
+// reads no clock.
+export function act(state, action, data, day, save, at) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
   if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
@@ -265,7 +268,7 @@ export function act(state, action, data, day, save) {
   if (action.to === "start") return begin(state, data, day);
   if (action.to === "turn") return state.screen === "card" ? { ...state, side: "back" } : state;
   if (action.to === "knew" || action.to === "didNot") {
-    return answer(state, action.to === "knew", day, save);
+    return answer(state, action.to === "knew", day, save, at);
   }
   if (action.to === "stop") return stop(state);
   return carry(state, go(state, action, data));

@@ -98,13 +98,12 @@ function draw() {
   document.getElementById("app").innerHTML = pageView(state, data, today());
 }
 
-// The action a button names: its target, and the name, the Dutch word, the form or the front side
+// The action a button names: its target, and the name, the Dutch word or the front side
 // it carries.
 function actionOf(el) {
   const action = { to: el.dataset.to };
   if ("name" in el.dataset) action.name = el.dataset.name;
   if ("dutch" in el.dataset) action.dutch = el.dataset.dutch;
-  if ("form" in el.dataset) action.form = el.dataset.form;
   if ("front" in el.dataset) action.front = el.dataset.front;
   return action;
 }
@@ -116,7 +115,7 @@ function tap(event) {
   if (el === null) return;
   if (el.dataset.to === "saveBackup") return saveBackup();
   if (el.dataset.to === "saveUnreadable") return saveUnreadable();
-  state = act(state, actionOf(el), data, today(), save);
+  state = act(state, actionOf(el), data, today(), save, new Date().toISOString());
   draw();
   window.scrollTo(0, 0);
 }
