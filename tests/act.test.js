@@ -1,5 +1,5 @@
-// What each press does (the spec's C04.4 to C04.8 and C08.4): the cards of a session, the turn,
-// the answer and its save, the end of the session and the problem that stops every press. Each
+// What each press does (the spec's C04.4 to C04.8, C08.4 and C09.4): the cards of a session, the
+// turn, the answer and its save, the end of the session and the problem that stops every press. Each
 // test loads its module inside itself, so that a missing function fails by an assertion and not
 // by an import error.
 import assert from "node:assert/strict";
@@ -410,3 +410,51 @@ function deepFreeze(value) {
   }
   return value;
 }
+
+test("C09.4: act saves the moment of the press with the answered word", async () => {
+  const mod = await load();
+  const { act } = mod;
+  const data = deepFreeze({ words: [word("a"), word("b")], groups: [], links: [] });
+  const day = "2027-03-01";
+  const progress = deepFreeze(startProgress());
+  const { save, calls } = fakeSave(true);
+  const back = backOfFirst(mod, data, progress, day);
+  assert.equal(back.cards.length, 2, "the session has two cards");
+  const first = back.cards[back.at];
+  const firstAt = "2027-03-01T10:01:30.000Z";
+  const after = act(back, { to: "knew" }, data, day, save, firstAt);
+  assert.equal(calls.length, 1, "knew on a back saves once");
+  assert.ok(first in calls[0].words, "the first word is saved");
+  assert.equal(calls[0].words[first].at, firstAt, "the saved word has the moment of the press");
+  assert.equal(after.progress.words[first].at, firstAt, "the state holds the moment of the press");
+
+  const second = after.cards[after.at];
+  assert.equal(after.at, 1, "the second card is up");
+  const turned = act(after, { to: "turn" }, data, day, save);
+  const secondAt = "2027-03-01T10:02:00.000Z";
+  const done = act(turned, { to: "didNot" }, data, day, save, secondAt);
+  assert.equal(calls.length, 2, "didNot on a back saves once more");
+  assert.ok(second in calls[1].words, "the second word is saved");
+  assert.equal(calls[1].words[second].at, secondAt, "the second answer has its own moment");
+  assert.equal(calls[1].words[first].at, firstAt, "the first answer keeps its moment");
+  assert.equal(done.progress.words[second].at, secondAt, "the state holds the second moment");
+
+  const old = "2027-02-01T08:00:00.000Z";
+  const saved = deepFreeze({
+    ...startProgress(),
+    words: { a: { box: 1, due: day, misses: 0, started: "2027-02-01", at: old } },
+  });
+  const refusing = fakeSave(false);
+  const dueBack = backOfFirst(mod, data, saved, day);
+  assert.equal(dueBack.cards[dueBack.at], "a", "the word with a moment is the card up");
+  const refused = act(
+    dueBack,
+    { to: "knew" },
+    data,
+    day,
+    refusing.save,
+    "2027-03-01T10:01:30.000Z",
+  );
+  assert.equal(refusing.calls.length, 1, "the refused save is tried once");
+  assert.equal(refused.progress.words.a.at, old, "a refused save keeps the moment the word had");
+});

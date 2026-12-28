@@ -1,4 +1,5 @@
-// What app/schedule.js does with a day and a box (the spec's "The rules, exactly", C02.1 to C02.4).
+// What app/schedule.js does with a day and a box (the spec's "The rules, exactly", C02.1 to C02.4,
+// and the moment of an answer, C09.3).
 // The module is loaded inside each test, so that on a tree without it each test fails by an
 // assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
@@ -169,4 +170,63 @@ test("C02.4: an answer returns new progress and leaves the progress it was given
   assert.equal(laterKnew.words.fiets.started, "2026-12-27");
   assert.equal(laterMissed.words.fiets.started, "2026-12-27");
   assert.equal(laterKnew.words.huis.started, "2026-12-01");
+});
+
+test("C09.3: answerWord saves the moment of the answer with the answered word only", async () => {
+  const { answerWord } = await load();
+  const day = "2027-03-01";
+  const moment = "2027-03-01T10:01:30.000Z";
+  const progress = {
+    version: 1,
+    words: {
+      oud: {
+        box: 2,
+        due: "2027-03-01",
+        misses: 1,
+        started: "2027-02-01",
+        at: "2027-02-01T08:00:00.000Z",
+      },
+      ander: {
+        box: 1,
+        due: "2027-03-01",
+        misses: 0,
+        started: "2027-02-02",
+        at: "2027-02-02T09:00:00.000Z",
+      },
+    },
+    pairs: {},
+    settings: { newPerDay: 8, front: "English" },
+  };
+  const before = structuredClone(progress);
+  for (const dutch of ["nieuw", "oud"]) {
+    for (const knew of [true, false]) {
+      const withAt = answerWord(progress, dutch, knew, day, moment);
+      const without = answerWord(progress, dutch, knew, day);
+      assert.equal(
+        withAt.words[dutch].at,
+        moment,
+        "the answered word has the moment of the answer",
+      );
+      for (const field of ["box", "due", "misses", "started"]) {
+        assert.deepEqual(
+          withAt.words[dutch][field],
+          without.words[dutch][field],
+          `${dutch} keeps its ${field} with a moment`,
+        );
+      }
+      for (const other of Object.keys(progress.words).filter((w) => w !== dutch)) {
+        assert.deepEqual(
+          withAt.words[other],
+          progress.words[other],
+          "every other word keeps its own moment",
+        );
+      }
+      assert.deepEqual(progress, before, "the progress handed in is not changed");
+    }
+  }
+  for (const knew of [true, false]) {
+    const { words } = answerWord(progress, "oud", knew, day);
+    assert.equal("at" in words.oud, false, "without a moment the answered word has no at");
+    assert.deepEqual(words.ander, progress.words.ander, "every other word keeps its own moment");
+  }
 });
