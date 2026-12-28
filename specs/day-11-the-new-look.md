@@ -28,7 +28,8 @@ The page looks like the maintainer's own site, `yusup.dev`, and every screen, se
 | B | | the colours, the panels, the sign and the words' boxes on black: C11.6–C11.9 |
 | C | | the large type, the block and the five boxes on a line: C11.10, C11.11 |
 
-C11.1 holds through all three. Every merge is published to the phone, so each must be fit to use: after
+C11.1 holds through all three; Track C records its breaks, after Track B has rewritten the fills they find,
+and the break of `app/`. Every merge is published to the phone, so each must be fit to use: after
 A the old colours stand in the new font, after B the new colours stand in the old sizes.
 
 ## The look, exactly
@@ -74,8 +75,8 @@ Colours are written in the rules as they are here, as six-digit hex: no custom p
   `2px` high from `left: 10%` to `right: 10%`, and `.boxes li::before` a dot of `14px` by
   `14px` with `border-radius: 50%`; both have `content: ""`, `position: absolute` and the fill `#7db4ff`. In Track B, before the
   dots, `.boxes li` keeps its border, in `#2b2b2b`, and has no fill.
-- **At most 400 lines in `index.html`,** as CI has it; it has 378 today. Tried on 2026-12-28, formatted by Prettier: 395 after
-  Track A and 397 after Track C. That needs these rules merged: `.linked .dutch`, `.word-row .dutch` and
+- **At most 400 lines in `index.html`,** as CI has it; it has 379 today (378 when this was tried, before the tab's icon added a `link`). Tried on 2026-12-28,
+  formatted by Prettier, and counted again with that line: 396 after Track A and 398 after Track C, 2 to spare. That needs these rules merged: `.linked .dutch`, `.word-row .dutch` and
   `.missed-word .dutch` into `li .dutch`; the sizes of `.linked .kind`, `.english` and `.note` into one on `.linked`; no
   `.didnot` margin of its own and none on `.didnot, .knew`, since a `button` has one; and in Track C the four large words in one rule.
 
@@ -156,7 +157,7 @@ selectors in the second column that declares a `background` other than `none`. E
 
 | Text | Stands on |
 |---|---|
-| `body`; `.problem`; `.counts`; `.count`; `.not-started`; `.word-row .english`; `.word-row .due` | `body` |
+| `body`; `.problem`; `.counts`; `.count`; `.not-started`; `.word-row .english`; `.word-row .due`; `.place`; `.word-row .box` | `body` |
 | `button`; `.tab`; `.start`; `.turn`; `button.next`; `.knew`; `.save-backup`; `.front[aria-pressed="true"]`; `.tab[aria-current="page"]` | itself, `button`, `body` |
 | `select`; `input`; `.boxes li`; `.panel` | itself, `body` |
 | `.sign`; `.sign h3` | `.sign`, `body` |
@@ -169,7 +170,7 @@ And `body`'s colour on the fill of each of the seven categories.
 npm test
 node app/check-words.js words/words.csv
 for i in $(seq 2 11); do grep -rq "C11\.$i:" tests || { echo "no test is titled C11.$i:"; exit 1; }; done
-# Added on this Day's first day, with the SHA of Day 10's close: git diff --exit-code <that SHA> -- app
+git diff --exit-code 075ef94cf2dc611ff70e6fd672b312131cc2eeba -- app   # Day 10's close, the merge of #148
 ```
 
 By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
@@ -182,7 +183,12 @@ By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
 ## Notes
 - **Provisional.** Written on 2026-12-28 from `plan.md`, before Day 10 was built. On its first day the spec-auditor
   reads it again on `main` as Day 10 leaves it, above all for new rules in `index.html`, new breaks on it, and
-  the markup of the login: `form`, `input`, `.wide` and `.message` take the general rules.
+  the markup of the login. Read again on 2026-12-28 at `075ef94`: Day 10 added no rule to `index.html`. The login
+  (`app/login-view.js`) writes `section.login`, `p.login`, `.signed-in`, `.login-message`, `.sign-out`,
+  `button.sign-in.wide`, `form`, `label`, `input` and `p.sent`; each takes the general rules (`button`, `input`,
+  `.wide`, `body`'s text), so a failed sign-in's message is white, not `.problem`'s red. `p.sent` meets the
+  category rule `.sent` and takes its fill: white on `#261e05` is 16.5 to 1, the pair "body's colour on each
+  category's fill" already counts (H11.3).
 - **Why a Day and not a short spec:** it replaces C03.12 and C08.20 (`specs/README.md`, "Size of change").
 - **Always dark** was proposed with the mock-up and taken by the maintainer with it.
 - **3rem and not the mock-up's 3.25rem for a card's word.** A word wider than the screen breaks in the middle.
@@ -209,15 +215,29 @@ By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
 - **Two breaks of C03.12 live on:** `the kinds' dotted lines are dashed` and `the root says lang=nl` in `day-03.json` run
   `tests/looks.test.js` whole. C11.7's test stays in that file and keeps their two messages.
 - **Finds that must stay, once each,** for the breaks that live on: in `index.html` `position: fixed;`,
-  `repeat(5, 1fr)`, `min-height: 2.75rem;`, `.front[aria-pressed="true"],`, `border-bottom-style: dotted;`, `<html lang="en">` and `</style>`; in `scripts/site.js` the lines
-  that `day-01.json`, `day-07.json` and `day-08.json` find.
+  `repeat(5, 1fr)`, `min-height: 2.75rem;`, `.front[aria-pressed="true"],`, `border-bottom-style: dotted;`, `<html lang="en">`, `</style>` and, at the end
+  of the `body`, `src="app/main.js"` (`day-01.json`); in its `head`, where Track B's `meta` goes,
+  `<link rel="manifest" href="manifest.webmanifest" />` and `<link rel="apple-touch-icon" href="icons/icon-192.png" />`
+  (`day-07.json`) and `rel="icon"` (`tab-icon.json`); in `scripts/site.js` the lines that `day-01.json`, `day-07.json`,
+  `day-08.json` and `day-10.json` find (`const pages = ["index.html", "manifest.webmanifest"];`) and
+  `...copyFiles("icons", ".svg"),` (`tab-icon.json`). Track A adds `fonts/` beside them and rewrites none.
 - **Reverting:** nothing saved changes, so each track can be reverted alone, the last one first.
 - **Weights:** the font face ends at 700, so today's 800 is drawn as 700.
-- **Hand-off** H11.2 → the maintainer: a comment in `app/views.js` still says "the blue sign of the mockups"; the next Day that edits
-  the file changes it.
+- **Hand-off** H11.2 → the maintainer: a comment in `app/views.js` still says "the blue sign of the mockups", and two in
+  `app/offer-view.js` (lines 2 and 25) "white panel". Phase 5 is the plan's last and freezes `app/`, so no Day of
+  the plan takes them, nor H10.2: they stay open after the plan.
+- **Hand-off** H11.3 → the maintainer: the login's `<p class="sent">` shares its class with the category `.sent`, and
+  takes its fill. It can be read (16.5 to 1); renaming it is a change to `app/`, which this Day freezes.
+- **Hand-off** H11.4 → an area PR after the close: `tooling/counts/replay-history.py` (`READS`) has no `fonts/`, so a
+  change to the font alone would not measure C11.2 and C11.3 again.
 - **Hand-off** H11.1 → the maintainer: `README.md` shows the old look in its pictures and its video.
 - **Assumed** — GitHub Pages serves `.woff2`, and a font of the page's own address needs no more headers: `curl -sI
-  https://yusup.dev/bricolage.woff2` | not run here: that is another host; the page is seen on the phone, step 2.
+  https://woordjes.yusup.dev/fonts/bricolage.woff2` after Track A's merge | not run before: the file is not there yet. Track B's
+  session runs it on Track A's merge, before Track B starts, and its PR gives the status line and `content-type`; the
+  page is seen on the phone, step 2.
+- **Assumed** — the font's size, version and axes above, and C11.2's copyright line, are as `yusup.dev` and
+  `github.com/ateliertriay/bricolage` serve them: nothing in this repository holds them yet. Track A's session reads
+  them from the files it fetches, before C11.2's test is written, and its PR says what it found.
 - **Spec written and audited** on 2026-12-28, before Day 10 was built. The plan-auditor read Phase 5: 7 findings. The spec-auditor
   made 13, and 3 more in the recheck of the fixes. The style was then built whole in a scratch copy, and the look above is what that build has.
 - **Defect** D11.1 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
@@ -256,3 +276,24 @@ By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
   the line behind the dots could still be declared and never show, without its two ends.
 - **Defect** D11.18 — found: auditor · at: recheck · cause: spec · made: Day 11 · catchable: auditor ·
   the lines above the tabs and the edges were named in words, not by selector.
+- **Spec read again** on 2026-12-28 at `075ef94`, after Day 10's close. The plan-auditor read Phase 5: 5 findings, no
+  plan change. The spec-auditor made 8. Found by the writer's self-check: none; every line below is an auditor's.
+- **Defect** D11.19 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  Verify still had `<that SHA>` for Day 10's close.
+- **Defect** D11.20 — found: auditor · at: audit · cause: spec · made: none · catchable: auditor ·
+  `index.html` had 379 lines, not 378: the tab's icon added one and edited this spec without the count.
+- **Defect** D11.21 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  the finds that must stay left out six live breaks in the `head` of `index.html` and in `scripts/site.js`.
+- **Defect** D11.22 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  no track recorded C11.1's breaks, and a break of the open tab recorded before Track B would find a fill it rewrites.
+- **Defect** D11.23 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  the contrast test left out `.place` and `.word-row .box`, which the look gives the light blue.
+- **Defect** D11.24 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  the Note on the login named `.message`, which the login does not write, and missed `p.sent`'s category fill.
+- **Defect** D11.25 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor ·
+  the font's facts and its licence's line came from other hosts that no step named a reader for, and the
+  Assumed line read `yusup.dev`, not the page's own address.
+- **Defect** D11.26 — found: auditor · at: recheck · cause: spec · made: Day 11 · catchable: auditor ·
+  the fixed list of finds placed `src="app/main.js"` in the `head`; it is at the end of the `body`.
+- **Defect** D11.27 — found: auditor · at: recheck · cause: spec · made: Day 11 · catchable: auditor ·
+  the fixed Assumed line named no one to read the font's address before Track B.
