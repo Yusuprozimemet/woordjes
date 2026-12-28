@@ -39,6 +39,21 @@ export function mergeProgress(mine, theirs) {
   return { ...mine, version: 2, words };
 }
 
+// The words of a copy taken into the device's progress (the spec's C10.11). It is saved once, and only
+// when a word changes; when nothing changes, the save refuses or throws, or the progress cannot be read,
+// the state comes back as it was. Nothing handed in is changed, and the rest of the state stays as it is.
+export function takeIn(state, words, save) {
+  if (state.problem || state.progress == null) return state;
+  const progress = mergeProgress(state.progress, { words });
+  if (sameWords(progress.words, state.progress.words)) return state;
+  try {
+    if (save(progress) === true) return { ...state, progress };
+  } catch {
+    // A save that throws stored nothing: the state stays as it was, as when it answers anything else.
+  }
+  return state;
+}
+
 // One request as fetch takes it: the method, the whole address, the headers and the body as text. The
 // key goes with every request, a body says it is JSON, and the access token, when there is one, is
 // the bearer. Nothing is sent here: the caller hands the request to fetch.
