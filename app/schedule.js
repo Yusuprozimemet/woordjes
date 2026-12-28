@@ -94,17 +94,13 @@ export function readyPairs(data, progress, day) {
   });
 }
 
-// What Today counts on a day, for a topic (`""` or undefined is every topic): the words due, the
-// new words of today's session, the boxes 1 to 5, the words not started, the ready pairs, and the
-// first group with a word not started. The words are narrowed to the topic; the pairs are not.
+// What Today counts on a day, for a topic (`""` or undefined is every topic): the words to repeat,
+// the words started on the day, the boxes 1 to 5, the words not started, and the first group with
+// a word not started. The words are narrowed to the topic; every count is over the file's words.
 export function today(data, progress, day, topic) {
   const words = topic ? data.words.filter((w) => w.topic === topic) : data.words;
   const due = dueWords(words, progress, day).length;
-  const dealt = session(data, progress, day, {
-    newPerDay: progress.settings.newPerDay,
-    topic: topic || undefined,
-  });
-  const newToday = dealt.slice(due);
+  const started = words.filter((w) => progress.words?.[w.dutch]?.started === day).length;
   const boxes = [1, 2, 3, 4, 5].map(
     (box) => words.filter((w) => progress.words?.[w.dutch]?.box === box).length,
   );
@@ -116,11 +112,10 @@ export function today(data, progress, day, topic) {
   let next = null;
   if (group) {
     const among = group.words.filter((dutch) => inTopic.has(dutch));
-    const fresh = among.filter((dutch) => newToday.includes(dutch)).length;
-    next = { name: group.name, size: among.length, fresh };
+    const left = among.filter((dutch) => !progress.words?.[dutch]).length;
+    next = { name: group.name, size: among.length, notStarted: left };
   }
-  const ready = readyPairs(data, progress, day).length;
-  return { due, fresh: newToday.length, boxes, notStarted: notStarted.length, ready, next };
+  return { due, started, boxes, notStarted: notStarted.length, next };
 }
 
 // The progress after one answer of a pair. The pair moves in its own box with the words'
@@ -195,14 +190,16 @@ function carry(state, next) {
 }
 
 // The first card of a session, or the done screen when the day has no words to deal. The topic
-// comes from a `today` state; the empty topic, or none, is every topic.
+// comes from a `today` state; the empty topic, or none, is every topic. The cards with progress
+// are the words to repeat, dealt first; the card says its place from that count.
 function begin(state, data, day) {
   const { progress } = state;
   const topic = state.topic || undefined;
   const cards = session(data, progress, day, { newPerDay: progress.settings.newPerDay, topic });
   if (cards.length === 0) return { screen: "done", of: 0, counts: zeroCounts(), progress };
   const counts = zeroCounts();
-  return { screen: "card", cards, at: 0, side: "front", message: "", counts, progress };
+  const due = cards.filter((dutch) => progress.words?.[dutch]).length;
+  return { screen: "card", cards, due, at: 0, side: "front", message: "", counts, progress };
 }
 
 // The counts after one saved answer: the answer, whether the word is due again tomorrow or later,

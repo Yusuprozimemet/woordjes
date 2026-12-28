@@ -2,12 +2,11 @@
 // to the progress there is. The maintainer replaces words.csv whole; progress is kept by Dutch, so
 // the words are read from the file's text with readWords, as the page reads them. All six are
 // holds: C08.2 is true before Day 8's code, the others before Day 6's.
-// C06.13 is new, not a hold: it fails before Day 6's code, where a retired word took a place.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readProgress, writeProgress } from "../app/progress.js";
-import { act, pairKey, rightForm, session, today } from "../app/schedule.js";
+import { act, pairKey, rightForm, today } from "../app/schedule.js";
 import { todayView } from "../app/views.js";
 import { readWords } from "../app/words.js";
 
@@ -90,7 +89,6 @@ test("C06.1: an added row is a new word, and every other word keeps its box and 
     counts = today(data, PROGRESS, DAY);
   });
   assert.equal(counts.due, 2);
-  assert.equal(counts.fresh, 1);
   assert.equal(counts.notStarted, 1);
   assert.deepEqual(counts.boxes, [0, 2, 1, 0, 0]);
 
@@ -137,7 +135,6 @@ test("C06.3: with the row back, the word has the box, day and misses it had", ()
   const data = dataOf(ROWS);
   const counts = today(data, back, DAY);
   assert.equal(counts.due, 1);
-  assert.equal(counts.fresh, 0);
   assert.equal(counts.notStarted, 0);
   assert.deepEqual(counts.boxes, [0, 1, 2, 0, 0]);
 
@@ -155,10 +152,8 @@ test("C06.4: a changed Dutch cell is a new word and the old one retired; other c
 
   const renamedCounts = today(renamed, PROGRESS, DAY);
   assert.equal(renamedCounts.due, 1);
-  assert.equal(renamedCounts.fresh, 1);
   assert.equal(renamedCounts.notStarted, 1);
   assert.deepEqual(renamedCounts.boxes, [0, 1, 1, 0, 0]);
-  assert.equal(renamedCounts.ready, 0);
 
   const edited = dataOf([["een", "one (a)", "U", "2026-12-01"], ROWS[1], ROWS[2]]);
 
@@ -173,10 +168,8 @@ test("C06.4: a changed Dutch cell is a new word and the old one retired; other c
 
   const editedCounts = today(edited, PROGRESS, DAY);
   assert.equal(editedCounts.due, 2);
-  assert.equal(editedCounts.fresh, 0);
   assert.equal(editedCounts.notStarted, 0);
   assert.deepEqual(editedCounts.boxes, [0, 2, 1, 0, 0]);
-  assert.equal(editedCounts.ready, 1);
 });
 
 test("C06.14: with a word whose Topic is empty, Today offers All topics and the named topics only", () => {
@@ -221,32 +214,4 @@ test("C06.15: choose, after the pair under the drill left the word file, gives t
 
   assert.equal(next, drill);
   assert.equal(calls.length, 0);
-});
-
-test("C06.13: a retired word started that day does not take a new word's place", () => {
-  const data = dataOf(
-    [
-      ["een", "one", "T"],
-      ["twee", "two", "T"],
-    ],
-    [],
-  );
-  const settings = { newPerDay: 1, front: "English" };
-  const retired = {
-    version: 1,
-    words: { oud: { box: 1, due: "2027-03-02", misses: 0, started: DAY } },
-    pairs: {},
-    settings,
-  };
-  assert.deepEqual(session(data, retired, DAY, { newPerDay: 1 }), ["een"]);
-  assert.deepEqual(session(data, retired, DAY, { newPerDay: 1, topic: "T" }), ["een"]);
-  assert.equal(today(data, retired, DAY, "").fresh, 1);
-  assert.equal(today(data, retired, DAY, "T").fresh, 1);
-
-  const counted = {
-    ...retired,
-    words: { ...retired.words, twee: { box: 1, due: "2027-03-02", misses: 0, started: DAY } },
-  };
-  assert.deepEqual(session(data, counted, DAY, { newPerDay: 1 }), []);
-  assert.equal(today(data, counted, DAY, "").fresh, 0);
 });

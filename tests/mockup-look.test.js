@@ -69,10 +69,9 @@ test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room 
   assert.ok(room > bar, `the page leaves ${room}rem for a bar of ${bar}rem`);
 });
 
-test("S-mockup-look.6: the next group, the ready pairs and a picked backup are on white panels", () => {
+test("S-mockup-look.6: the next group and a picked backup are on white panels", () => {
   const today = page("today");
   assert.match(today, /<section class="panel"><p class="next">/, "the next group has no panel");
-  assert.match(today, /<section class="panel"><p class="ready">/, "the pairs have no panel");
   const picked = { progress: { words: {} }, saved: "2027-01-09" };
   const backup = page("backup", "English", { picked });
   assert.match(backup, /<section class="panel"><p class="in-file">/, "the backup has no panel");
