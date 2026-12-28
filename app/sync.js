@@ -43,7 +43,7 @@ export function mergeProgress(mine, theirs) {
 // when a word changes; when nothing changes, the save refuses or throws, or the progress cannot be read,
 // the state comes back as it was. Nothing handed in is changed, and the rest of the state stays as it is.
 export function takeIn(state, words, save) {
-  if (state.problem || state.progress == null) return state;
+  if (state.progress == null) return state;
   const progress = mergeProgress(state.progress, { words });
   if (sameWords(progress.words, state.progress.words)) return state;
   try {
