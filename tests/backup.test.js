@@ -1,4 +1,4 @@
-// The backup file's text and the Backup screen's presses (the spec's C06.5, C06.6 and C08.22): what
+// The backup file's text and the Backup screen's presses (the spec's C06.5, C06.6, C08.22 and C09.2): what
 // backupOf and readBackup make and refuse, and that the Backup screen's presses do nothing. Each test
 // loads its module inside itself, so that a missing function fails by an assertion and not by an
 // import error.
@@ -138,4 +138,36 @@ test("C08.22: backup gives the state back from Today, with a problem and without
     .filter((f) => readFileSync(new URL(f, dir), "utf8").includes('type="file"'))
     .sort();
   assert.deepEqual(holding, [], "a file of app/ holds a file field");
+});
+
+// A file downloaded before Day 9, written out as the phone gave it: version 1, two words, saved
+// on 2027-01-02. Only the four fields every version keeps are compared.
+const DOWNLOADED_BEFORE_DAY_9 =
+  '{"app":"woordjes","saved":"2027-01-02","progress":{"version":1,"words":{"huis":{"box":2,"due":"2027-01-03","misses":1,"started":"2026-12-20"},"boom":{"box":5,"due":"2027-02-01","misses":0,"started":"2026-11-01"}},"pairs":{},"settings":{"newPerDay":8,"front":"English"}}}';
+
+test("C09.2: a file downloaded before Day 9 is read by readBackup and offerOf, with its day and both words", async () => {
+  const mod = await import("../app/progress.js");
+  const expected = {
+    huis: { box: 2, due: "2027-01-03", misses: 1, started: "2026-12-20" },
+    boom: { box: 5, due: "2027-02-01", misses: 0, started: "2026-11-01" },
+  };
+  const four = (words) =>
+    Object.fromEntries(
+      Object.entries(words).map(([dutch, w]) => [
+        dutch,
+        { box: w.box, due: w.due, misses: w.misses, started: w.started },
+      ]),
+    );
+  for (const [name, read] of [
+    ["readBackup", mod.readBackup(DOWNLOADED_BEFORE_DAY_9)],
+    ["offerOf", mod.offerOf(DOWNLOADED_BEFORE_DAY_9)],
+  ]) {
+    assert.ok(read && read.progress, `${name} reads the file downloaded before Day 9`);
+    assert.equal(read.saved, "2027-01-02", `${name} gives the day it was saved`);
+    assert.deepEqual(
+      four(read.progress.words),
+      expected,
+      `${name} gives both words with their four fields`,
+    );
+  }
 });
