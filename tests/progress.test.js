@@ -1,5 +1,5 @@
 // What app/progress.js does with the saved text (the spec's "The saved text and the presses,
-// exactly", C04.1 to C04.3), and C08.1: progress saved before Day 8 is read whole.
+// exactly", C04.1 to C04.3), and C09.1: progress saved before Day 9 is read whole.
 // The module is loaded inside each test, so that on a tree without it each test fails by an
 // assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
@@ -170,19 +170,26 @@ test("C04.3: text that cannot be read, or of a newer version, gives a problem an
   );
 });
 
-// The text the phone held before Day 8, written out: version 1, a word in each box, one pair,
+// The four fields of a word that every version of the page keeps; a field added later is not compared.
+function fourFields(word) {
+  return { box: word.box, due: word.due, misses: word.misses, started: word.started };
+}
+
+// The text the phone held before Day 9, written out: version 1, a word in each box, one pair,
 // newPerDay 5 and front Dutch. The pair's key is the JSON text of the sorted pair.
-const SAVED_BEFORE_DAY_8 =
+const SAVED_BEFORE_DAY_9 =
   '{"version":1,"words":{"een":{"box":1,"due":"2026-12-28","misses":0,"started":"2026-12-20"},"twee":{"box":2,"due":"2027-01-02","misses":1,"started":"2026-12-21"},"drie":{"box":3,"due":"2027-01-07","misses":2,"started":"2026-12-22"},"vier":{"box":4,"due":"2027-01-11","misses":3,"started":"2026-12-23"},"vijf":{"box":5,"due":"2027-01-27","misses":4,"started":"2026-12-24"}},"pairs":{"[\\"een\\",\\"twee\\"]":{"box":2,"due":"2027-01-02","misses":1}},"settings":{"newPerDay":5,"front":"Dutch"}}';
 
-test("C08.1: progress saved before Day 8 is read whole, and an answer keeps the pair, newPerDay and the other words", async () => {
+test("C09.1: progress saved before Day 9 is read whole, and an answer keeps the pair, newPerDay and the other words", async () => {
   const { firstState, writeProgress } = await load();
   const { act, today } = await import("../app/schedule.js");
   const DAY = "2026-12-28";
-  const first = firstState(SAVED_BEFORE_DAY_8);
-  assert.equal(first.problem, undefined, "the text saved before Day 8 is read with no problem");
+  const first = firstState(SAVED_BEFORE_DAY_9);
+  assert.equal(first.problem, undefined, "the text saved before Day 9 is read with no problem");
   assert.deepEqual(
-    first.progress.words,
+    Object.fromEntries(
+      Object.entries(first.progress.words).map(([dutch, word]) => [dutch, fourFields(word)]),
+    ),
     {
       een: { box: 1, due: "2026-12-28", misses: 0, started: "2026-12-20" },
       twee: { box: 2, due: "2027-01-02", misses: 1, started: "2026-12-21" },
@@ -233,22 +240,22 @@ test("C08.1: progress saved before Day 8 is read whole, and an answer keeps the 
   assert.equal(written.settings.newPerDay, 5, "newPerDay is still 5");
   assert.ok(written.words, "the saved text still holds the words");
   assert.deepEqual(
-    written.words.twee,
+    fourFields(written.words.twee),
     { box: 2, due: "2027-01-02", misses: 1, started: "2026-12-21" },
     "twee is kept as it was",
   );
   assert.deepEqual(
-    written.words.drie,
+    fourFields(written.words.drie),
     { box: 3, due: "2027-01-07", misses: 2, started: "2026-12-22" },
     "drie is kept as it was",
   );
   assert.deepEqual(
-    written.words.vier,
+    fourFields(written.words.vier),
     { box: 4, due: "2027-01-11", misses: 3, started: "2026-12-23" },
     "vier is kept as it was",
   );
   assert.deepEqual(
-    written.words.vijf,
+    fourFields(written.words.vijf),
     { box: 5, due: "2027-01-27", misses: 4, started: "2026-12-24" },
     "vijf is kept as it was",
   );
