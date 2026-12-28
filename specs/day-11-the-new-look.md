@@ -15,7 +15,8 @@ The page looks like the maintainer's own site, `yusup.dev`, and every screen, se
 ## Out of scope
 - `app/`: no file of it changes. Every class and element the style needs is written today, or by Day 10.
 - A light look for a phone in light mode, or a choice of look — `plan.md` has one look, always dark.
-- The dashboard's look and the icons of the home screen — no day owns them; they stay as they are.
+- The dashboard's look — no day owns it; it stays as it is.
+- The icons of the home screen and of the browser's tab — `specs/changes/tab-icon.md` draws them in this look.
 - The pictures and the video of `README.md`, which show the old look — the maintainer (H11.1).
 - Motion: `yusup.dev` blinks its cursor and moves its timeline; this page stays still.
 
