@@ -14,7 +14,7 @@ import { readBackup } from "../app/progress.js";
 
 const script = fileURLToPath(new URL("../scripts/site.js", import.meta.url));
 const repo = fileURLToPath(new URL("../", import.meta.url));
-const BASE = "https://yusuprozimemet.github.io/woordjes/";
+const BASE = "https://woordjes.yusup.dev/";
 const USAGE = "usage: node scripts/site.js <folder>";
 
 // Every folder a test makes, removed after each test.

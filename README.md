@@ -3,7 +3,7 @@
 A page on a phone that asks a few Dutch words every day and brings each word back just before it
 would be forgotten. No server, no sign-in, no cost; it works without a connection.
 
-The app is live at https://yusuprozimemet.github.io/woordjes/. [`plan.md`](plan.md) says what was
+The app is live at https://woordjes.yusup.dev/. [`plan.md`](plan.md) says what was
 built and why, in four phases (0 to 3) and eight Days, all closed by 28 Dec 2026; the day specs in
 [`specs/`](specs/) say how, one Day at a time. What is left is a week of use on the maintainer's
 phone, with the checks by hand: none is recorded yet. Planned next, and not built, is Phase 4: the
@@ -71,6 +71,6 @@ set up here for JavaScript. [`specs/README.md`](specs/README.md) has the workflo
 
 The dashboard is in `dashboard/`: `dashboard/build/spec-drift.py` reads git,
 GitHub and the specs, `dashboard/page/` is the page, and `dashboard/config.json` is this project's
-file. Every merge to `main` republishes the page at https://yusuprozimemet.github.io/woordjes/dashboard/.
+file. Every merge to `main` republishes the page at https://woordjes.yusup.dev/dashboard/.
 What git and GitHub cannot give it, the sessions' counts, the session hooks push to the public
 `dashboard-data` branch, which is never merged.

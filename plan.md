@@ -106,10 +106,10 @@ PR:
   public repository, as they are in every page that uses them; the rules of the table, not the key,
   protect the rows.
 - **The app gets an address of its own, `https://woordjes.yusup.dev/`,** with the dashboard at
-  `/dashboard/` on it (decided 28 Dec 2026, Phase 4; until the move, both stay at the GitHub Pages
-  address). GitHub Pages still publishes both. A browser keeps saved data by site address, and all of
-  the maintainer's GitHub Pages sites share one, so at the old address each of them could read the
-  saved login.
+  `/dashboard/` on it (decided 28 Dec 2026, Phase 4; moved the same day). GitHub Pages still
+  publishes both, and the old addresses lead to the new ones. A browser keeps saved data by site
+  address, and all of the maintainer's GitHub Pages sites share one, so at the old address each of
+  them could read the saved login.
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
@@ -254,6 +254,11 @@ stopped.
      `README.md`, `CLAUDE.md`, `docs/procedure.md`, `docs/workflow.md`,
      `.claude/agents/instrument-auditor.md`, the address in `tests/sw.test.js` and the comment on shared
      caches in `sw.js`. The specs of Days 4 and 7 are closed and stay as they are.
+
+  How it went, 28 Dec 2026: steps 1 and 3 had no progress to carry over, and the committed
+  `progress/progress.json` holds no words, so the check by hand of the downloaded file's words has
+  nothing to compare. The new address is live with HTTPS enforced. The old addresses of the app and
+  the dashboard each answer 301 to the new one.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
@@ -334,8 +339,7 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 28 Dec 2026. The first two are for the week of use, the next two for Day 10,
-the last for the move before it:
+Still open on 28 Dec 2026. The first two are for the week of use, the other two for Day 10:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
@@ -350,9 +354,6 @@ the last for the move before it:
 - **What else can read the login.** After the move, no other site of the maintainer has the app's
   address. The dashboard still does, so its scripts could read the saved login. They all come from this
   repository; its page also loads fonts from Google. Day 10's spec says what is stored and for how long.
-- **What the old address does after the move.** GitHub's documentation, read on 28 Dec 2026, does not say
-  whether it leads to the new one, and it was not tried. Until it is known, the old page may be out of
-  reach once the domain is set, which is one more reason to download first.
 
 ## Course corrections
 

@@ -107,7 +107,7 @@ Anything else waits for the close and goes into its Notes as a hand-off. On one 
    pending or cancelled run blocks the next step. Retain its evidence artifact.
    **After every "merged",** on fresh `main`, run `python dashboard/build/spec-drift.py` and report the
    next step it prints (the merge rebuilds the
-   [public dashboard](https://yusuprozimemet.github.io/woordjes/dashboard/) by itself).
+   [public dashboard](https://woordjes.yusup.dev/dashboard/) by itself).
    **Then stop.** Tell the maintainer to start a new session (or `/compact`) for the next step,
    with a one-line prompt for it, and do nothing more in this one, after every kind of PR. A hook
    enforces it (`tooling/guards/step-guard.py`): after a short "merged" it refuses subagents, edits,
@@ -277,8 +277,8 @@ What each step is for, and the traps in each, are in
   says `Plan: none — <why>`.
 - **Refusals:** the guards log every refusal to `.claude/state/refusals.jsonl`, counted on the
   dashboard. Many of one kind mean a rule is read past or in the way: say so in the day's Notes.
-- **The site:** GitHub Pages serves the app at https://yusuprozimemet.github.io/woordjes/ and the dashboard
-  at https://yusuprozimemet.github.io/woordjes/dashboard/ (`plan.md`).
+- **The site:** GitHub Pages serves the app at https://woordjes.yusup.dev/ and the dashboard
+  at https://woordjes.yusup.dev/dashboard/ (`plan.md`).
 
 ## Pitfalls this repository has already hit
 
