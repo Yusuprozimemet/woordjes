@@ -51,8 +51,9 @@ Version 1, with one more field in each word: `at`, the moment of its last answer
 - **`readProgress` always gives version 2,** and `writeProgress` always writes it. Reading saves nothing:
   the phone's text stays version 1 until the next press that saves.
 - **A page from before this Day** says `This progress was saved by a newer version of the page.` of
-  version 2, and writes nothing over it. That is why the version changes though version 1 would hold the
-  field: that page would answer a word and keep its old moment.
+  version 2 when it opens, and then writes nothing over it. That is why the version changes though version 1 would hold the
+  field: that page would answer a word and keep its old moment. A page already open when another one saves does
+  not look at the storage again, and its next press writes over what is there, as before this Day.
 
 ## The merge
 
@@ -117,7 +118,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `problem` and no progress: `words` and `pairs` are objects; `settings` is an object whose `newPerDay`
       is a whole number; every word's and pair's `box` is a whole number from 1 to 5 and its `due` a date
       `YYYY-MM-DD`; a word's `at`, when it has the field, is a text `YYYY-MM-DDTHH:MM:SS.sssZ`. The test
-      keeps the texts of C04.3's test and adds for `at`: `null`, `5`, `""`, `2027-03-01`,
+      keeps the texts of C04.3's test but its version 2 one, which is good progress now, and adds for `at`: `null`, `5`, `""`, `2027-03-01`,
       `2027-03-01T10:00:00Z` and `2027-03-01T10:00:00.000+01:00`. Version 3 says `This progress was saved by
       a newer version of the page.`; the others say `The saved progress cannot be read.` Any other field is
       kept as it is. Red today: a version 2 text says it was saved by a newer version.
@@ -171,7 +172,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       others, and its `version` is 2; neither progress handed in is changed, both frozen in the test. Red
       today: no `app/sync.js`.
       Test: `C09.15:`
-      Plan: N23 "Progress is merged word by word"
+      Plan: none — `plan.md` decides that the settings and the older pairs stay with each device, and no commitment lists it
 - [ ] C09.16 **new** — Two texts, one of version 1 and one of version 2, read by `readProgress`, merged,
       written by `writeProgress` and read again, give: of a word in box 3 due 2027-03-31 in the first, the
       second's entry when that was answered at `2027-03-24T00:00:00.001Z`, and the first's when that was
@@ -188,12 +189,13 @@ for i in $(seq 1 16); do grep -rq "C09\.$i:" tests || { echo "no test is titled 
 ```
 
 By hand, on the phone (the maintainer), after the close: the page opens with the counts it showed before
-this Day, and after one answer the downloaded file holds `"version":2`. That file is the one the move
+this Day, and after one answer the downloaded file holds `"version":2` and, for the word answered, an `at`
+with that minute (in UTC). That file is the one the move
 starts from (`plan.md`, Phase 4, step 1).
 
 ## Notes
 - **Decided here:** the name `at` and its form, the name `mergeProgress`, and that a word without `at` gets
-  one in version 2 too. The last means a missing moment can never make saved progress unreadable.
+  one in version 2 too. The last means a missing moment does not make saved progress unreadable.
 - **Import both ways.** `progress.js` needs `addDays` and `INTERVALS` of `schedule.js`, which imports
   `readProgress` from it. Neither calls the other while it loads, so it works: tried in a scratch copy on
   2026-12-28 with Node v24.15.0, where the tests that import either file first ran.
@@ -208,17 +210,58 @@ starts from (`plan.md`, Phase 4, step 1).
   - C06.3's test compares whole words after a write and a read; they now have an `at`.
 - **Track A changes no test that is there:** in the scratch copy the 110 tests passed with its code. They
   call `act` and `answerWord` without a moment, which C09.3 allows.
-- **Breaks to retire or record again (H05.2).** Track A changes the line `const next = answerWord(progress,
-  dutch, knew, day);`, which a break of C04.5 names, a criterion still in force: record it again. Track B
-  changes `{ ...progress, version: 1 }`, named by breaks of C04.2, C06.2, C06.3, C08.1 and C08.2, and
-  `value.version > 1`, named by one of C04.3: record again those of C06.3 and C08.2, still in force, and
-  C09.1's; pin the others with `break.py --retire`.
+- **Breaks to retire or record again (H05.2).** A recorded break runs its test by the ID in the title, so a
+  test given a new ID disables the breaks of the old one, whatever line they change. CI's "A track's
+  breaks replay" fails until they are pinned with `break.py --retire`.
+  - Track 0 pins both of C08.1, and records C09.1's two and C09.2's.
+  - Track A records C04.5's again: it changes `const next = answerWord(progress, dutch, knew, day);`.
+  - Track B pins the 16 unpinned ones of the criteria it replaces: C04.1 (1), C04.2 (1), C04.3 (10), C06.5
+    (1), C06.6 (1) and C08.15 (2). It records again those of criteria in force whose line it changes:
+    `{ ...progress, version: 1 }` for C06.3, C08.2 and C09.1, and `value.version !== 1` for C09.2.
+- **After Track B there is no way back by a revert.** Once a press has saved version 2, the page of before
+  says a newer version saved it and runs no session, though nothing is lost. A fault found after B is
+  published is fixed by a new pull request that still reads version 2.
+- **C08.2 stays in force.** Its "as it was" is the box, the due day, the misses and `started`: a removed word
+  read from version 1 is saved with an `at` too.
 - **The clock decides.** A device whose clock runs ahead wins over later answers of the other until the
   clocks agree, and an answer given after a clock was set back can lose to an older one. `plan.md` chose
   the clock of the device that took the answer; nothing here corrects it.
-- **`at` is checked for its form only,** as `due` is: `2027-13-45T99:99:99.999Z` is read.
+- **`at` is checked for its form only,** as `due` is: `2027-13-45T99:99:99.999Z` is read. A due
+  day such as `9999-99-99`, which the page never writes, would get a moment the next read refuses.
 - **An entry without `misses` or `started`** is still read, as before this Day, but the page has never
-  written one, and the merge promises nothing about its ties.
+  written one, and the merge promises nothing about its ties. Nor does it for two entries that differ only in a field the
+  page does not know: `mine`'s is kept.
 - **H08.2 has no criterion:** no view writes `data-form`, so taking it out changes nothing that can be seen.
 - **Hand-off** H09.1 → Day 10: `mergeProgress` takes the settings and the pairs of its first argument, so the
   device's own progress goes first and the fetched copy second.
+- **Hand-off** H09.2 → Day 10: C01.15 and its test let `main.js` fetch only files of the site, by a literal
+  relative path, and C01.5 lets no other file of `app/` fetch. A call to Supabase needs a `Replaces: C01.15`.
+- **Hand-off** H09.3 → Day 10: C08.18 has Today say `Your progress is only on this phone.`, which is no longer
+  true once the copy is there; and if the table's SQL decides which answer wins (N31), it is a second copy
+  of the rule under "The merge", which no Node test holds to the first.
+- **Spec written and audited.** The design was tried as code first. The plan-auditor read Phase 4: no plan
+  change, 3 findings. The spec-auditor made 9. Where both found the same thing it is one line here.
+- **Defect** D09.1 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  Track 0 gives C08.1's test a new ID, which disables its two recorded breaks, and the Notes left them to Track B or to nobody.
+- **Defect** D09.2 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  the Notes missed 14 recorded breaks that Track B disables by giving their tests a new ID.
+- **Defect** D09.3 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  C09.2's break changes a line Track B rewrites, and the Notes did not have it recorded again.
+- **Defect** D09.4 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  C09.8 kept every text of C04.3's test, one of which is good progress from this Day on.
+- **Defect** D09.5 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  nothing said that Track B cannot be reverted once a phone has saved version 2.
+- **Defect** D09.6 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  the spec said a page from before this Day writes nothing over version 2, which is not so for one already open.
+- **Defect** D09.7 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  C08.2 says a removed word is saved as it was, and it now gains a moment; the Notes did not say so.
+- **Defect** D09.8 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  the merge's order does matter for two entries that differ only in an unknown field, and the Notes did not say so.
+- **Defect** D09.9 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  the line for the check by hand would pass without the moment of an answer being saved.
+- **Defect** D09.10 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  C09.15 quoted a commitment about words for a rule about settings and pairs.
+- **Defect** D09.11 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  the Notes said a missing moment can never make progress unreadable, and an absurd due day can.
+- **Defect** D09.12 — found: auditor · at: audit · cause: spec · made: Day 09 · catchable: auditor ·
+  no hand-off told Day 10 that C01.15 refuses a call to another host.
