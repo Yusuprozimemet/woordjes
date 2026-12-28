@@ -1,11 +1,11 @@
-// What the page opens on and what it shows on each tab (the spec's C04.13, C07.11 and C05.14): the
-// sentence for a saved text that cannot be used, the five tabs and the screen each names, and the
+// What the page opens on and what it shows on each tab (the spec's C04.13, C08.21 and C05.14): the
+// sentence for a saved text that cannot be used, the three tabs and the screen each names, and the
 // first state read from the saved text. Each test loads the module
 // inside itself, so that on a tree without a function the test fails by an assertion and not by an
 // import error.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { act, pairKey } from "../app/schedule.js";
+import { act } from "../app/schedule.js";
 import { writeProgress } from "../app/progress.js";
 
 async function loadViews(name) {
@@ -112,51 +112,21 @@ test("C04.13: a saved text that cannot be used shows its sentence, and no Start"
   }
 });
 
-test("C07.11: the tabs are Today, Maps, Pairs, Words and Backup, and the page ends with the screen's own view", async () => {
+test("C08.21: the tabs are Today, Maps and Words, and the page ends with the screen's own view", async () => {
   const views = await loadViews("pageView");
-  const K = {
-    from: "kennen",
-    to: "weten",
-    kind: "easy to confuse",
-    note: "",
-    sentence: "Ik [ken] hem al tien jaar.",
-    other: "weet",
-  };
-  const T = {
-    from: "tijdens",
-    to: "gedurende",
-    kind: "easy to confuse",
-    note: "Both fit.",
-    sentence: "",
-    other: "",
-  };
-  const dataP = {
-    ...data,
-    words: [
-      ...data.words,
-      word("kennen", "to know"),
-      word("weten", "to know a fact"),
-      word("tijdens", "during"),
-      word("gedurende", "during"),
-    ],
-    links: [K, T],
-  };
   const p = progressWith(8);
   const labels = (html) => tabs(html).map((tab) => tab.replace(/^.*>([^<]*)<\/button>$/, "$1"));
   const maps = { screen: "maps", progress: p };
-  const backup = { screen: "backup", message: "", progress: p };
   const words = { screen: "words", search: "", progress: p };
-  const html = views.pageView(maps, dataP, day);
+  const html = views.pageView(maps, data, day);
   assert.deepEqual(
     labels(html),
-    ["Today", "Maps", "Pairs", "Words", "Backup"],
-    "the tabs are not Today, Maps, Pairs, Words and Backup",
+    ["Today", "Maps", "Words"],
+    "the tabs are not Today, Maps and Words",
   );
   assert.equal(tabTo(html, "Today"), "today", "the Today tab does not go to today");
   assert.equal(tabTo(html, "Maps"), "maps", "the Maps tab does not go to maps");
-  assert.equal(tabTo(html, "Pairs"), "pairs", "the Pairs tab does not go to pairs");
   assert.equal(tabTo(html, "Words"), "words", "the Words tab does not go to words");
-  assert.equal(tabTo(html, "Backup"), "backup", "the Backup tab does not go to backup");
 
   const openTab = [
     [
@@ -174,20 +144,12 @@ test("C07.11: the tabs are Today, Maps, Pairs, Words and Backup, and the page en
         { screen: "word", dutch: "de kat", progress: p },
       ],
     ],
-    [
-      "Pairs",
-      [
-        { screen: "pairs", progress: p },
-        { screen: "both", name: pairKey(T), progress: p },
-      ],
-    ],
     ["Words", [words]],
-    ["Backup", [backup]],
   ];
   for (const [label, screens] of openTab) {
     for (const s of screens) {
-      const page = views.pageView(s, dataP, day);
-      assert.equal(tabs(page).length, 5, `on ${s.screen} the page does not show five tabs`);
+      const page = views.pageView(s, data, day);
+      assert.equal(tabs(page).length, 3, `on ${s.screen} the page does not show three tabs`);
       assert.deepEqual(
         currentTabs(page),
         [label],
@@ -205,59 +167,37 @@ test("C07.11: the tabs are Today, Maps, Pairs, Words and Backup, and the page en
     counts,
     progress: p,
   };
-  const drill = {
-    screen: "pair",
-    pairs: [pairKey(K)],
-    at: 0,
-    chosen: "",
-    message: "",
-    progress: p,
-  };
   assert.equal(
-    views.pageView(card, dataP, day),
-    views.cardView(card, dataP),
+    views.pageView(card, data, day),
+    views.cardView(card, data),
     "the card screen is not the card alone",
   );
-  assert.equal(
-    views.pageView(drill, dataP, day),
-    views.pairView(drill, dataP),
-    "the pair screen is not the pair alone",
-  );
-  for (const s of [card, drill]) {
-    const page = views.pageView(s, dataP, day);
+  for (const s of [card]) {
+    const page = views.pageView(s, data, day);
     assert.equal(tabs(page).length, 0, `on ${s.screen} the page shows tabs`);
     assert.ok(!page.includes("aria-current"), `on ${s.screen} aria-current is shown`);
   }
 
   const today = { screen: "today", topic: "", message: "", progress: p };
-  const pairs = { screen: "pairs", progress: p };
-  const both = { screen: "both", name: pairKey(T), progress: p };
   const done = { screen: "done", of: 2, counts, progress: p };
   assert.equal(typeof views.wordsView, "function", "no wordsView re-exported from views.js");
   assert.ok(
-    !views.pageView(words, dataP, day).endsWith(views.mapsView(dataP)),
+    !views.pageView(words, data, day).endsWith(views.mapsView(data)),
     "on words the page ends with the maps view",
   );
   for (const [s, body] of [
-    [today, views.todayView(today, dataP, day)],
-    [pairs, views.pairsView(pairs, dataP, day)],
-    [both, views.bothView(both, dataP)],
+    [today, views.todayView(today, data, day)],
     [done, views.doneView({ of: 2, counts })],
-    [maps, views.mapsView(dataP)],
-    [backup, views.backupView(backup)],
-    [words, views.wordsView(words, dataP, day)],
-    [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", dataP)],
-    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", dataP)],
+    [maps, views.mapsView(data)],
+    [words, views.wordsView(words, data, day)],
+    [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", data)],
+    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", data)],
   ]) {
     assert.ok(
-      views.pageView(s, dataP, day).endsWith(body),
+      views.pageView(s, data, day).endsWith(body),
       `on ${s.screen} the page does not end with that screen's view`,
     );
   }
-  assert.ok(
-    !views.pageView(pairs, dataP, day).endsWith(views.mapsView(dataP)),
-    "on pairs the page ends with the maps view",
-  );
 
   const due = {
     ...progressWith(0),
@@ -288,7 +228,7 @@ test("C07.11: the tabs are Today, Maps, Pairs, Words and Backup, and the page en
   const progress = await loadProgress("firstState");
   const opened = progress.firstState(null);
   assert.deepEqual(
-    currentTabs(views.pageView(opened, dataP, day)),
+    currentTabs(views.pageView(opened, data, day)),
     ["Today"],
     "the page does not open on Today",
   );

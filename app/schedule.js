@@ -2,7 +2,7 @@
 // Days are YYYY-MM-DD strings and are counted in UTC, so the answer does not depend on the
 // time zone the phone is set to. The day is always passed in: this module reads no clock.
 
-import { readBackup, readProgress } from "./progress.js";
+import { readProgress } from "./progress.js";
 
 // Days until a word is due again, by the box it is put in.
 export const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -296,28 +296,6 @@ function setFront(state, front, save) {
   return setting(state, "front", front, save);
 }
 
-// The Backup screen's presses. A problem does not leave them out: loading a backup is how a page
-// with one is put back in use. Picking a file reads it and saves nothing; keeping drops it;
-// replacing saves its progress and opens Today on it, or keeps the screen with the message.
-function pickBackup(state, text) {
-  if (state.screen !== "backup") return state;
-  return { ...state, picked: readBackup(text) };
-}
-
-function keep(state) {
-  if (state.screen !== "backup") return state;
-  const next = { ...state };
-  delete next.picked;
-  return next;
-}
-
-function replace(state, save) {
-  const progress = state.screen === "backup" ? state.picked?.progress : undefined;
-  if (!progress) return state;
-  if (!stored(save, progress)) return { ...state, message: NOT_SAVED };
-  return { screen: "today", topic: "", message: "", progress };
-}
-
 // Loads the committed progress the site offers (`data.offer`), on Today, over progress with no words
 // or that cannot be read; never over a word, and never over the newer version's progress. It saves
 // the offer's progress and opens Today on it, or keeps the state with the message.
@@ -344,21 +322,17 @@ function restart(state, save) {
 // The screen after one tap. A press saves through `save`, which answers true when the progress
 // is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
 // `chooseTopic` and `setFront` are Today's. `loadOffer` loads the site's offer, which a problem does
-// not leave out; `restart` starts again over unreadable progress only. `backup`, `pickBackup`, `keep`
-// and `replace` are the Backup screen's, and `words` and `search` the Words screen's, which a problem
-// does not leave out. The day is passed in: this function reads no clock.
+// not leave out; `restart` starts again over unreadable progress only. `words` and `search` are
+// the Words screen's, which a problem does not leave out. The day is passed in: this function
+// reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
   if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
-  if (action.to === "backup") return carry(state, { screen: "backup", message: "" });
   if (action.to === "words") return carry(state, { screen: "words", search: "" });
   if (action.to === "search") {
     return state.screen === "words" ? { ...state, search: String(action.text ?? "") } : state;
   }
-  if (action.to === "pickBackup") return pickBackup(state, action.text);
-  if (action.to === "keep") return keep(state);
-  if (action.to === "replace") return replace(state, save);
   if (action.to === "loadOffer") return loadOffer(state, data, save);
   if (action.to === "restart") return restart(state, save);
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);

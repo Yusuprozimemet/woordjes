@@ -1,7 +1,7 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
 // every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
 // writes the saved progress and the day, saves a backup file and the unreadable saved text, fetches
-// the committed progress for the offer, reads a picked file and takes a search as it is typed. It is
+// the committed progress for the offer and takes a search as it is typed. It is
 // the only file of app/ that touches the page, the storage and the clock.
 import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
@@ -123,18 +123,14 @@ function tap(event) {
 
 document.getElementById("app").addEventListener("click", tap);
 
-// A choice in a select or a file picked in the field moves the state, and the page stays where
-// it is. A picked file is read and sent; one that cannot be read is sent as "".
-document.getElementById("app").addEventListener("change", async (event) => {
+// A choice in a select moves the state, and the page stays where it is.
+document.getElementById("app").addEventListener("change", (event) => {
   const el = event.target.closest("[data-to]");
   if (el === null || (el.tagName !== "SELECT" && el.tagName !== "INPUT")) return;
   const { to } = el.dataset;
   let action;
   if (to === "chooseTopic") action = { to, topic: el.value };
-  else if (to === "pickBackup") {
-    if (el.files.length === 0) return;
-    action = { to, text: await el.files[0].text().catch(() => "") };
-  } else return;
+  else return;
   state = act(state, action, data, today(), save);
   draw();
 });
