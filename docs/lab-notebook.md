@@ -145,10 +145,35 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   found 21 of 44, 12 of them on a brief. Track C recorded its breaks before the reviewer's read of
   the diff (D07.44), the third Day in a row (D05.49, D06.28, D06.29).
 
+### Day 08: own pace (Phase 3)
+
+- Merged: the spec change (#84), Track 0 (#85), the area PR that lifted the test count (#86) and
+  tracks A to G (#93, #94, #97, #98, #99, #102, #105); this close is the eleventh PR, as the spec
+  expected. All 23 criteria ticked: 19 `new`, each seen red on `main`'s code before its track, and
+  four `hold`, each broken on purpose.
+- Breaks on purpose: 83, all recorded by the tracks with `break.py --record` in `specs/breaks/day-08.json`;
+  the tracks retired the breaks of the criteria Day 8 replaced, the drill's 31 among them (#105).
+- **Defects:** 82. auditor 9, track-reviewer 53, Track B 1, Track C 1, self 1, review 11, CI 3, driver reviewer 3.
+  Causes: process 68, spec 13, implementation 1. Escapes: 0.
+  Catchable earlier: 12 of 82 (D08.30 found by Track B, catchable by auditor; D08.34 found by CI, catchable by review; D08.38 found by track-reviewer, catchable by auditor; D08.39 found by track-reviewer, catchable by auditor; D08.41 found by Track C, catchable by track-reviewer; D08.62 found by CI, catchable by review; D08.63 found by CI, catchable by review; D08.77 found by review, catchable by track-reviewer; D08.78 found by driver reviewer, catchable by track-reviewer; D08.79 found by track-reviewer, catchable by auditor; D08.80 found by driver reviewer, catchable by self; D08.82 found by driver reviewer, catchable by self).
+- The blind relabel of Phase 3 (Day 8), on the 79 lines written before D08.80 to D08.82: stage agreed on 58 of 79 (59 after D08.30 was changed to
+  `found: Track B`), cause on 53, made on 79. The rater put 22 brief, test and comment faults under
+  `implementation` where the Day put `process`, as at Day 7's relabel; those tags kept, with reasons
+  in Day 8's Notes.
+- Token figures: partial. The `dashboard-data` branch holds 7 rows for Day 8, all dated 28 Dec 2026
+  (main 2, track-reviewer 2, implementer, spec-auditor, web-fetch): 305,673 output tokens, 392
+  replies, $16.63 at list prices. Not every session of the Day has a row.
+- By hand: not yet seen. A session to Stop, the download committed and offered back, and the desktop
+  browser's `Download what is saved` were not tried; Phase 3's "Done when" waits on them.
+- What Day 8 showed: the track-reviewer found 53 of 82, 33 of them on a brief, many of them breaks a
+  brief removed or changed without saying so. Removing a feature costs the record more than adding
+  one: every track retired or re-recorded earlier breaks, and two reached the PR before CI's replay
+  caught them (D08.34, D08.63).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief |
 
 ## Retrospective
