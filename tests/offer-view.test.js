@@ -123,7 +123,7 @@ test("C08.18: Today says the progress is only on this phone, with Download my pr
   const neither = [
     ["with no word", todayState(blank())],
     ["with an unreadable progress", firstState("not json")],
-    ["with a newer progress", firstState('{"version":2}')],
+    ["with a newer progress", firstState('{"version":3}')],
   ];
   for (const [label, state] of neither) {
     const page = todayView(state, withOffer, DAY);
@@ -138,7 +138,7 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   const { firstState, readProgress } = await import("../app/progress.js");
   const withOffer = { ...data, offer: two };
   const CANNOT = { ...firstState("not json"), message: NOT_SAVED };
-  const NEWER = { ...firstState('{"version":2}'), message: NOT_SAVED };
+  const NEWER = { ...firstState('{"version":3}'), message: NOT_SAVED };
 
   const quiet = todayView(firstState("not json"), withOffer, DAY);
   assert.ok(!quiet.includes('class="message"'), "the unreadable Today draws an empty message");
@@ -207,7 +207,7 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   }
 
   for (const [label, state] of [
-    ["the newer version", firstState('{"version":2}')],
+    ["the newer version", firstState('{"version":3}')],
     ["progress with no problem", todayState(blank())],
     ["Maps with unreadable progress", { screen: "maps", progress: null, problem: CANNOT_READ }],
   ]) {

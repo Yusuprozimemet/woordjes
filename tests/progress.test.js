@@ -1,5 +1,6 @@
 // What app/progress.js does with the saved text (the spec's "The saved text and the presses,
-// exactly", C04.1 to C04.3), and C09.1: progress saved before Day 9 is read whole.
+// exactly", and "The saved format, version 2": C09.6 to C09.9), and C09.1: progress saved before
+// Day 9 is read whole.
 // The module is loaded inside each test, so that on a tree without it each test fails by an
 // assertion and not by an import error that prints an absolute path.
 import assert from "node:assert/strict";
@@ -13,8 +14,34 @@ async function load() {
   return import("../app/progress.js");
 }
 
-// A fresh copy of a saved progress with two words, a pair and changed settings.
+// A fresh copy of a saved progress of version 2, with two words that have a moment, a pair and
+// changed settings.
 function good() {
+  return {
+    version: 2,
+    words: {
+      huis: {
+        box: 2,
+        due: "2027-01-03",
+        misses: 1,
+        started: "2026-12-20",
+        at: "2027-01-01T09:30:00.000Z",
+      },
+      boom: {
+        box: 5,
+        due: "2027-02-01",
+        misses: 0,
+        started: "2026-11-01",
+        at: "2027-01-02T18:00:00.000Z",
+      },
+    },
+    pairs: { '["af","of"]': { box: 1, due: "2026-12-28", misses: 2 } },
+    settings: { newPerDay: 5, front: "Dutch" },
+  };
+}
+
+// The same progress as version 1, whose words have no moment.
+function goodV1() {
   return {
     version: 1,
     words: {
@@ -29,111 +56,105 @@ function good() {
 const cannotRead = "The saved progress cannot be read.";
 const newer = "This progress was saved by a newer version of the page.";
 
-// Each case is a name, a text and the problem it must give.
-const cases = [
+// The texts that are not an object of any version, each a name, a text and the problem it gives.
+const literals = [
   ["not json", "not json", cannotRead],
   ["an array", "[]", cannotRead],
   ["a number", "5", cannotRead],
   ["a string", '"x"', cannotRead],
   ["null", "null", cannotRead],
-  ["no version", JSON.stringify({ ...good(), version: undefined }), cannotRead],
-  ["version as a string", JSON.stringify({ ...good(), version: "1" }), cannotRead],
-  [
-    "a word's box 9",
-    JSON.stringify({
-      ...good(),
-      words: { ...good().words, huis: { ...good().words.huis, box: 9 } },
-    }),
-    cannotRead,
-  ],
-  [
-    "a word's box 0",
-    JSON.stringify({
-      ...good(),
-      words: { ...good().words, huis: { ...good().words.huis, box: 0 } },
-    }),
-    cannotRead,
-  ],
-  [
-    "a word's due tomorrow",
-    JSON.stringify({
-      ...good(),
-      words: { ...good().words, huis: { ...good().words.huis, due: "tomorrow" } },
-    }),
-    cannotRead,
-  ],
-  [
-    "the pair's box 9",
-    JSON.stringify({
-      ...good(),
-      pairs: { '["af","of"]': { box: 9, due: "2026-12-28", misses: 2 } },
-    }),
-    cannotRead,
-  ],
-  ["words as an array", JSON.stringify({ ...good(), words: [] }), cannotRead],
-  ["words null", JSON.stringify({ ...good(), words: null }), cannotRead],
-  [
-    "no settings",
-    JSON.stringify({ version: 1, words: good().words, pairs: good().pairs }),
-    cannotRead,
-  ],
-  ["settings 5", JSON.stringify({ ...good(), settings: 5 }), cannotRead],
-  ["settings null", JSON.stringify({ ...good(), settings: null }), cannotRead],
-  [
-    "settings without newPerDay",
-    JSON.stringify({ ...good(), settings: { front: "Dutch" } }),
-    cannotRead,
-  ],
-  ["pairs null", JSON.stringify({ ...good(), pairs: null }), cannotRead],
-  [
-    "a word as the number 5",
-    JSON.stringify({ ...good(), words: { ...good().words, huis: 5 } }),
-    cannotRead,
-  ],
-  [
-    "the pair's due tomorrow",
-    JSON.stringify({ ...good(), pairs: { '["af","of"]': { box: 1, due: "tomorrow", misses: 2 } } }),
-    cannotRead,
-  ],
-  [
-    "a word's box 2.5",
-    JSON.stringify({
-      ...good(),
-      words: { ...good().words, huis: { ...good().words.huis, box: 2.5 } },
-    }),
-    cannotRead,
-  ],
-  [
-    "newPerDay 2.5",
-    JSON.stringify({ ...good(), settings: { newPerDay: 2.5, front: "Dutch" } }),
-    cannotRead,
-  ],
-  ["pairs an array", JSON.stringify({ ...good(), pairs: [] }), cannotRead],
-  [
-    "a word null",
-    JSON.stringify({ ...good(), words: { ...good().words, huis: null } }),
-    cannotRead,
-  ],
-  [
-    "a word's due in a list",
-    JSON.stringify({
-      ...good(),
-      words: { ...good().words, huis: { ...good().words.huis, due: ["2027-01-03"] } },
-    }),
-    cannotRead,
-  ],
-  ["version as the string 2", JSON.stringify({ ...good(), version: "2" }), cannotRead],
-  ["version 2", JSON.stringify({ ...good(), version: 2 }), newer],
-  ["version 3", JSON.stringify({ ...good(), version: 3 }), newer],
 ];
 
-test("C04.1: readProgress(null) gives version 1, no words, no pairs, newPerDay 8 and front English", async () => {
+// The progress with the fields given changed on its word huis.
+const withHuis = (base, changes) => ({
+  ...base,
+  words: { ...base.words, huis: { ...base.words.huis, ...changes } },
+});
+
+// The texts made from a progress, each a name, a text and the problem it must give. They are
+// tried from version 2 and from version 1, so each rule is held to both versions.
+function casesFrom(base) {
+  return [
+    ["no version", JSON.stringify({ ...base, version: undefined }), cannotRead],
+    ["version as a string", JSON.stringify({ ...base, version: "1" }), cannotRead],
+    ["a word's box 9", JSON.stringify(withHuis(base, { box: 9 })), cannotRead],
+    ["a word's box 0", JSON.stringify(withHuis(base, { box: 0 })), cannotRead],
+    ["a word's due tomorrow", JSON.stringify(withHuis(base, { due: "tomorrow" })), cannotRead],
+    [
+      "the pair's box 9",
+      JSON.stringify({
+        ...base,
+        pairs: { '["af","of"]': { box: 9, due: "2026-12-28", misses: 2 } },
+      }),
+      cannotRead,
+    ],
+    ["words as an array", JSON.stringify({ ...base, words: [] }), cannotRead],
+    ["words null", JSON.stringify({ ...base, words: null }), cannotRead],
+    [
+      "no settings",
+      JSON.stringify({ version: base.version, words: base.words, pairs: base.pairs }),
+      cannotRead,
+    ],
+    ["settings 5", JSON.stringify({ ...base, settings: 5 }), cannotRead],
+    ["settings null", JSON.stringify({ ...base, settings: null }), cannotRead],
+    [
+      "settings without newPerDay",
+      JSON.stringify({ ...base, settings: { front: "Dutch" } }),
+      cannotRead,
+    ],
+    ["pairs null", JSON.stringify({ ...base, pairs: null }), cannotRead],
+    [
+      "a word as the number 5",
+      JSON.stringify({ ...base, words: { ...base.words, huis: 5 } }),
+      cannotRead,
+    ],
+    [
+      "the pair's due tomorrow",
+      JSON.stringify({ ...base, pairs: { '["af","of"]': { box: 1, due: "tomorrow", misses: 2 } } }),
+      cannotRead,
+    ],
+    ["a word's box 2.5", JSON.stringify(withHuis(base, { box: 2.5 })), cannotRead],
+    [
+      "newPerDay 2.5",
+      JSON.stringify({ ...base, settings: { newPerDay: 2.5, front: "Dutch" } }),
+      cannotRead,
+    ],
+    ["pairs an array", JSON.stringify({ ...base, pairs: [] }), cannotRead],
+    ["a word null", JSON.stringify({ ...base, words: { ...base.words, huis: null } }), cannotRead],
+    ["a word's due in a list", JSON.stringify(withHuis(base, { due: ["2027-01-03"] })), cannotRead],
+    ["version as the string 2", JSON.stringify({ ...base, version: "2" }), cannotRead],
+    ["version 3", JSON.stringify({ ...base, version: 3 }), newer],
+    ["a word's at null", JSON.stringify(withHuis(base, { at: null })), cannotRead],
+    ["a word's at 5", JSON.stringify(withHuis(base, { at: 5 })), cannotRead],
+    ["a word's at empty", JSON.stringify(withHuis(base, { at: "" })), cannotRead],
+    ["a word's at a day", JSON.stringify(withHuis(base, { at: "2027-03-01" })), cannotRead],
+    [
+      "a word's at without milliseconds or offset",
+      JSON.stringify(withHuis(base, { at: "2027-03-01T10:00:00Z" })),
+      cannotRead,
+    ],
+    [
+      "a word's at with an offset",
+      JSON.stringify(withHuis(base, { at: "2027-03-01T10:00:00.000+01:00" })),
+      cannotRead,
+    ],
+  ];
+}
+
+// Each case is tried with its name and the version of the progress it was made from.
+const table = [
+  ...literals,
+  ...casesFrom(good()).map(([name, text, problem]) => [`${name} from version 2`, text, problem]),
+  ...casesFrom(goodV1()).map(([name, text, problem]) => [`${name} from version 1`, text, problem]),
+];
+
+test("C09.6: readProgress(null) gives version 2, no words, no pairs, newPerDay 8 and front English", async () => {
   const { readProgress } = await load();
   const first = readProgress(null);
   assert.deepEqual(
     first,
     {
-      progress: { version: 1, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } },
+      progress: { version: 2, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } },
     },
     "readProgress(null) gives the first progress",
   );
@@ -146,27 +167,86 @@ test("C04.1: readProgress(null) gives version 1, no words, no pairs, newPerDay 8
   );
 });
 
-test("C04.2: progress with two words, a pair and changed settings comes back equal through writeProgress and readProgress", async () => {
+test("C09.7: progress of version 2 with two words that have a moment, a pair and changed settings comes back equal through writeProgress and readProgress, and the text holds version 2", async () => {
   const { readProgress, writeProgress } = await load();
   const progress = good();
   const text = writeProgress(progress);
-  assert.ok(text.includes('"version":1'), "writeProgress writes version 1");
+  assert.ok(text.includes('"version":2'), "writeProgress writes version 2");
   assert.deepEqual(readProgress(text), { progress }, "the text reads back as the same progress");
+  assert.ok(
+    writeProgress({ ...good(), version: 1 }).includes('"version":2'),
+    "writeProgress of a progress of version 1 writes version 2",
+  );
 });
 
-test("C04.3: text that cannot be read, or of a newer version, gives a problem and no progress", async () => {
+test("C09.8: text that cannot be read, or of a newer version, gives a problem and no progress, from version 2 and from version 1", async () => {
   const { readProgress } = await load();
-  assert.equal(cases.length, 28, "the table holds the 28 cases");
-  for (const [name, text, problem] of cases) {
+  assert.equal(table.length, 61, "the table holds the 61 cases");
+  for (const [name, text, problem] of table) {
     assert.deepEqual(readProgress(text), { problem }, `${name}: gives the problem and no progress`);
   }
-  const extra = { ...good(), note: "x" };
+  const extra = good();
+  extra.note = "x";
   extra.words = { ...extra.words, huis: { ...extra.words.huis, seen: 3 } };
   extra.settings = { ...extra.settings, topic: "Wonen" };
   assert.deepEqual(
     readProgress(JSON.stringify(extra)),
     { progress: extra },
     "fields the check does not name are kept unchanged",
+  );
+});
+
+// A version 1 text with a word in each box, all due 2027-03-31, and one pair.
+const VERSION_1_BOXES =
+  '{"version":1,"words":{"een":{"box":1,"due":"2027-03-31","misses":0,"started":"2027-01-01"},"twee":{"box":2,"due":"2027-03-31","misses":0,"started":"2027-01-01"},"drie":{"box":3,"due":"2027-03-31","misses":0,"started":"2027-01-01"},"vier":{"box":4,"due":"2027-03-31","misses":0,"started":"2027-01-01"},"vijf":{"box":5,"due":"2027-03-31","misses":0,"started":"2027-01-01"}},"pairs":{"af-of":{"box":2,"due":"2027-04-01","misses":0}},"settings":{"newPerDay":8,"front":"English"}}';
+
+test("C09.9: a version 1 text gives each word the moment of its box, a word that has one keeps it, and a pair gets none", async () => {
+  const { readProgress } = await load();
+  const { progress } = readProgress(VERSION_1_BOXES);
+  assert.ok(progress, "the version 1 text is read");
+  const moments = [
+    ["een", 1, "2027-03-30T00:00:00.000Z"],
+    ["twee", 2, "2027-03-28T00:00:00.000Z"],
+    ["drie", 3, "2027-03-24T00:00:00.000Z"],
+    ["vier", 4, "2027-03-17T00:00:00.000Z"],
+    ["vijf", 5, "2027-03-01T00:00:00.000Z"],
+  ];
+  for (const [dutch, box, moment] of moments) {
+    assert.ok(dutch in progress.words, `the word ${dutch} is read`);
+    assert.equal(progress.words[dutch].at, moment, `a word of box ${box} has its moment`);
+  }
+  assert.equal(progress.version, 2, "the progress is version 2");
+  assert.deepEqual(
+    progress.words.drie,
+    { box: 3, due: "2027-03-31", misses: 0, started: "2027-01-01", at: "2027-03-24T00:00:00.000Z" },
+    "a word keeps its four fields and gains its moment",
+  );
+  assert.ok("af-of" in progress.pairs, "the pair is read");
+  assert.equal(Object.hasOwn(progress.pairs["af-of"], "at"), false, "the pair has no moment");
+  const kept = readProgress(
+    '{"version":1,"words":{"een":{"box":1,"due":"2027-03-31","misses":0,"started":"2027-01-01","at":"2027-03-02T08:00:00.000Z"}},"pairs":{},"settings":{"newPerDay":8,"front":"English"}}',
+  );
+  assert.ok(
+    kept.progress && "een" in kept.progress.words,
+    "the version 1 word with a moment is read",
+  );
+  assert.equal(
+    kept.progress.words.een.at,
+    "2027-03-02T08:00:00.000Z",
+    "a word that has a moment keeps it",
+  );
+  const gets = readProgress(
+    '{"version":2,"words":{"drie":{"box":3,"due":"2027-03-31","misses":0,"started":"2027-01-01"}},"pairs":{"af-of":{"box":1,"due":"2027-04-01","misses":0,"at":null}},"settings":{"newPerDay":8,"front":"English"}}',
+  );
+  assert.ok(
+    gets.progress && "drie" in gets.progress.words,
+    "the version 2 word without a moment is read",
+  );
+  assert.equal(gets.progress.pairs["af-of"].at, null, "a pair's at is not looked at and kept");
+  assert.equal(
+    gets.progress.words.drie.at,
+    "2027-03-24T00:00:00.000Z",
+    "a version 2 word without a moment gets its box's",
   );
 });
 

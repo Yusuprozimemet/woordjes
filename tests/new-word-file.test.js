@@ -130,7 +130,7 @@ test("C06.3: with the row back, the word has the box, day and misses it had", ()
   const read = readProgress(writeProgress(saved));
   assert.equal(read.problem, undefined);
   const back = read.progress;
-  assert.deepEqual(back.words.een, PROGRESS.words.een);
+  assert.deepEqual(back.words.een, { ...PROGRESS.words.een, at: "2027-02-26T00:00:00.000Z" });
 
   const data = dataOf(ROWS);
   const counts = today(data, back, DAY);

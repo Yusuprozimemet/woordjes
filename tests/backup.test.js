@@ -1,4 +1,4 @@
-// The backup file's text and the Backup screen's presses (the spec's C06.5, C06.6, C08.22 and C09.2): what
+// The backup file's text and the Backup screen's presses (the spec's C08.22, C09.2, C09.10 and C09.11): what
 // backupOf and readBackup make and refuse, and that the Backup screen's presses do nothing. Each test
 // loads its module inside itself, so that a missing function fails by an assertion and not by an
 // import error.
@@ -14,15 +14,27 @@ const NEWER_PROGRESS = "This progress was saved by a newer version of the page."
 const DATA = { words: [], groups: [], links: [] };
 
 function blank() {
-  return { version: 1, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } };
+  return { version: 2, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } };
 }
 
 function held() {
   return {
-    version: 1,
+    version: 2,
     words: {
-      huis: { box: 2, due: "2027-01-03", misses: 1, started: "2026-12-20" },
-      boom: { box: 5, due: "2027-02-01", misses: 0, started: "2026-11-01" },
+      huis: {
+        box: 2,
+        due: "2027-01-03",
+        misses: 1,
+        started: "2026-12-20",
+        at: "2027-01-01T09:30:00.000Z",
+      },
+      boom: {
+        box: 5,
+        due: "2027-02-01",
+        misses: 0,
+        started: "2026-11-01",
+        at: "2027-01-02T18:00:00.000Z",
+      },
     },
     pairs: { '["af","of"]': { box: 1, due: "2026-12-28", misses: 2 } },
     settings: { newPerDay: 3, front: "Dutch" },
@@ -45,14 +57,18 @@ async function loadSchedule() {
   return mod.act;
 }
 
-test("C06.5: backupOf gives the file's name and text, and readBackup reads them back", async () => {
+test("C09.10: backupOf gives the file's name and text, and readBackup reads them back", async () => {
   const mod = await import("../app/progress.js");
   assert.equal(typeof mod.backupOf, "function", "no backupOf");
   assert.equal(typeof mod.readBackup, "function", "no readBackup");
-  assert.deepEqual(mod.backupOf(blank(), DAY), {
-    name: "woordjes-2026-12-26.json",
-    text: '{"app":"woordjes","saved":"2026-12-26","progress":{"version":1,"words":{},"pairs":{},"settings":{"newPerDay":8,"front":"English"}}}',
-  });
+  assert.deepEqual(
+    mod.backupOf(blank(), DAY),
+    {
+      name: "woordjes-2026-12-26.json",
+      text: '{"app":"woordjes","saved":"2026-12-26","progress":{"version":2,"words":{},"pairs":{},"settings":{"newPerDay":8,"front":"English"}}}',
+    },
+    "backupOf does not give the name and the text of progress with no words",
+  );
   assert.deepEqual(mod.readBackup(mod.backupOf(blank(), DAY).text), {
     saved: DAY,
     progress: blank(),
@@ -63,7 +79,7 @@ test("C06.5: backupOf gives the file's name and text, and readBackup reads them 
   });
 });
 
-test("C06.6: readBackup refuses what is not a backup, each with its sentence, without throwing", async () => {
+test("C09.11: readBackup refuses what is not a backup, and a file of version 3 as newer, without throwing", async () => {
   const mod = await import("../app/progress.js");
   assert.equal(typeof mod.readBackup, "function", "no readBackup");
   const wrap = (progress, saved = DAY) => JSON.stringify({ app: "woordjes", saved, progress });
@@ -71,7 +87,12 @@ test("C06.6: readBackup refuses what is not a backup, each with its sentence, wi
   withBox9.words.huis.box = 9;
   const withDueX = held();
   withDueX.words.huis.due = "x";
-  const version2 = { ...held(), version: 2 };
+  const version3 = { ...held(), version: 3 };
+  assert.deepEqual(
+    mod.readBackup(wrap(held())),
+    { saved: DAY, progress: held() },
+    "a file of version 2 with a word is read",
+  );
   const cases = [
     ["not JSON", "{", NOT_BACKUP],
     ["null", "null", NOT_BACKUP],
@@ -93,7 +114,7 @@ test("C06.6: readBackup refuses what is not a backup, each with its sentence, wi
     ["no progress", JSON.stringify({ app: "woordjes", saved: DAY }), NOT_BACKUP],
     ["a word in box 9", wrap(withBox9), NOT_BACKUP],
     ["a due day x", wrap(withDueX), NOT_BACKUP],
-    ["version 2", wrap(version2), NEWER],
+    ["version 3", wrap(version3), NEWER],
   ];
   for (const [label, text, sentence] of cases) {
     assert.deepEqual(mod.readBackup(text), { problem: sentence }, label);

@@ -92,7 +92,7 @@ function tabTo(html, label) {
 test("C04.13: a saved text that cannot be used shows its sentence, and no Start", async () => {
   const views = await loadViews("pageView");
   const progress = await loadProgress("firstState");
-  for (const text of ["not json", '{"version":2}']) {
+  for (const text of ["not json", '{"version":3}']) {
     const s = progress.firstState(text);
     const html = views.pageView(s, data, day);
     assert.ok(
@@ -245,7 +245,16 @@ test("C05.14: firstState opens on Today with the progress, or with no progress a
   const s = progress.firstState(writeProgress(p5));
   assert.deepEqual(
     s,
-    { screen: "today", topic: "", message: "", progress: p5 },
+    {
+      screen: "today",
+      topic: "",
+      message: "",
+      progress: {
+        ...p5,
+        version: 2,
+        words: { "de kat": { ...p5.words["de kat"], at: "2027-01-09T00:00:00.000Z" } },
+      },
+    },
     "firstState of a saved progress does not open on Today with it",
   );
   assert.ok(!("problem" in s), "firstState of a saved progress has a problem key");
@@ -253,14 +262,14 @@ test("C05.14: firstState opens on Today with the progress, or with no progress a
   const fresh = progress.firstState(null);
   assert.deepEqual(
     fresh,
-    { screen: "today", topic: "", message: "", progress: progressWith(8) },
+    { screen: "today", topic: "", message: "", progress: { ...progressWith(8), version: 2 } },
     "firstState(null) does not open on Today with a new progress",
   );
   assert.ok(!("problem" in fresh), "firstState(null) has a problem key");
 
   for (const [text, problem] of [
     ["not json", "The saved progress cannot be read."],
-    ['{"version":2}', "This progress was saved by a newer version of the page."],
+    ['{"version":3}', "This progress was saved by a newer version of the page."],
   ]) {
     assert.deepEqual(
       progress.firstState(text),

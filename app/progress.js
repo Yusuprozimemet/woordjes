@@ -2,11 +2,17 @@
 // one key, checked before the page uses it: a text that cannot be read, or one saved by a newer
 // version of the page, gives a problem and no progress, so the page never writes over it by mistake.
 // The module reads no clock and no storage: the caller passes the text in and stores what comes back.
+// The text is version 2: a word read without a moment gets the start of the day it was last
+// answered, and a word that has one keeps it.
+
+import { addDays, INTERVALS } from "./schedule.js";
 
 const cannotRead = "The saved progress cannot be read.";
 const newer = "This progress was saved by a newer version of the page.";
 const notBackup = "This is not a Woordjes backup.";
 const newerBackup = "This backup was saved by a newer version of the page.";
+
+const VERSIONS = [1, 2];
 
 function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -26,23 +32,44 @@ function isCard(card) {
   );
 }
 
-function isVersion1(value) {
+const isMoment = (value) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value);
+
+// A word is a card whose moment, when it has the field, is a moment. A pair is a card only.
+function isWord(word) {
+  return isCard(word) && (!Object.hasOwn(word, "at") || isMoment(word.at));
+}
+
+function isProgress(value) {
   return (
     isObject(value.words) &&
     isObject(value.pairs) &&
     isObject(value.settings) &&
     Number.isInteger(value.settings.newPerDay) &&
-    Object.values(value.words).every(isCard) &&
+    Object.values(value.words).every(isWord) &&
     Object.values(value.pairs).every(isCard)
   );
 }
 
+// A word with no moment gets the start of the day its box's interval before its due day: the day
+// it was last answered, as a version 1 text gives it.
+function withMoments(words) {
+  return Object.fromEntries(
+    Object.entries(words).map(([dutch, word]) => [
+      dutch,
+      Object.hasOwn(word, "at")
+        ? word
+        : { ...word, at: `${addDays(word.due, -INTERVALS[word.box])}T00:00:00.000Z` },
+    ]),
+  );
+}
+
 // The progress as it was saved, or the sentence that says why it cannot be used. Nothing is
-// mended here: a field the page does not know is kept as it is.
+// mended here but a word's missing moment: a field the page does not know is kept as it is.
 export function readProgress(text) {
   if (text === null) {
     return {
-      progress: { version: 1, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } },
+      progress: { version: 2, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } },
     };
   }
   let value;
@@ -54,17 +81,17 @@ export function readProgress(text) {
   if (!isObject(value)) {
     return { problem: cannotRead };
   }
-  if (typeof value.version === "number" && value.version > 1) {
+  if (typeof value.version === "number" && value.version > 2) {
     return { problem: newer };
   }
-  if (value.version !== 1 || !isVersion1(value)) {
+  if (!VERSIONS.includes(value.version) || !isProgress(value)) {
     return { problem: cannotRead };
   }
-  return { progress: value };
+  return { progress: { ...value, version: 2, words: withMoments(value.words) } };
 }
 
 export function writeProgress(progress) {
-  return JSON.stringify({ ...progress, version: 1 });
+  return JSON.stringify({ ...progress, version: 2 });
 }
 
 // The backup file of the progress on a day: its name and its text. The progress is written as
