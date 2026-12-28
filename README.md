@@ -14,6 +14,12 @@ The eight Days were built by AI coding agents, run by
 [agentic-workflow-driver](https://github.com/Yusuprozimemet/agentic-workflow-driver) with a loop
 around it, much of it while the maintainer slept.
 
+<div align="center">
+
+https://github.com/user-attachments/assets/b875da8f-24e1-4c6d-a9b2-569e296c4ca9
+
+</div>
+
 ![The driver starts a session for each step; CI and a reviewer check the pull request; the driver merges it and takes the next step. When a decision is not the driver's to make, a stand-in agent answers and the loop starts the driver again, or stops for the maintainer.](docs/images/how-it-was-built.svg)
 
 - **The maintainer** decided what to build (`plan.md`) and what the loop was allowed to decide.
