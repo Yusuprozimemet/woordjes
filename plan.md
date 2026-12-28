@@ -236,34 +236,40 @@ stopped.
 - The move to `https://woordjes.yusup.dev/`, after Day 9's close and before Day 10. It is not a Day:
   no rule and no screen changes. Saved progress does not follow to a new address, so the order
   matters:
-  1. The maintainer opens the page on the phone, with a connection, until it runs Day 9's version,
-     downloads the progress and answers no more cards there. The file is committed as
-     `progress/progress.json` and merged, and the published file holds the phone's words.
+  1. On the phone, the maintainer opens the page where they practise, the icon or the browser, with a
+     connection, downloads the progress and answers no more cards there. The version in the file must
+     be Day 9's; if it is not, they open the page again and download again. They note how many words the
+     file holds, and the box and due day of a few not due yet. The file is committed as `progress/progress.json`
+     and merged, and the published file is seen to hold those words.
   2. The maintainer sets the domain in the repository's Pages settings, and after that makes the DNS
      record: a `CNAME` from `woordjes.yusup.dev` to `yusuprozimemet.github.io`. HTTPS is enforced as
-     soon as GitHub offers it. No `CNAME` file is needed, since a workflow publishes the site.
-  3. At the new address the maintainer loads the file and compares the counts on Today with the old
-     page's. Only then does the new page go on the home screen and the old one come off it: the old
-     one is kept on the phone and would go on opening, with progress of its own.
-  4. A pull request changes the old address where the repository names it as the live one: `README.md`,
-     `CLAUDE.md`, `docs/procedure.md`, `docs/workflow.md`, `.claude/agents/instrument-auditor.md`, the
-     address in `tests/sw.test.js` and the comment on shared caches in `sw.js`. The specs of Days 4 and
-     7 are closed and stay as they are.
+     soon as GitHub offers it, and step 3 waits for that. No `CNAME` file is needed, since a workflow
+     publishes the site.
+  3. The new page goes on the home screen and is opened from there, since the icon may not see what was
+     saved in the browser. The maintainer loads the file before answering any card: the page offers it
+     only while it has no progress. If there is no offer, they open the page again with a connection.
+     The Words screen shows the noted words in the same box and on the same day. Only then does the old
+     icon come off: the old page is kept on the phone and would go on opening, with progress of its own.
+  4. A pull request changes the old address where the repository names it as the live one: this plan,
+     `README.md`, `CLAUDE.md`, `docs/procedure.md`, `docs/workflow.md`,
+     `.claude/agents/instrument-auditor.md`, the address in `tests/sw.test.js` and the comment on shared
+     caches in `sw.js`. The specs of Days 4 and 7 are closed and stay as they are.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
   sent goes with the next answer, or when the page is opened or looked at again. The copy follows
   the rule of the merge: an older answer never replaces a newer one there. The first sign-in on a
   device merges what it holds and replaces nothing. Signing out leaves the progress on the device.
-- Day 10 does not start before the move is done. Before its first track, the maintainer makes the Supabase project and the account, runs the
-  SQL of `supabase/`, and gives the project's address and publishable key.
+- Day 10 does not start before the move is done. Before its first track, the maintainer makes the
+  Supabase project and the account, runs the SQL of `supabase/`, and gives the project's address and
+  publishable key.
 - **Done when:** `npm test` passes in CI, with tests of the merge, of progress saved before Day 9, and
-  of what is sent and read back against answers written in the test; by hand, the Today screen at the
-  new address shows the counts the old one showed; words answered on the
-  phone without a connection and other words answered on the computer give the same counts on both
-  Today screens once both have been online; a word answered on both has its newest answer on both; and
-  while the table holds the account's progress, a request with the publishable key and no login
-  reads no row and writes none.
+  of what is sent and read back against answers written in the test; by hand, the new address shows the
+  words of the downloaded file in the same boxes and on the same days; words answered on the phone
+  without a connection and other words answered on the computer give the same counts on both Today
+  screens once both have been online; a word answered on both has its newest answer on both; and while
+  the table holds the account's progress, a request with the publishable key and no login reads no row
+  and writes none.
 
 ## Stopping points
 
