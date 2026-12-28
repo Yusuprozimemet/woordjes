@@ -115,7 +115,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: same root is drawn as similar → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#29)
       broken: a Preposition is coloured as a noun → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#29)
       broken: an unknown category is coloured as a noun → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#29)
-      broken: the words alone are dropped → AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: (#29)
+      broken: the words alone are dropped → AssertionError [ERR_ASSERTION]: the box of d, alone, does not hold its Example (#97)
       broken: an empty list of words alone is drawn → AssertionError [ERR_ASSERTION]: an empty list of words alone is drawn (#29)
 - [x] C03.7 **new** — `wordView(dutch, data)` holds the word, its `English` and its `Example`; each
       neighbour as a button with its kind, `Dutch` and `English`; a button to the group's next word,

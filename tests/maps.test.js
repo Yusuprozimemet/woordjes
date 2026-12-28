@@ -1,4 +1,4 @@
-// What the maps are drawn from (the spec's C03.1 to C03.4): the topics of the groups, the pairs
+// What the maps are drawn from (the spec's C03.1, C03.2, C03.4 and C08.13): the topics of the groups, the pairs
 // of a group, the neighbours of a word and the screen each tap goes to. Each test loads its
 // module inside itself, so that a missing function fails by an assertion and not by an import
 // error.
@@ -67,21 +67,22 @@ test("C03.2: groupMap gives each link inside the group once, in the file's order
   assert.deepEqual(single, { pairs: [], alone: ["a"] });
 });
 
-test("C03.3: neighbours gives each link naming the word, from either side, in the file's order", async () => {
+test("C08.13: neighbours gives the other word, the kind and the note of each link naming the word, in the file's order", async () => {
   const { neighbours } = await load("links.js", "neighbours");
+  const noted = (from, to, kind, note) => ({ ...link(from, to, kind), note });
   const links = [
-    link("a", "b", "opposite"),
-    link("c", "a", "same root"),
-    link("x", "y", "similar"),
-    link("a", "z", "easy to confuse"),
+    noted("a", "b", "opposite", "tegenover"),
+    noted("c", "a", "same root", ""),
+    noted("x", "y", "similar", "n"),
+    noted("a", "z", "easy to confuse", "<i>&"),
   ];
   assert.deepEqual(neighbours("a", links), [
-    { dutch: "b", kind: "opposite" },
-    { dutch: "c", kind: "same root" },
-    { dutch: "z", kind: "easy to confuse" },
+    { dutch: "b", kind: "opposite", note: "tegenover" },
+    { dutch: "c", kind: "same root", note: "" },
+    { dutch: "z", kind: "easy to confuse", note: "<i>&" },
   ]);
   assert.deepEqual(neighbours("q", links), []);
-  assert.deepEqual(neighbours("y", links), [{ dutch: "x", kind: "similar" }]);
+  assert.deepEqual(neighbours("y", links), [{ dutch: "x", kind: "similar", note: "n" }]);
 });
 
 test("C03.4: go gives the screen each tap names, back to the group or the list, next round the group", async () => {
