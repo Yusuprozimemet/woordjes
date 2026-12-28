@@ -406,8 +406,8 @@ test("C08.3: an easy to confuse link is drawn with its kind on the group map, on
 });
 
 // The words, the group and the links of C08.12's group map: a is drawn in two pairs, with b and
-// with c; d and e are alone. a, b and d have an Example, a's hostile; c and e have none. a's link
-// to x leaves the group, so x is drawn on a's word map only.
+// with c; d, e and y are alone, y a word the list does not hold. a, b and d have an Example, a's
+// hostile; c, e and y have none. a's link to x leaves the group, so x is drawn on a's word map only.
 const exampleData = {
   words: [
     { ...word("a", "ay", "Noun"), example: bad },
@@ -417,27 +417,30 @@ const exampleData = {
     word("e", "ee", "Noun"),
     { ...word("x", "ex", "Noun"), example: "Buiten de groep." },
   ],
-  groups: [{ name: "G", words: ["a", "b", "c", "d", "e"] }],
+  groups: [{ name: "G", words: ["a", "b", "c", "d", "e", "y"] }],
   links: [link("a", "b", "similar"), link("a", "c", "opposite"), link("a", "x", "same root")],
 };
 
 test("C08.12: every box of the group map holds its word's Example under its English, escaped and lang=nl", async () => {
   const { groupView } = await load("groupView");
   const drawn = groupView("G", exampleData);
+  assert.ok(!drawn.includes(bad), "the group map holds a's Example unescaped");
+  // The boxes with lang="nl" taken off the Example, so that a missing lang fails its own assertion.
+  const plain = drawn.replaceAll('<span class="example" lang="nl">', '<span class="example">');
   const under = (english, example) =>
-    `<span class="english">${english}</span><span class="example" lang="nl">${example}</span></button>`;
+    `<span class="english">${english}</span><span class="example">${example}</span></button>`;
   assert.equal(
-    count(drawn, under("ay", badEsc)),
+    count(plain, under("ay", badEsc)),
     2,
     "the box of a does not hold its Example in both pairs",
   );
   assert.equal(
-    count(drawn, under("bee", "Het is b.")),
+    count(plain, under("bee", "Het is b.")),
     1,
     "the box of b does not hold its Example",
   );
   assert.equal(
-    count(drawn, under("dee", "Een d hier.")),
+    count(plain, under("dee", "Een d hier.")),
     1,
     "the box of d, alone, does not hold its Example",
   );
@@ -449,8 +452,16 @@ test("C08.12: every box of the group map holds its word's Example under its Engl
     drawn.includes(`<span class="english">ee</span></button>`),
     "the box of e, with no Example, holds an element after its English",
   );
+  assert.ok(
+    drawn.includes(`<span lang="nl">y</span> <span class="english"></span></button>`),
+    "the box of y, which the list does not hold, holds an element after its English",
+  );
   assert.equal(count(drawn, 'class="example"'), 4, "the group map holds an Example of no box");
-  assert.ok(!drawn.includes(bad), "the group map holds a's Example unescaped");
+  assert.equal(
+    count(drawn, '<span class="example" lang="nl">'),
+    4,
+    'an Example on the group map is not marked lang="nl"',
+  );
 
   const { wordView } = await load("wordView");
   const map = wordView("a", exampleData);
@@ -495,11 +506,11 @@ test("C08.13: the back of a card shows each linked word's note, escaped and as t
     return text.slice(at, text.indexOf("</li>", at));
   };
   const cardOfA = cardView(back("a"), data);
+  assert.ok(!cardOfA.includes(bad), "a's card holds the note unescaped");
   assert.ok(
     itemOf(cardOfA, "b").includes(`<span class="note">${badEsc}</span>`),
     "the link of b on a's card does not show its note, escaped",
   );
-  assert.ok(!cardOfA.includes(bad), "a's card holds the note unescaped");
   assert.ok(
     !itemOf(cardOfA, "c").includes('class="note"'),
     "the link of c on a's card, with no note, holds a note element",
