@@ -2,7 +2,7 @@
 // Days are YYYY-MM-DD strings and are counted in UTC, so the answer does not depend on the
 // time zone the phone is set to. The day is always passed in: this module reads no clock.
 
-import { readBackup } from "./progress.js";
+import { readBackup, readProgress } from "./progress.js";
 
 // Days until a word is due again, by the box it is put in.
 export const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -331,12 +331,22 @@ function loadOffer(state, data, save) {
   return { screen: "today", topic: "", message: "", progress };
 }
 
+// Removes saved progress that cannot be read and opens Today on a new one, as a phone with nothing
+// saved starts: only on Today, only with that problem; never over the newer version's progress. When
+// the new progress is not saved the state stays, with the message.
+function restart(state, save) {
+  if (state.screen !== "today" || state.problem !== UNREADABLE) return state;
+  const fresh = readProgress(null).progress;
+  if (!stored(save, fresh)) return { ...state, message: NOT_SAVED };
+  return { screen: "today", topic: "", message: "", progress: fresh };
+}
+
 // The screen after one tap. A press saves through `save`, which answers true when the progress
 // is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
 // `chooseTopic` and `setFront` are Today's. `loadOffer` loads the site's offer, which a problem does
-// not leave out. `backup`, `pickBackup`, `keep` and `replace` are the Backup screen's, and `words`
-// and `search` the Words screen's, which a problem does not leave out. The day is passed in: this
-// function reads no clock.
+// not leave out; `restart` starts again over unreadable progress only. `backup`, `pickBackup`, `keep`
+// and `replace` are the Backup screen's, and `words` and `search` the Words screen's, which a problem
+// does not leave out. The day is passed in: this function reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
@@ -350,6 +360,7 @@ export function act(state, action, data, day, save) {
   if (action.to === "keep") return keep(state);
   if (action.to === "replace") return replace(state, save);
   if (action.to === "loadOffer") return loadOffer(state, data, save);
+  if (action.to === "restart") return restart(state, save);
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
   if (action.to === "setFront") return setFront(state, action.front, save);
   if (action.to === "start") return begin(state, data, day);

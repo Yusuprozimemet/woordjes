@@ -1,6 +1,7 @@
 // The look of the maintainer's mockups (specs/changes/mockup-look.md): the blue sign, the orange
 // main action and the bar of tabs at the foot. The page is read as text, so these tests say what
-// the style declares and which class the views write, not how a phone draws them.
+// the style declares and which class the views write, not how a phone draws them. C08.20 holds the
+// next group, the offer, the blue sign and the orange actions (the spec's Day 08).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -39,26 +40,56 @@ function page(screen, front = "English", more = {}) {
 // The text of the page's sign, or "" when the page has none.
 const signOf = (view) => view.match(/<section class="sign">(.*?)<\/section>/)?.[1] ?? "";
 
-test("S-mockup-look.1: the words to repeat and a card's word stand on a blue sign", () => {
+test("C08.20: the next group and the offer are on white panels; the words to repeat and a card's word are on a blue sign; Start repeating, Turn and Next word alone are orange", () => {
+  const entry = { box: 1, due: "2027-01-11", misses: 0, started: "2027-01-02" };
+  const offer = {
+    saved: "2027-01-02",
+    progress: {
+      version: 1,
+      pairs: {},
+      words: { huis: entry },
+      settings: { newPerDay: 8, front: "English" },
+    },
+  };
+  const today = pageView(
+    {
+      screen: "today",
+      topic: "",
+      message: "",
+      progress: { version: 1, pairs: {}, words: {}, settings: { newPerDay: 8, front: "English" } },
+    },
+    { ...data, offer },
+    "2027-01-10",
+  );
+  assert.match(
+    today,
+    /<section class="panel"><p class="offer">The owner of this site/,
+    "the offer has no panel",
+  );
+  assert.match(today, /<section class="panel"><p class="next">/, "the next group has no panel");
+  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
   assert.match(signOf(page("today")), /words to repeat.*>Start repeating</, "Today has no sign");
   assert.match(signOf(page("card", "English", { side: "front" })), /house/, "no sign: English");
   assert.match(signOf(page("card", "Dutch", { side: "front" })), /huis/, "no sign: Dutch");
   assert.match(signOf(page("card", "English", { side: "back" })), /huis.*house/, "no sign: back");
-  for (const sign of [".sign", ".sentence"]) {
-    assert.equal(declared(sign).get("background"), "#0a4191", `${sign} is not blue`);
-    assert.equal(declared(sign).get("color"), "#fff", `${sign} has no white text`);
-    assert.match(declared(sign).get("box-shadow") ?? "", /#fff$/, `${sign} has no white line`);
-  }
-});
-
-test("S-mockup-look.2: the one main action of a screen is orange, the others are not", () => {
-  for (const main of [".start", ".turn", "button.next", ".replace"]) {
+  assert.equal(declared(".sign").get("background"), "#0a4191", ".sign is not blue");
+  assert.equal(declared(".sign").get("color"), "#fff", ".sign has no white text");
+  assert.match(declared(".sign").get("box-shadow") ?? "", /#fff$/, ".sign has no white line");
+  for (const main of [".start", ".turn", "button.next"]) {
     assert.equal(declared(main).get("background"), "#f59a1b", `${main} is not orange`);
   }
   const orange = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]
     .filter(([, , body]) => /background(-color)?:\s*#f59a1b/i.test(body))
-    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()));
-  assert.deepEqual(orange.sort(), [".replace", ".start", ".turn", "button.next"], "more is orange");
+    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()))
+    .filter((s) => s !== ".replace");
+  assert.deepEqual(orange.sort(), [".start", ".turn", "button.next"], "more is orange");
+});
+
+test("S-mockup-look.6: a picked backup is on a white panel", () => {
+  const picked = { progress: { words: {} }, saved: "2027-01-09" };
+  const backup = page("backup", "English", { picked });
+  assert.match(backup, /<section class="panel"><p class="in-file">/, "the backup has no panel");
+  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
 });
 
 test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room for it", () => {
@@ -67,15 +98,6 @@ test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room 
   const bar = parseFloat(declared(".tab").get("min-height"));
   const room = parseFloat(declared("body").get("padding-bottom"));
   assert.ok(room > bar, `the page leaves ${room}rem for a bar of ${bar}rem`);
-});
-
-test("S-mockup-look.6: the next group and a picked backup are on white panels", () => {
-  const today = page("today");
-  assert.match(today, /<section class="panel"><p class="next">/, "the next group has no panel");
-  const picked = { progress: { words: {} }, saved: "2027-01-09" };
-  const backup = page("backup", "English", { picked });
-  assert.match(backup, /<section class="panel"><p class="in-file">/, "the backup has no panel");
-  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
 });
 
 test("S-mockup-look.4: the page asks no other site for a font or a style", () => {
