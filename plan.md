@@ -239,8 +239,8 @@ stopped.
   1. On the phone, the maintainer opens the page where they practise, the icon or the browser, with a
      connection, downloads the progress and answers no more cards there. The version in the file must
      be Day 9's; if it is not, they open the page again and download again. They note how many words the
-     file holds, and the box and due day of a few not due yet. The file is committed as `progress/progress.json`
-     and merged, and the published file is seen to hold those words.
+     file holds, and the box and due day of a few words not due for a week. The file is committed as
+     `progress/progress.json` and merged, and the published file is seen to hold those words.
   2. The maintainer sets the domain in the repository's Pages settings, and after that makes the DNS
      record: a `CNAME` from `woordjes.yusup.dev` to `yusuprozimemet.github.io`. HTTPS is enforced as
      soon as GitHub offers it, and step 3 waits for that. No `CNAME` file is needed, since a workflow
@@ -248,8 +248,8 @@ stopped.
   3. The new page goes on the home screen and is opened from there, since the icon may not see what was
      saved in the browser. The maintainer loads the file before answering any card: the page offers it
      only while it has no progress. If there is no offer, they open the page again with a connection.
-     The Words screen shows the noted words in the same box and on the same day. Only then does the old
-     icon come off: the old page is kept on the phone and would go on opening, with progress of its own.
+     The offer names the number of words noted in step 1, and after loading, the Words screen shows the
+     noted words in the same box and on the same day. Only then does the old icon come off: the old page is kept on the phone and would go on opening, with progress of its own.
   4. A pull request changes the old address where the repository names it as the live one: this plan,
      `README.md`, `CLAUDE.md`, `docs/procedure.md`, `docs/workflow.md`,
      `.claude/agents/instrument-auditor.md`, the address in `tests/sw.test.js` and the comment on shared
