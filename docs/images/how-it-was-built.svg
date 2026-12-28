@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 456" width="1000" height="456" role="img" aria-labelledby="t d" font-family="'IBM Plex Sans','Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">How Woordjes was built</title>
+<desc id="d">The driver starts a session for each step; CI and a reviewer check the pull request; the driver merges it and takes the next step. When the driver may not decide, a stand-in agent answers and the loop starts the driver again, or stops for the maintainer.</desc>
+<rect x=".5" y=".5" width="999" height="455" rx="12" fill="#fff" stroke="#d9d8d3"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#565a63"/></marker></defs>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#14161b" text-anchor="start">How Woordjes was built: 50 pull requests merged in two runs</text>
+<rect x="28" y="112" width="162" height="92" rx="10" fill="#eef5fd" stroke="#2a78d6" stroke-width="2"/>
+<text x="109.0" y="143" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Driver</text><text x="109.0" y="166" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">takes the next step</text><text x="109.0" y="185" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">of the plan</text>
+<rect x="223" y="112" width="162" height="92" rx="10" fill="#fff" stroke="#3a3f4b" stroke-width="2"/>
+<text x="304.0" y="143" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Step session</text><text x="304.0" y="166" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">a new Claude Code</text><text x="304.0" y="185" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">session, one step</text>
+<rect x="418" y="112" width="162" height="92" rx="10" fill="#fff" stroke="#3a3f4b" stroke-width="2"/>
+<text x="499.0" y="143" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">CI</text><text x="499.0" y="166" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">tests and checks on</text><text x="499.0" y="185" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">the pull request</text>
+<rect x="613" y="112" width="162" height="92" rx="10" fill="#fff" stroke="#3a3f4b" stroke-width="2"/>
+<text x="694.0" y="143" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Reviewer</text><text x="694.0" y="166" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">a second session</text><text x="694.0" y="185" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">reads the change</text>
+<rect x="808" y="112" width="162" height="92" rx="10" fill="#eef5fd" stroke="#2a78d6" stroke-width="2"/>
+<text x="889.0" y="143" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Merged</text><text x="889.0" y="166" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">39 by the driver,</text><text x="889.0" y="185" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">11 by the loop</text>
+<path d="M190 158H220" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M385 158H415" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M580 158H610" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M775 158H805" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M889 112V84H109V109" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<text x="500" y="76" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">next step</text>
+<rect x="28" y="302" width="162" height="92" rx="10" fill="#f6f5f2" stroke="#9aa0ab" stroke-width="2"/>
+<text x="109.0" y="333" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Maintainer</text><text x="109.0" y="356" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">writes the plan,</text><text x="109.0" y="375" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">sets the limits</text>
+<rect x="223" y="302" width="162" height="92" rx="10" fill="#fdf1ec" stroke="#e8622a" stroke-width="2"/>
+<text x="304.0" y="333" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Loop</text><text x="304.0" y="356" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">does what was said,</text><text x="304.0" y="375" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">restarts the driver</text>
+<rect x="418" y="302" width="162" height="92" rx="10" fill="#fdf1ec" stroke="#e8622a" stroke-width="2"/>
+<text x="499.0" y="333" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Stand-in agent</text><text x="499.0" y="356" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">answers as the</text><text x="499.0" y="375" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">maintainer would</text>
+<rect x="613" y="302" width="162" height="92" rx="10" fill="#fdf1ec" stroke="#e8622a" stroke-width="2"/>
+<text x="694.0" y="333" font-size="17" font-weight="600" fill="#14161b" text-anchor="middle">Driver stops</text><text x="694.0" y="356" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">a decision it may</text><text x="694.0" y="375" font-size="14" font-weight="400" fill="#565a63" text-anchor="middle">not make itself</text>
+<path d="M73 302V207" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M304 302V252H146V207" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<text x="315" y="257" font-size="14" font-weight="400" fill="#565a63" text-anchor="start">start again</text>
+<path d="M694 204V299" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<text x="705" y="257" font-size="14" font-weight="400" fill="#565a63" text-anchor="start">needs a decision</text>
+<path d="M613 348H583" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M418 348H388" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<path d="M304 394V426H109V397" fill="none" stroke="#565a63" stroke-width="2" marker-end="url(#a)"/>
+<text x="315" y="431" font-size="14" font-weight="400" fill="#565a63" text-anchor="start">could not settle it: the loop stopped, 6 times</text>
+</svg>
