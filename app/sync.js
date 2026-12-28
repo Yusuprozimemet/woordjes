@@ -118,3 +118,137 @@ export function readCopy(copy) {
   }
   return { words: read.progress.words };
 }
+
+// The fields of a word's entry that decide whether two entries are the same.
+const FIELDS = ["box", "due", "misses", "started", "at"];
+
+// Whether two sets of words hold the same words, each with the same five fields. Key order does not count.
+function sameWords(a, b) {
+  return (
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every(
+      (word) =>
+        Object.hasOwn(b, word) && FIELDS.every((field) => a[word][field] === b[word][field]),
+    )
+  );
+}
+
+// Whether an item of the table's answer is a row: a revision that is a whole number above zero, and a copy.
+function isRow(item) {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    !Array.isArray(item) &&
+    Number.isInteger(item.rev) &&
+    item.rev > 0 &&
+    Object.hasOwn(item, "copy")
+  );
+}
+
+// Sends the request that build makes with the access token in use, and gives back the answer. A 401
+// means that token has ended: the refresh is asked for once, the new pair is kept, and the request is
+// sent again. When the session cannot go on, it gives the result the exchange must end with instead.
+async function asked(io, build) {
+  const answer = await io.ask(build(io.access));
+  if (answer?.status !== 401) return { answer };
+  if (io.refreshed) return { stop: "unsent" };
+  io.refreshed = true;
+  const renewed = await io.ask(refreshRequest(io.login.refresh));
+  if ([400, 401, 403].includes(renewed?.status)) return { stop: "ended" };
+  const body = renewed?.body;
+  if (
+    renewed?.status !== 200 ||
+    typeof body?.access_token !== "string" ||
+    typeof body?.refresh_token !== "string"
+  ) {
+    return { stop: "unsent" };
+  }
+  io.keep({ access: body.access_token, refresh: body.refresh_token });
+  io.access = body.access_token;
+  const again = await io.ask(build(io.access));
+  return again?.status === 401 ? { stop: "unsent" } : { answer: again };
+}
+
+// Reads the account's row. Gives the row, or null when the table has none, or the result the exchange
+// must end with: the answer was not the table's, or the copy cannot be used.
+async function readRow(io) {
+  const { answer, stop } = await asked(io, fetchRequest);
+  if (stop) return { stop };
+  const items = answer?.body;
+  if (answer?.status !== 200 || !Array.isArray(items) || items.length > 1)
+    return { stop: "unsent" };
+  if (items.length === 0) return { row: null };
+  if (!isRow(items[0])) return { stop: "unsent" };
+  const copy = readCopy(items[0].copy);
+  if (copy.problem !== undefined) return { stop: copy.problem };
+  return { row: { rev: items[0].rev, words: copy.words } };
+}
+
+// Writes the merged words: the next write at the row's revision, or the first write when there is no
+// row. Gives the result, or null when another device wrote first and the round must start again.
+async function write(io) {
+  io.writes += 1;
+  const copy = copyOf({ words: io.words });
+  const build = (access) =>
+    io.row === null ? firstWriteRequest(access, copy) : nextWriteRequest(access, io.row.rev, copy);
+  const { answer, stop } = await asked(io, build);
+  if (stop) return { result: stop };
+  const status = answer?.status;
+  const body = answer?.body;
+  if (io.row === null) {
+    if (status === 201) return { result: "sent", known: { rev: 1, words: io.words } };
+    if (status !== 409) return { result: "unsent" };
+  } else {
+    if (status === 200 && Array.isArray(body) && body.length === 1) {
+      return { result: "sent", known: { rev: io.row.rev + 1, words: io.words } };
+    }
+    if (status !== 200 || !Array.isArray(body) || body.length !== 0) return { result: "unsent" };
+  }
+  // Lost: the table moved on. A third lost write ends the exchange; otherwise the row is read again.
+  if (io.writes === 3) return { result: "unsent" };
+  io.row = null;
+  return null;
+}
+
+// The rounds of the exchange: read the row when it is not known, merge it into the device's words, and
+// write them when the row does not hold them already. A lost write starts a round again.
+async function rounds(io) {
+  for (;;) {
+    if (io.row === null) {
+      const got = await readRow(io);
+      if (got.stop) return { result: got.stop };
+      io.row = got.row;
+    }
+    io.words = io.row
+      ? mergeProgress(io.progress, { words: io.row.words }).words
+      : io.progress.words;
+    if (io.row === null && Object.keys(io.words).length === 0) return { result: "sent" };
+    if (io.row && sameWords(io.words, io.row.words)) return { result: "sent", known: io.row };
+    const outcome = await write(io);
+    if (outcome !== null) return outcome;
+  }
+}
+
+// One exchange between this device and the table (the spec's Day 10, "One exchange"). The caller gives
+// the progress, the login, what it last knew of the row, and two functions: ask sends one request and
+// gives its answer, keep stores a new login. Resolves to the result, the words the device now has and
+// the row it knows; never rejects, and never changes the progress it is given.
+export async function exchange({ progress, login, known, ask, keep }) {
+  const io = {
+    progress,
+    login,
+    ask,
+    keep,
+    access: login.access,
+    refreshed: false,
+    writes: 0,
+    row: known ?? null,
+    words: progress.words,
+  };
+  try {
+    const { result, known: next } = await rounds(io);
+    return { result, words: io.words, known: result === "sent" ? (next ?? null) : null };
+  } catch {
+    return { result: "unsent", words: io.words, known: null };
+  }
+}
