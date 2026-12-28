@@ -544,7 +544,7 @@ corrections"), and Phase 0's `setup-check.py`, which exits 1 for seven checks no
 
 ## Provisional specs
 
-None: Days 1 to 8 are closed, and the specs of Days 9 and 10 are not written yet. A spec written from `plan.md` before its phase starts is listed
+None: Days 1 to 8 are closed, Day 9's is written, and Day 10's is not yet. A spec written from `plan.md` before its phase starts is listed
 here, with the point at which it is re-read against the code: a stop before its phase, and in every
 case the spec-auditor at the start of its day.
 
