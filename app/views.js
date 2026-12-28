@@ -4,6 +4,7 @@ import { groupMap, neighbours, topicsOf } from "./links.js";
 import { answerWord, INTERVALS, pairKey, readyPairs, rightForm, today } from "./schedule.js";
 import { backupView } from "./backup-view.js";
 import { wordsView } from "./words-view.js";
+import { offerView, unreadableView } from "./offer-view.js";
 export { backupView, wordsView };
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
@@ -282,13 +283,16 @@ function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-// The Today screen: the message, the topics, the counts with their names, the start, the next group,
-// the boxes and the settings; or the problem's sentence alone.
+// The Today screen: the message, the offer of the committed progress when there is no word, the
+// topics, the counts with their names, the start, the next group, the boxes, the settings and, once
+// a word is started, the download of the progress; or, with a problem, what unreadableView draws.
 export function todayView(state, data, day) {
   const { problem, progress, topic, message } = state;
-  if (problem) return `<p class="problem">${escape(problem)}</p>`;
+  if (problem) return unreadableView(state, data);
   const t = today(data, progress, day, topic);
   const shown = message !== "" ? `<p class="message">${escape(message)}</p>` : "";
+  const hasWord = Object.keys(progress.words).length > 0;
+  const offer = data.offer && !hasWord ? offerView(data.offer) : "";
   const topics = [...new Set(data.words.map((w) => w.topic))].filter((x) => x !== "");
   const choices = [["", "All topics"], ...topics.map((x) => [x, x])].map(
     ([value, label]) =>
@@ -311,7 +315,20 @@ export function todayView(state, data, day) {
   const frontButton = (side) =>
     `<button class="front" data-to="setFront" data-front="${side}" aria-pressed="${front === side}">${side}</button>`;
   const setting = `<p class="front">Card front ${frontButton("English")}${frontButton("Dutch")}</p>`;
-  return [shown, topicList, sign(due + started + start), next, boxes, notStarted, setting].join("");
+  const backup = hasWord
+    ? `<p class="only-here">Your progress is only on this phone.</p><button class="save-backup" data-to="saveBackup">Download my progress</button>`
+    : "";
+  return [
+    shown,
+    offer,
+    topicList,
+    sign(due + started + start),
+    next,
+    boxes,
+    notStarted,
+    setting,
+    backup,
+  ].join("");
 }
 
 // The screen that holds each tab's button: Today for the Today screen and the end of a session,

@@ -1,10 +1,11 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
 // every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
-// writes the saved progress and the day, saves a backup file, reads a picked one and takes a search
-// as it is typed. It is the only file of app/ that touches the page, the storage and the clock.
+// writes the saved progress and the day, saves a backup file and the unreadable saved text, fetches
+// the committed progress for the offer, reads a picked file and takes a search as it is typed. It is
+// the only file of app/ that touches the page, the storage and the clock.
 import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
-import { backupOf, firstState, writeProgress } from "./progress.js";
+import { backupOf, firstState, offerOf, writeProgress } from "./progress.js";
 import { readWords } from "./words.js";
 import { pageView, problemView } from "./views.js";
 
@@ -61,17 +62,35 @@ function save(progress) {
   return true;
 }
 
-// Saves the progress as a backup file. The state does not change, so the page is not drawn again.
-function saveBackup() {
-  if (state.progress === null) return;
-  const { name, text } = backupOf(state.progress, today());
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+// Saves a text as a file the phone downloads. The link is revoked later: on some phones a link
+// revoked at once saves nothing.
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
   link.click();
-  // Revoked later: on some phones a link revoked at once saves nothing.
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Saves the progress as a backup file. The state does not change, so the page is not drawn again.
+function saveBackup() {
+  if (state.progress === null) return;
+  const { name, text } = backupOf(state.progress, today());
+  download(name, text, "application/json");
+}
+
+// Saves what the phone holds under the key as it is, when the saved progress cannot be read. A
+// storage that throws has nothing to save.
+function saveUnreadable() {
+  let text;
+  try {
+    text = localStorage.getItem(KEY);
+  } catch {
+    return;
+  }
+  if (text === null) return;
+  download("woordjes-unreadable.txt", text, "text/plain");
 }
 
 // Writes the view of the state.
@@ -96,6 +115,7 @@ function tap(event) {
   const el = event.target.closest("button[data-to]");
   if (el === null) return;
   if (el.dataset.to === "saveBackup") return saveBackup();
+  if (el.dataset.to === "saveUnreadable") return saveUnreadable();
   state = act(state, actionOf(el), data, today(), save);
   draw();
   window.scrollTo(0, 0);
@@ -169,6 +189,16 @@ async function show() {
   data = { words: wordsRead.words, groups: groupsRead.groups, links: linksRead.links };
   state = opening();
   draw();
+  await offer();
+}
+
+// The committed progress is offered when the saved progress has no word, or cannot be read. A failed
+// fetch is no offer, and it leaves the problems alone.
+async function offer() {
+  if (state.progress !== null && Object.keys(state.progress.words).length > 0) return;
+  const text = await textOf(fetch("progress/progress.json", { cache: "no-store" }));
+  data = { ...data, offer: offerOf(text) };
+  if (state.screen === "today") draw();
 }
 
 show();
