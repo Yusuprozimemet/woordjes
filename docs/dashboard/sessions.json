@@ -350,5 +350,15 @@
 {"date":"2026-12-28","day":null,"agent":"track-reviewer","from":"2026-12-28T14:25:32+01:00","to":"2026-12-28T14:30:26+01:00","replies":8,"ran":{"other":37},"runs":[]},
 {"date":"2026-12-28","day":null,"agent":"web-fetch","from":"2026-12-28T14:26:25+01:00","to":"2026-12-28T14:26:41+01:00","replies":2},
 {"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T14:35:54+01:00","to":"2026-12-28T14:37:02+01:00","replies":6,"ran":{"other":43},"runs":[]},
-{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:05:14+01:00","to":"2026-12-28T15:06:55+01:00","replies":6,"ran":{"other":77},"runs":[]}
+{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:05:14+01:00","to":"2026-12-28T15:06:55+01:00","replies":6,"ran":{"other":77},"runs":[]},
+{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:09:59+01:00","to":"2026-12-28T15:14:32+01:00","replies":27,"ran":{"other":87,"tests":5},"runs":[]},
+{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:16:22+01:00","to":"2026-12-28T15:26:38+01:00","replies":31,"ran":{"checks":3,"other":148,"tests":19},"runs":[["2026-12-28T15:25:08+01:00","2026-12-28T15:26:31+01:00","other"]]},
+{"date":"2026-12-28","day":9,"agent":"track-reviewer","from":"2026-12-28T15:17:45+01:00","to":"2026-12-28T15:19:35+01:00","replies":12,"ran":{"other":20,"tests":15},"runs":[]},
+{"date":"2026-12-28","day":9,"agent":"implementer","from":"2026-12-28T15:19:51+01:00","to":"2026-12-28T15:20:50+01:00","replies":6,"ran":{"other":35},"runs":[]},
+{"date":"2026-12-28","day":9,"agent":"track-reviewer","from":"2026-12-28T15:21:33+01:00","to":"2026-12-28T15:23:35+01:00","replies":15,"ran":{"other":17,"tests":1},"runs":[]},
+{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:27:04+01:00","to":"2026-12-28T15:27:59+01:00","replies":9,"ran":{"checks":6,"other":11},"runs":[]},
+{"date":"2026-12-28","day":null,"agent":"main","from":"2026-12-28T15:30:37+01:00","to":"2026-12-28T15:51:01+01:00","replies":43,"ran":{"other":179,"tests":34},"runs":[]},
+{"date":"2026-12-28","day":9,"agent":"track-reviewer","from":"2026-12-28T15:33:44+01:00","to":"2026-12-28T15:37:04+01:00","replies":30,"ran":{"other":28},"runs":[]},
+{"date":"2026-12-28","day":9,"agent":"implementer","from":"2026-12-28T15:37:13+01:00","to":"2026-12-28T15:40:57+01:00","replies":31,"ran":{"other":88},"runs":[]},
+{"date":"2026-12-28","day":9,"agent":"track-reviewer","from":"2026-12-28T15:41:58+01:00","to":"2026-12-28T15:46:28+01:00","replies":25,"ran":{"other":105},"runs":[]}
 ]

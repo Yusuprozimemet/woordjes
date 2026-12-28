@@ -48,7 +48,7 @@
 {"date":"2026-12-27","day":7,"gate":"seen red","runs":20,"replies":36,"context":2541890,"output":28381,"cost":1.0301},
 {"date":"2026-12-27","day":7,"gate":"track-reviewer","runs":8,"replies":173,"context":6257649,"output":97525,"cost":5.1119},
 {"date":"2026-12-28","day":null,"gate":"auditors","runs":1,"replies":10,"context":762757,"output":16963,"cost":1.0657},
-{"date":"2026-12-28","day":null,"gate":"break on purpose","runs":8,"replies":15,"context":1003205,"output":7806,"cost":0.8391},
+{"date":"2026-12-28","day":null,"gate":"break on purpose","runs":10,"replies":19,"context":1122669,"output":9286,"cost":0.9632},
 {"date":"2026-12-28","day":null,"gate":"hooks","runs":1,"replies":2,"context":147842,"output":729,"cost":0.0551},
 {"date":"2026-12-28","day":null,"gate":"seen red","runs":1,"replies":2,"context":166922,"output":1392,"cost":0.1057},
 {"date":"2026-12-28","day":null,"gate":"track-reviewer","runs":5,"replies":32,"context":1619338,"output":40259,"cost":2.7032},
@@ -57,5 +57,9 @@
 {"date":"2026-12-28","day":8,"gate":"evidence replay","runs":1,"replies":2,"context":339698,"output":1151,"cost":0.1161},
 {"date":"2026-12-28","day":8,"gate":"hooks","runs":8,"replies":16,"context":254325,"output":1349,"cost":0.0883},
 {"date":"2026-12-28","day":8,"gate":"seen red","runs":25,"replies":48,"context":3935573,"output":37873,"cost":1.3891},
-{"date":"2026-12-28","day":8,"gate":"track-reviewer","runs":16,"replies":554,"context":30232247,"output":306188,"cost":18.3962}
+{"date":"2026-12-28","day":8,"gate":"track-reviewer","runs":16,"replies":554,"context":30232247,"output":306188,"cost":18.3962},
+{"date":"2026-12-28","day":9,"gate":"break on purpose","runs":4,"replies":6,"context":419074,"output":3251,"cost":0.2443},
+{"date":"2026-12-28","day":9,"gate":"hooks","runs":1,"replies":2,"context":32681,"output":182,"cost":0.0023},
+{"date":"2026-12-28","day":9,"gate":"seen red","runs":4,"replies":7,"context":532546,"output":4585,"cost":0.2834},
+{"date":"2026-12-28","day":9,"gate":"track-reviewer","runs":4,"replies":82,"context":3157435,"output":52316,"cost":2.6631}
 ]
