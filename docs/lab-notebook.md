@@ -190,10 +190,36 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   would have been red for the wrong reason on `main` (D09.18 to D09.21, D09.31, D09.32). A change of the
   saved format reached every test of the old format: Track B alone retired 16 breaks and re-recorded four.
 
+### Day 10: the login and the copy at Supabase (Phase 4)
+
+- Merged: the spec change (#128), Track 0 (#131) and tracks A to D (#132, #135, #138, #144), and two
+  Notes-only PRs on the expired-login check (#142, #146); this close is the ninth PR, against the spec's
+  seven. All 22 criteria ticked: 19 `new`, each seen red on `main`'s code before its track, and three
+  `hold`, each broken on purpose.
+- Breaks on purpose: 47, all recorded by the tracks with `break.py --record` in `specs/breaks/day-10.json`;
+  #135 and #138 retired seven breaks of earlier Days whose tests took a Day 10 ID, and #138 recorded five
+  of them again against `C10.19:`.
+- **Defects:** 69. auditor 24, track-reviewer 39, review 3, driver reviewer 2, close 1.
+  Causes: process 34, spec 26, implementation 9. Escapes: 0.
+  Catchable earlier: 5 of 69 (D10.33 found by track-reviewer, catchable by auditor; D10.58 found by track-reviewer, catchable by auditor; D10.67 found by driver reviewer, catchable by review; D10.68 found by driver reviewer, catchable by track-reviewer; D10.69 found by close, catchable by track-reviewer).
+- The blind relabel of Phase 4 (Days 9 and 10), on all 107 lines: Day 9 stage 36 of 38, cause 29 of 38,
+  made 38 of 38 agree; Day 10 stage 69 of 69, cause 47 of 69 (48 after D10.62 was changed to `process`),
+  made 69 of 69. The rater put 30 brief and test faults under `implementation` where the Days put
+  `process`, as at Days 7 and 8; those tags kept, with reasons in Day 10's Notes.
+- Token figures: partial. The `dashboard-data` branch holds 6 rows for Day 10, all dated 28 Dec 2026
+  (main 2, implementer, track-reviewer, spec-auditor, plan-auditor): 711,071 output tokens, 648 replies,
+  $30.31 at list prices. Not every session of the Day has a row.
+- By hand: not yet seen. Verify's six steps on two devices and in Supabase are the rest of Phase 4's
+  "Done when" (H10.3).
+- What Day 10 showed: the spec-auditor found 24 faults in the spec before any code, 10 of them in its
+  rechecks of the fixes, and the track-reviewer 39 more, 24 of them on a brief. Two were the spec's
+  still (D10.33, D10.58): a split CI's seen-red check does not know, and a Red today an earlier track
+  made stale.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief |
 
 ## Retrospective
