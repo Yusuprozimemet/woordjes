@@ -75,10 +75,23 @@ function looks(dutch, byDutch) {
   return { word, cls, english };
 }
 
-// A word as a box: its Dutch, its English and its colour, with `before` written ahead of its Dutch.
-function box(dutch, byDutch, before = "") {
+// A word as a box: its Dutch, its English and its colour, with `before` written ahead of its Dutch
+// and `after` after its English.
+function box(dutch, byDutch, before = "", after = "") {
   const { cls, english } = looks(dutch, byDutch);
-  return `<button class="box ${cls}" data-to="word" data-dutch="${escape(dutch)}">${before}<span lang="nl">${escape(dutch)}</span> <span class="english">${english}</span></button>`;
+  return `<button class="box ${cls}" data-to="word" data-dutch="${escape(dutch)}">${before}<span lang="nl">${escape(dutch)}</span> <span class="english">${english}</span>${after}</button>`;
+}
+
+// A word's Example as its box on the group map writes it under the English, or nothing when the
+// word has none or the list does not hold it.
+function exampleIn(dutch, byDutch) {
+  const said = byDutch.get(dutch)?.example ?? "";
+  return said === "" ? "" : `<span class="example" lang="nl">${escape(said)}</span>`;
+}
+
+// A word's box on the group map, with its Example under the English.
+function groupBox(dutch, byDutch) {
+  return box(dutch, byDutch, "", exampleIn(dutch, byDutch));
 }
 
 // The kind of a link or a neighbour, written on the line between two boxes.
@@ -90,7 +103,7 @@ function lineOf(link) {
 
 // One pair of a group: two boxes with its kind written on the line between them.
 function linkView(link, byDutch) {
-  return `<div class="pair">${box(link.from, byDutch)}${lineOf(link)}${box(link.to, byDutch)}</div>`;
+  return `<div class="pair">${groupBox(link.from, byDutch)}${lineOf(link)}${groupBox(link.to, byDutch)}</div>`;
 }
 
 // A word's screen: a back button, the word with its English and example, each word linked to it
@@ -110,7 +123,7 @@ export function wordView(dutch, data) {
 }
 
 // A group's map: a back button, the group's name, each pair of the group's links, then the
-// words the group holds with no link inside it, each in a box.
+// words the group holds with no link inside it, each in a box with its example.
 export function groupView(name, data) {
   const group = data.groups.find((g) => g.name === name) ?? { name, words: [] };
   const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
@@ -118,7 +131,7 @@ export function groupView(name, data) {
   const drawn = pairs.map((link) => linkView(link, byDutch)).join("");
   const loose =
     alone.length > 0
-      ? `<div class="alone">${alone.map((dutch) => box(dutch, byDutch)).join("")}</div>`
+      ? `<div class="alone">${alone.map((dutch) => groupBox(dutch, byDutch)).join("")}</div>`
       : "";
   return `<button class="back" data-to="maps">Back</button><h2>${escape(name)}</h2>${drawn}${loose}`;
 }
@@ -241,7 +254,7 @@ export function cardView(state, data) {
       : `<h3>Linked words</h3><ul class="linked">${linked
           .map(
             (n) =>
-              `<li><span class="kind">${escape(n.kind)}</span> <span class="dutch" lang="nl">${escape(n.dutch)}</span> <span class="english">${escape(byDutch.get(n.dutch)?.english ?? "")}</span></li>`,
+              `<li><span class="kind">${escape(n.kind)}</span> <span class="dutch" lang="nl">${escape(n.dutch)}</span> <span class="english">${escape(byDutch.get(n.dutch)?.english ?? "")}</span>${n.note ? ` <span class="note">${escape(n.note)}</span>` : ""}</li>`,
           )
           .join("")}</ul>`;
   const knew = `<button class="knew" data-to="knew">Knew it <span class="when">${knewWhen(progress, dutch)}</span></button>`;

@@ -1,4 +1,4 @@
-// What app/views.js writes for the page (the spec's C03.5 to C03.9 and C03.11, and C08.3): the
+// What app/views.js writes for the page (the spec's C03.5 to C03.9 and C03.11, and C08.3, C08.12 and C08.13): the
 // topics and groups, a group's map, a word's map, the escaping of both and the actions of their
 // buttons, as text. Each test loads the module inside itself, so that on a tree without a
 // function the test fails by an assertion and not by an import error that prints an absolute path.
@@ -403,6 +403,116 @@ test("C08.3: an easy to confuse link is drawn with its kind on the group map, on
     cardOfB.slice(liOfA, cardOfB.indexOf("</li>", liOfA)).includes("easy to confuse"),
     "the link of a on b's card does not hold the kind",
   );
+});
+
+// The words, the group and the links of C08.12's group map: a is drawn in two pairs, with b and
+// with c; d and e are alone. a, b and d have an Example, a's hostile; c and e have none. a's link
+// to x leaves the group, so x is drawn on a's word map only.
+const exampleData = {
+  words: [
+    { ...word("a", "ay", "Noun"), example: bad },
+    { ...word("b", "bee", "Noun"), example: "Het is b." },
+    word("c", "cee", "Noun"),
+    { ...word("d", "dee", "Noun"), example: "Een d hier." },
+    word("e", "ee", "Noun"),
+    { ...word("x", "ex", "Noun"), example: "Buiten de groep." },
+  ],
+  groups: [{ name: "G", words: ["a", "b", "c", "d", "e"] }],
+  links: [link("a", "b", "similar"), link("a", "c", "opposite"), link("a", "x", "same root")],
+};
+
+test("C08.12: every box of the group map holds its word's Example under its English, escaped and lang=nl", async () => {
+  const { groupView } = await load("groupView");
+  const drawn = groupView("G", exampleData);
+  const under = (english, example) =>
+    `<span class="english">${english}</span><span class="example" lang="nl">${example}</span></button>`;
+  assert.equal(
+    count(drawn, under("ay", badEsc)),
+    2,
+    "the box of a does not hold its Example in both pairs",
+  );
+  assert.equal(
+    count(drawn, under("bee", "Het is b.")),
+    1,
+    "the box of b does not hold its Example",
+  );
+  assert.equal(
+    count(drawn, under("dee", "Een d hier.")),
+    1,
+    "the box of d, alone, does not hold its Example",
+  );
+  assert.ok(
+    drawn.includes(`<span class="english">cee</span></button>`),
+    "the box of c, with no Example, holds an element after its English",
+  );
+  assert.ok(
+    drawn.includes(`<span class="english">ee</span></button>`),
+    "the box of e, with no Example, holds an element after its English",
+  );
+  assert.equal(count(drawn, 'class="example"'), 4, "the group map holds an Example of no box");
+  assert.ok(!drawn.includes(bad), "the group map holds a's Example unescaped");
+
+  const { wordView } = await load("wordView");
+  const map = wordView("a", exampleData);
+  for (const dutch of ["b", "c", "x"]) {
+    assert.ok(
+      !buttonAt("the word map of a", map, dutch).includes('class="example"'),
+      `the box of ${dutch} round a holds an Example`,
+    );
+  }
+});
+
+test("C08.13: the back of a card shows each linked word's note, escaped and as text, and no element for none", async () => {
+  const { cardView } = await load("cardView");
+  const noted = (from, to, kind, note) => ({ ...link(from, to, kind), note });
+  const data = {
+    words: [word("a", "ay", "Noun"), word("b", "bee", "Noun"), word("c", "cee", "Noun")],
+    groups: [{ name: "G", words: ["a", "b"] }],
+    links: [noted("a", "b", "easy to confuse", bad), noted("c", "a", "similar", "")],
+  };
+  const progress = {
+    version: 1,
+    words: {},
+    pairs: {},
+    settings: { newPerDay: 8, front: "English" },
+  };
+  const counts = { knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 };
+  const back = (dutch) => ({
+    screen: "card",
+    cards: [dutch],
+    at: 0,
+    side: "back",
+    message: "",
+    counts,
+    progress,
+  });
+  const itemOf = (text, dutch) => {
+    const at = text.lastIndexOf(
+      "<li>",
+      text.indexOf(`<span class="dutch" lang="nl">${dutch}</span>`),
+    );
+    assert.ok(at >= 0, `the card has no linked ${dutch}`);
+    return text.slice(at, text.indexOf("</li>", at));
+  };
+  const cardOfA = cardView(back("a"), data);
+  assert.ok(
+    itemOf(cardOfA, "b").includes(`<span class="note">${badEsc}</span>`),
+    "the link of b on a's card does not show its note, escaped",
+  );
+  assert.ok(!cardOfA.includes(bad), "a's card holds the note unescaped");
+  assert.ok(
+    !itemOf(cardOfA, "c").includes('class="note"'),
+    "the link of c on a's card, with no note, holds a note element",
+  );
+  assert.equal(count(cardOfA, 'class="note"'), 1, "a's card holds a note of no link");
+  const cardOfB = cardView(back("b"), data);
+  assert.ok(
+    itemOf(cardOfB, "a").includes(`<span class="note">${badEsc}</span>`),
+    "the link of a on b's card does not show its note, escaped",
+  );
+
+  const { wordView } = await load("wordView");
+  assert.ok(!wordView("a", data).includes('class="note"'), "the word map of a shows a note");
 });
 
 test('C03.8: mapsView and groupView escape every cell and mark Dutch text lang="nl"', async () => {

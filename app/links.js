@@ -129,9 +129,14 @@ export function groupMap(group, links) {
 }
 
 // The words linked to `dutch`, from either side of a link, in the links file's order, each with
-// the kind of its link. Across groups too: a link does not need both words in one group.
+// the kind and the note of its link. Across groups too: a link does not need both words in one
+// group.
 export function neighbours(dutch, links) {
   return links
     .filter((link) => link.from === dutch || link.to === dutch)
-    .map((link) => ({ dutch: link.from === dutch ? link.to : link.from, kind: link.kind }));
+    .map((link) => ({
+      dutch: link.from === dutch ? link.to : link.from,
+      kind: link.kind,
+      note: link.note,
+    }));
 }
