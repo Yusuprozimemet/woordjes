@@ -10,10 +10,10 @@ signs in has the same progress on a phone and a computer (Phase 4); without sign
 else works. It is also the first app to carry the dashboard built
 in agentic-workflow-driver, which came with the kit (see "The dashboard").
 
-## Verdict: the cards are easy; the dates, a word file that changes and data kept only on a phone are hard
+## Verdict: the cards are easy; the dates, a word file that changes and data kept in a browser are hard
 
 It starts as an empty repository copied from the agentic-workflow-kit and ends as a static page,
-published by GitHub Pages, that reads one word file and keeps the user's progress on the phone.
+published by GitHub Pages, that reads one word file and keeps the user's progress in the browser.
 Showing a card and two buttons is easy. The hard part is that everything worth getting right is
 invisible on the screen: which words are due on which day, what happens to progress when the
 word file is replaced, and what is left when the phone's browser clears its data.
@@ -24,7 +24,7 @@ word file is replaced, and what is left when the phone's browser clears its data
 | **Screens as checks** | A criterion such as "the card looks right" cannot fail | All phases: the rules and the screens are functions with no page, storage or clock in them; a screen is a function from the state to text, and a press is a call of a rule; Node tests both |
 | **The word file is messier than it looks** | Cells hold commas, quotes and line breaks; an export may start with a byte-order mark and end its lines with CRLF | Phase 0: the reader is tested on bytes written in the test, each case by name, and on the real file |
 | **The word file changes** | Rows are added, removed and corrected while progress exists for the old rows | Phase 2: a word is known by its `Dutch` cell; an added row is new, a removed row is retired with its progress kept, a corrected spelling is a new word |
-| **Progress lives only on the phone** | A browser can clear a site's saved data, and a change of the saved format can make old progress unreadable | Phase 2: a backup file saved and loaded from the page; the saved format carries a version from the first day it is written (Phase 1) |
+| **Progress lives in a browser** | A browser can clear a site's saved data, and a change of the saved format can make old progress unreadable | Phase 2: a backup file saved and loaded from the page; the saved format carries a version from the first day it is written (Phase 1) |
 | **The same progress on two devices** | Both can be used without a connection, so each may hold answers the other has not seen, and the saved progress does not say when a word was answered | Phase 4: each answer is saved with its moment, and the two are merged word by word, by a rule with no network in it that Node tests |
 | **An old page served from the cache** | A page that works offline keeps its files, so a new word file or a fix may not arrive | Phase 2: the cache is named by a version the publishing sets, and a new version replaces the old one |
 | **A map on a phone** | A group holds up to 22 words, and a graph of that size cannot be read on a small screen | Phase 1: a group is drawn as its linked pairs, and the word map shows one word with its neighbours, a tap moving to the next |
@@ -89,13 +89,15 @@ PR:
   it on the phone. They commit it, and it is public there, as the word list is (decided 28 Dec 2026).
   When the phone has no progress, the page offers to load the file from the site.
 - **Progress is merged word by word, and the newest answer to a word wins** (decided 28 Dec 2026,
-  Phase 4). The winner's box, day and misses are taken whole, never added up: when both devices
-  answered a word without seeing each other, the older answer is lost, its miss included. A word
-  that only one device has is kept. "Newest" is by the clock of the device that took the answer. Two
-  different answers with the same moment keep the lower box, then the higher count of misses, so both
-  devices choose the same one. The setting that turns the card round stays with each device.
+  Phase 4). The winner's whole entry is taken, the day the word was started included, and nothing is
+  added up: when both devices answered a word without seeing each other, the older answer is lost,
+  its miss included. A word that only one device has is kept. "Newest" is by the clock of the device
+  that took the answer. Two different answers with the same moment keep the lower box, then the
+  higher count of misses, then the earlier due day, then the earlier start day, so both devices
+  choose the same one. The settings, and the pairs saved before Day 8, stay with each device and are
+  not sent.
 - **An answer from before Day 9 gets its day back from its box:** the due day less the box's interval,
-  counted as the start of that day.
+  counted as the start of that day in UTC.
 - **One account, made by hand.** The maintainer makes it in Supabase, with an e-mail address and a
   password, and new sign-ups are switched off. No link by e-mail: it may open in the browser and not
   in the page on the home screen, which may keep its data apart.
@@ -229,15 +231,17 @@ stopped.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
-  sent goes with the next that can. The first sign-in on a device merges what it holds and replaces
-  nothing. Signing out leaves the progress on the device.
+  sent goes with the next answer, or when the page is opened or looked at again. The copy follows
+  the rule of the merge: an older answer never replaces a newer one there. The first sign-in on a
+  device merges what it holds and replaces nothing. Signing out leaves the progress on the device.
 - Before Day 10's first track, the maintainer makes the Supabase project and the account, runs the
   SQL of `supabase/`, and gives the project's address and publishable key.
 - **Done when:** `npm test` passes in CI, with tests of the merge, of progress saved before Day 9, and
   of what is sent and read back against answers written in the test; by hand, words answered on the
   phone without a connection and other words answered on the computer give the same counts on both
   Today screens once both have been online; a word answered on both has its newest answer on both; and
-  a request with the publishable key and no login gets no row.
+  while the table holds the account's progress, a request with the publishable key and no login
+  reads no row and writes none.
 
 ## Stopping points
 
@@ -256,6 +260,7 @@ was left unchecked belongs to the week of use.
 ## Constraints
 
 - No file of `app/` except `main.js` reads the clock, the page or the storage. A test holds it.
+  None of them calls the network either.
 - `package.json` has no `dependencies`, and there is no build step.
 - Tests never use the network. What only a real Supabase project can show is checked by hand.
 - The page never waits for Supabase: when it is slow, paused or gone, or nobody is signed in, a
