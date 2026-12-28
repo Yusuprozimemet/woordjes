@@ -211,12 +211,15 @@ function knewWhen(progress, dutch) {
 // A card's screen: the front shows the English, or the word when the setting is Dutch; the back shows
 // the word, its cells that are filled, its linked words as text, and the buttons that answer it.
 export function cardView(state, data) {
-  const { cards, at, side, message, progress } = state;
+  const { cards, due, at, side, message, progress } = state;
   const dutch = cards[at];
   const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
   const { word, english } = looks(dutch, byDutch);
   const { example = "", grammar = "", notes = "" } = word ?? {};
-  const place = `<p class="place">Card ${at + 1} of ${cards.length}</p>`;
+  const place =
+    at < due
+      ? `<p class="place">Repeating ${at + 1} of ${due}</p>`
+      : `<p class="place">New word ${at - due + 1}</p>`;
   const notice = message === "" ? "" : `<p class="message">${escape(message)}</p>`;
   const stop = `<button class="stop" data-to="stop">Stop</button>`;
   const turn = `<button class="turn" data-to="turn">Turn</button>`;
@@ -267,7 +270,7 @@ function plural(n, one, many) {
 }
 
 // The Today screen: the message, the topics, the counts with their names, the start, the next group,
-// the pairs, the boxes and the settings; or the problem's sentence alone.
+// the boxes and the settings; or the problem's sentence alone.
 export function todayView(state, data, day) {
   const { problem, progress, topic, message } = state;
   if (problem) return `<p class="problem">${escape(problem)}</p>`;
@@ -280,16 +283,15 @@ export function todayView(state, data, day) {
   );
   const topicList = `<label class="topic">Topic <select data-to="chooseTopic">${choices.join("")}</select></label>`;
   const due = `<p class="due">${plural(t.due, "word", "words")} to repeat</p>`;
-  const fresh = `<p class="fresh">${plural(t.fresh, "new word", "new words")}</p>`;
+  const started = `<p class="started">${plural(t.started, "new word", "new words")} started today</p>`;
   const start =
-    t.due + t.fresh > 0 ? `<button class="start" data-to="start">Start repeating</button>` : "";
+    t.due + t.notStarted > 0
+      ? `<button class="start" data-to="start">Start repeating</button>`
+      : "";
   const next =
     t.next === null
       ? ""
-      : `<section class="panel"><p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.fresh} new today</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button></section>`;
-  const ready = `<p class="ready">${plural(t.ready, "pair", "pairs")} ready</p>`;
-  const compare =
-    t.ready > 0 ? `<button class="compare" data-to="compare">Compare them</button>` : "";
+      : `<section class="panel"><p class="next">Next: ${escape(t.next.name)}, ${plural(t.next.size, "word", "words")}, ${t.next.notStarted} not started</p><button class="group" data-to="group" data-name="${escape(t.next.name)}">Open its map</button></section>`;
   const boxes = `<ul class="boxes">${t.boxes.map((n, i) => `<li>Box ${i + 1}: ${n}</li>`).join("")}</ul>`;
   const notStarted = `<p class="not-started">${plural(t.notStarted, "word", "words")} not started</p>`;
   const perDay = `<label class="per-day">New words a day <input type="text" inputmode="numeric" data-to="setNewPerDay" value="${progress.settings.newPerDay}"></label>`;
@@ -300,9 +302,8 @@ export function todayView(state, data, day) {
   return [
     shown,
     topicList,
-    sign(due + fresh + start),
+    sign(due + started + start),
     next,
-    `<section class="panel">${ready}${compare}</section>`,
     boxes,
     notStarted,
     perDay,

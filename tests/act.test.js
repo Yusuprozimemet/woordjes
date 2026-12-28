@@ -72,6 +72,7 @@ test("C04.4: start deals the day's cards up to newPerDay, turn shows the back, a
     {
       screen: "card",
       cards: ["a", "b"],
+      due: 0,
       at: 0,
       side: "front",
       message: "",

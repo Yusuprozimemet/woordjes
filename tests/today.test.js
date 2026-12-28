@@ -1,4 +1,4 @@
-// C05.7 to C05.9: what Today counts, the topic it narrows to and the settings it saves. Each test
+// C08.6 and C05.8 to C05.9: what Today counts, the topic it narrows to and the settings it saves. Each test
 // loads its module inside itself, so a missing function fails by an assertion, not an import error.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -79,27 +79,24 @@ const started = deepFreeze({
 
 const ALL = {
   due: 2,
-  fresh: 1,
+  started: 1,
   boxes: [2, 2, 1, 0, 1],
   notStarted: 4,
-  ready: 2,
-  next: { name: "G2", size: 2, fresh: 1 },
+  next: { name: "G2", size: 2, notStarted: 2 },
 };
 const HUIS = {
   due: 1,
-  fresh: 1,
+  started: 0,
   boxes: [0, 1, 1, 0, 0],
   notStarted: 3,
-  ready: 2,
-  next: { name: "G2", size: 2, fresh: 1 },
+  next: { name: "G2", size: 2, notStarted: 2 },
 };
 const WERK = {
   due: 1,
-  fresh: 1,
+  started: 1,
   boxes: [2, 1, 0, 0, 1],
   notStarted: 1,
-  ready: 2,
-  next: { name: "G3", size: 2, fresh: 1 },
+  next: { name: "G3", size: 2, notStarted: 1 },
 };
 
 const today0 = deepFreeze({ screen: "today", topic: "", message: "", progress });
@@ -115,9 +112,10 @@ const withNewPerDay = (newPerDay) => ({
   settings: { ...progress.settings, newPerDay },
 });
 const withFront = (front) => ({ ...progress, settings: { ...progress.settings, front } });
-const card = (cards) => ({
+const card = (cards, due) => ({
   screen: "card",
   cards,
+  due,
   at: 0,
   side: "front",
   message: "",
@@ -125,7 +123,7 @@ const card = (cards) => ({
   progress,
 });
 
-test("C05.7: today counts the due words, the new words of the day, the boxes and the next group", async () => {
+test("C08.6: today counts the words to repeat, the words started that day, the boxes, those not started and the next group", async () => {
   const { today } = await load();
   assert.equal(typeof today, "function", "no today");
   assert.deepEqual(
@@ -138,15 +136,21 @@ test("C05.7: today counts the due words, the new words of the day, the boxes and
     ALL,
     "today with no topic counts every topic",
   );
-});
-
-test("C05.7: today gives next null once every group's words are started", async () => {
-  const { today } = await load();
-  assert.equal(typeof today, "function", "no today");
+  assert.deepEqual(today(data, progress, DAY, "Huis"), HUIS, "today counts Huis's words");
+  assert.deepEqual(today(data, progress, DAY, "Werk"), WERK, "today counts Werk's words");
+  const gone = deepFreeze({
+    ...progress,
+    words: { ...progress.words, gone: entry(1, "2027-03-02", DAY) },
+  });
+  assert.deepEqual(
+    today(data, gone, DAY, ""),
+    ALL,
+    "a word the file has not, started today, is counted",
+  );
   assert.equal(
     today(data, started, DAY, "").next,
     null,
-    "next is null once every group is started",
+    "next is not null once every group is started",
   );
 });
 
@@ -176,17 +180,17 @@ test("C05.8: start after chooseTopic deals the topic's words, and the empty topi
   const start = { to: "start" };
   assert.deepEqual(
     act(werk, start, data, DAY, save),
-    card(["e", "f"]),
+    card(["e", "f"], 1),
     "start after chooseTopic Werk deals Werk's words",
   );
   assert.deepEqual(
     act(huis, start, data, DAY, save),
-    card(["a", "c"]),
+    card(["a", "c"], 1),
     "start after chooseTopic Huis deals Huis's words",
   );
   assert.deepEqual(
     act(every, start, data, DAY, save),
-    card(["a", "e", "c"]),
+    card(["a", "e", "c"], 2),
     'start after chooseTopic "" deals every word',
   );
   assert.equal(calls.length, 0, "start after chooseTopic saves nothing");

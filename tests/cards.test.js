@@ -1,4 +1,4 @@
-// What app/views.js writes for a card and for the end of a session (the spec's C04.9 to C04.12 and
+// What app/views.js writes for a card and for the end of a session (the spec's C08.5, C04.10 to C04.12 and
 // C04.17): the front and back of a card, the buttons and what they do, the linked words, the
 // done screen, and the escaping of every cell. Each test loads the module inside itself, so that
 // on a tree without a function the test fails by an assertion and not by an import error.
@@ -74,6 +74,7 @@ const cardState = (extra) => ({
   screen: "card",
   cards,
   at: 3,
+  due: 2,
   side: "front",
   message: "",
   counts: { knew: 0, didNot: 0, tomorrow: 0, later: 0, started: 0 },
@@ -99,11 +100,57 @@ function inOrder(text, parts, where = "") {
   }
 }
 
-test("C04.9: the front of a card shows only its English, with Turn and Stop", async () => {
+test("C08.5: a card says its place, Repeating n of due or New word n, and the front shows only the meaning with Turn and Stop", async () => {
   const { cardView } = await load("cardView");
+  const placeOf = (view) => view.match(/<p class="place">(.*?)<\/p>/)?.[1];
+  const day = "2027-01-10";
+  const d = {
+    words: [word("r1", "er1"), word("r2", "er2"), word("n1", "en1"), word("n2", "en2")],
+    groups: [],
+    links: [],
+  };
+  const entry = (due) => ({ box: 1, due, misses: 0, started: "2027-01-01" });
+  const p = progress({ r1: entry("2027-01-09"), r2: entry("2027-01-10") });
+  const dealt = act(
+    { screen: "today", topic: "", message: "", progress: p },
+    { to: "start" },
+    d,
+    day,
+    () => true,
+  );
+  const firstFront = cardView({ ...dealt, at: 0, side: "front" }, d);
+  assert.equal(
+    placeOf(firstFront),
+    "Repeating 1 of 2",
+    `the first card says ${placeOf(firstFront)}`,
+  );
+  assert.equal(dealt.due, 2, "due is not 2");
+  const places = ["Repeating 1 of 2", "Repeating 2 of 2", "New word 1", "New word 2"];
+  for (const side of ["front", "back"]) {
+    for (const [at, expected] of places.entries()) {
+      const view = cardView({ ...dealt, at, side }, d);
+      assert.equal(placeOf(view), expected, `the ${side} of card ${at + 1} says ${placeOf(view)}`);
+      assert.ok(!view.includes("Card"), `the ${side} of card ${at + 1} says Card`);
+    }
+  }
+  const none = act(
+    { screen: "today", topic: "", message: "", progress: progress() },
+    { to: "start" },
+    d,
+    day,
+    () => true,
+  );
+  assert.equal(none.due, 0, "due is not 0 with no word to repeat");
+  assert.equal(
+    placeOf(cardView({ ...none, at: 0 }, d)),
+    "New word 1",
+    "no New word 1 with none to repeat",
+  );
+
   const state = cardState();
   const view = cardView(state, data);
-  assert.ok(view.includes("Card 4 of 12"), "no Card 4 of 12");
+  assert.equal(placeOf(view), "New word 2", `the front says ${placeOf(view)}`);
+  assert.ok(!view.includes("Card"), "the front says Card");
   assert.ok(view.includes("the cat"), "no the cat");
   assert.ok(view.includes(">Turn<"), "no Turn button");
   assert.ok(view.includes(">Stop<"), "no Stop button");
@@ -211,7 +258,7 @@ test("C05.11: with the front set to Dutch, the front shows the word and nothing 
     view.includes(`<h2 class="dutch" lang="nl">de kat</h2>`),
     "the Dutch front has no word",
   );
-  assert.ok(view.includes("Card 4 of 12"), "the Dutch front has no place");
+  assert.ok(view.includes("New word 2"), "the Dutch front has no place");
   for (const hidden of [
     "De kat slaapt.",
     "de-woord",

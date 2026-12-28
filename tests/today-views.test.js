@@ -1,9 +1,9 @@
-// What app/views.js writes for the Today screen (C05.10): each count with its name, the start, the
-// next group, the pairs, the boxes, the topics, the settings, the message and the problem. The test
+// What app/views.js writes for the Today screen (C08.7): each count with its name, the start, the
+// next group, the boxes, the topics, the card front, the message and the problem. The test
 // loads the module inside itself, so that a missing function fails by an assertion and not by an import.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { act, pairKey } from "../app/schedule.js";
+import { act } from "../app/schedule.js";
 
 async function load(name) {
   let mod;
@@ -91,12 +91,13 @@ const data = {
 const progressA = {
   version: 1,
   pairs: {},
-  settings: { newPerDay: 2, front: "English" },
+  settings: { newPerDay: 8, front: "English" },
   words: {
-    kennen: entry(2, "2027-01-20"),
+    kennen: entry(2, "2027-01-20", day),
     weten: entry(3, "2027-01-05"),
     liggen: entry(2, "2027-01-10"),
     leggen: entry(5, "2027-02-01"),
+    tafel: entry(1, "2027-01-11", day),
     deur: entry(1, "2027-01-11"),
   },
 };
@@ -105,23 +106,23 @@ const rows = [
   {
     topic: "",
     due: "2 words to repeat",
-    fresh: "2 new words",
-    next: "Next: Meubels, 3 words, 2 new today",
-    boxes: [1, 2, 1, 0, 1],
-    notStarted: "3 words not started",
+    started: "2 new words started today",
+    next: "Next: Meubels, 3 words, 2 not started",
+    boxes: [2, 2, 1, 0, 1],
+    notStarted: "2 words not started",
   },
   {
     topic: "Huis",
     due: "0 words to repeat",
-    fresh: "2 new words",
-    next: "Next: Meubels, 3 words, 2 new today",
-    boxes: [1, 0, 0, 0, 0],
-    notStarted: "3 words not started",
+    started: "1 new word started today",
+    next: "Next: Meubels, 3 words, 2 not started",
+    boxes: [2, 0, 0, 0, 0],
+    notStarted: "2 words not started",
   },
   {
     topic: "Werk",
     due: "2 words to repeat",
-    fresh: "0 new words",
+    started: "1 new word started today",
     next: null,
     boxes: [0, 2, 1, 0, 1],
     notStarted: "0 words not started",
@@ -147,7 +148,7 @@ const progressB = {
 // Fixture B2: nothing due, nothing new, nothing ready.
 const progressB2 = {
   version: 1,
-  pairs: { [pairKey(linkB)]: { box: 1, due: "2027-01-11" } },
+  pairs: {},
   settings: { newPerDay: 1, front: "Dutch" },
   words: {
     boot: entry(2, "2027-01-11"),
@@ -156,8 +157,27 @@ const progressB2 = {
   },
 };
 
-test("C05.10: Today names each count, starts, opens the next group, compares, and holds the topics and settings", async () => {
+test("C08.7: Today names each count, starts, opens the next group, and holds the topics, the card front and the message; it names no pair", async () => {
   const { todayView } = await load("todayView");
+
+  const b = todayView({ screen: "today", topic: "", message: "", progress: progressB }, dataB, day);
+  for (const gone of ["new today", "pair ready", "Compare them"]) {
+    assert.ok(!b.includes(gone), `fixture B says ${gone}`);
+  }
+  for (const part of [
+    "1 word to repeat",
+    "0 new words started today",
+    "Next: Een &amp; één, 1 word, 1 not started",
+    "1 word not started",
+    "Box 2: 2",
+  ]) {
+    assert.ok(b.includes(part), `fixture B: no ${part}`);
+  }
+  const bMap = openTag(b, "Open its map");
+  assert.ok(bMap.includes('data-name="Een &amp; één"'), "fixture B: data-name is not escaped");
+  assert.equal(attr(bMap, "data-name"), "Een & één", "fixture B: data-name");
+  assert.equal(attr(openTag(b, "Dutch"), "aria-pressed"), "true", "fixture B: Dutch pressed");
+  assert.equal(attr(openTag(b, "English"), "aria-pressed"), "false", "fixture B: English pressed");
 
   for (const row of rows) {
     const where = `topic "${row.topic}": `;
@@ -165,16 +185,16 @@ test("C05.10: Today names each count, starts, opens the next group, compares, an
     const view = todayView(state, data, day);
     const parts = [
       row.due,
-      row.fresh,
-      "2 pairs ready",
+      row.started,
       row.notStarted,
       ...row.boxes.map((n, i) => `Box ${i + 1}: ${n}`),
     ];
     for (const part of parts) assert.ok(view.includes(part), `${where}no ${part}`);
+    assert.ok(!/pair/i.test(view), `${where}names a pair`);
+    assert.ok(!view.includes("Compare them"), `${where}holds Compare them`);
 
     assert.equal(attr(openTag(view, "Start repeating"), "data-to"), "start", `${where}start`);
     assert.equal(act(state, { to: "start" }, data, day, () => true).screen, "card", where);
-    assert.equal(attr(openTag(view, "Compare them"), "data-to"), "compare", `${where}compare`);
 
     if (row.next === null) {
       assert.ok(!view.includes("Next:"), `${where}holds Next:`);
@@ -200,16 +220,6 @@ test("C05.10: Today names each count, starts, opens the next group, compares, an
       `${where}topics`,
     );
 
-    const input = view.match(/<input[^>]*>/);
-    assert.ok(input, `${where}no input`);
-    for (const part of [
-      'type="text"',
-      'inputmode="numeric"',
-      'data-to="setNewPerDay"',
-      'value="2"',
-    ]) {
-      assert.ok(input[0].includes(part), `${where}input has no ${part}`);
-    }
     const english = openTag(view, "English");
     assert.equal(attr(english, "data-to"), "setFront", `${where}setFront`);
     assert.equal(attr(english, "data-front"), "English", `${where}English`);
@@ -231,29 +241,12 @@ test("C05.10: Today names each count, starts, opens the next group, compares, an
   );
   assert.ok(!todayView(shown, data, day).includes('class="message"'), "an empty message is drawn");
 
-  const b = todayView({ screen: "today", topic: "", message: "", progress: progressB }, dataB, day);
-  for (const part of [
-    "1 word to repeat",
-    "1 new word",
-    "Next: Een &amp; één, 1 word, 1 new today",
-    "1 pair ready",
-    "1 word not started",
-    "Box 2: 2",
-  ]) {
-    assert.ok(b.includes(part), `fixture B: no ${part}`);
-  }
-  const bMap = openTag(b, "Open its map");
-  assert.ok(bMap.includes('data-name="Een &amp; één"'), "fixture B: data-name is not escaped");
-  assert.equal(attr(bMap, "data-name"), "Een & één", "fixture B: data-name");
-  assert.equal(attr(openTag(b, "Dutch"), "aria-pressed"), "true", "fixture B: Dutch pressed");
-  assert.equal(attr(openTag(b, "English"), "aria-pressed"), "false", "fixture B: English pressed");
-
   const quiet = todayView(
     { screen: "today", topic: "", message: "", progress: progressB2 },
     dataB,
     day,
   );
-  for (const part of ["0 words to repeat", "0 new words", "0 pairs ready", "0 words not started"]) {
+  for (const part of ["0 words to repeat", "0 new words started today", "0 words not started"]) {
     assert.ok(quiet.includes(part), `fixture B2: no ${part}`);
   }
   for (const part of ['data-to="start"', "Next:", "Open its map", "Compare them"]) {
@@ -265,5 +258,22 @@ test("C05.10: Today names each count, starts, opens the next group, compares, an
     data,
     day,
   );
-  assert.equal(problem, `<p class="problem">Saved &lt;b&gt; &amp; lost.</p>`, "the problem");
+  assert.ok(
+    problem.includes('<p class="problem">Saved &lt;b&gt; &amp; lost.</p>'),
+    "the problem is not shown",
+  );
+  for (const part of [
+    "to repeat",
+    "started today",
+    "not started",
+    "Box ",
+    "Next:",
+    "Open its map",
+    "Start repeating",
+    'data-to="chooseTopic"',
+    'data-to="setFront"',
+    "Compare them",
+  ]) {
+    assert.ok(!problem.includes(part), `with a problem: ${part}`);
+  }
 });
