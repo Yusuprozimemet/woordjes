@@ -227,7 +227,7 @@ stopped.
 - Day 9, the merge, with no network and nothing new on the screen: every answer is saved with its
   moment, in a new version of the saved format; progress and downloaded files from before Day 9 are
   still read, with every word in its box and on its day; two progresses are merged into one, and the
-  order of the two makes no difference.
+  order of the two makes no difference to the words.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
