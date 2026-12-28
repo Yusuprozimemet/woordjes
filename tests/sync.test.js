@@ -376,3 +376,165 @@ test("C09.16: a version 1 and a version 2 text, read, merged, written and read a
     );
   }
 });
+
+test("C10.4: the six requests carry their method, whole URL, headers and body, and the password is in the sign-in alone", async () => {
+  const sync = await load();
+  for (const name of [
+    "signInRequest",
+    "refreshRequest",
+    "signOutRequest",
+    "fetchRequest",
+    "firstWriteRequest",
+    "nextWriteRequest",
+  ]) {
+    assert.equal(typeof sync[name], "function", `app/sync.js gives no ${name}`);
+  }
+  const key = "sb_publishable_XxpwSQdWDXuNUwoJueewCg_3ns3jOHw";
+  const copy = { version: 2, words: {} };
+  const cases = [
+    {
+      name: "signInRequest",
+      request: sync.signInRequest('a"b&é@example.com', 'p"w&é'),
+      method: "POST",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/auth/v1/token?grant_type=password",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: { email: 'a"b&é@example.com', password: 'p"w&é' },
+    },
+    {
+      name: "refreshRequest",
+      request: sync.refreshRequest("refresh-1"),
+      method: "POST",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/auth/v1/token?grant_type=refresh_token",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: { refresh_token: "refresh-1" },
+    },
+    {
+      name: "signOutRequest",
+      request: sync.signOutRequest("access-1"),
+      method: "POST",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/auth/v1/logout?scope=local",
+      headers: { apikey: key, Authorization: "Bearer access-1" },
+      body: undefined,
+    },
+    {
+      name: "fetchRequest",
+      request: sync.fetchRequest("access-1"),
+      method: "GET",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/rest/v1/progress?select=rev,copy",
+      headers: { apikey: key, Authorization: "Bearer access-1" },
+      body: undefined,
+    },
+    {
+      name: "firstWriteRequest",
+      request: sync.firstWriteRequest("access-1", copy),
+      method: "POST",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/rest/v1/progress",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer access-1",
+        Prefer: "return=minimal",
+        "Content-Type": "application/json",
+      },
+      body: { rev: 1, copy: { version: 2, words: {} } },
+    },
+    {
+      name: "nextWriteRequest",
+      request: sync.nextWriteRequest("access-1", 4, copy),
+      method: "PATCH",
+      url: "https://swwnhnszqvpeswtuxiif.supabase.co/rest/v1/progress?rev=eq.4&select=rev",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer access-1",
+        Prefer: "return=representation",
+        "Content-Type": "application/json",
+      },
+      body: { rev: 5, copy: { version: 2, words: {} } },
+    },
+  ];
+  for (const c of cases) {
+    const r = c.request;
+    assert.equal(r.method, c.method, `${c.name}: method`);
+    assert.equal(r.url, c.url, `${c.name}: url`);
+    assert.deepEqual(r.headers, c.headers, `${c.name}: headers`);
+    assert.deepEqual(
+      r.body === undefined ? undefined : JSON.parse(r.body),
+      c.body,
+      `${c.name}: body`,
+    );
+  }
+  const holds = cases.map((c) =>
+    [c.request.url, JSON.stringify(c.request.headers), c.request.body ?? ""].some((t) =>
+      t.includes("w&é"),
+    ),
+  );
+  assert.deepEqual(
+    holds,
+    [true, false, false, false, false, false],
+    "the password is in the sign-in alone",
+  );
+  const signIn = JSON.parse(cases[0].request.body);
+  assert.equal(signIn.password, 'p"w&é', "the password is written as it was typed");
+  assert.equal(signIn.email, 'a"b&é@example.com', "the e-mail address is written as it was typed");
+});
+
+test("C10.6: the copy is version 2 with the words alone, and readCopy reads it back or says why it cannot", async () => {
+  const sync = await load();
+  assert.equal(typeof sync.copyOf, "function", "app/sync.js gives no copyOf");
+  assert.equal(typeof sync.readCopy, "function", "app/sync.js gives no readCopy");
+  const words = {
+    huis: {
+      box: 2,
+      due: "2027-03-03",
+      misses: 0,
+      started: "2027-03-01",
+      at: "2027-03-01T10:00:00.000Z",
+    },
+    kat: {
+      box: 1,
+      due: "2027-03-02",
+      misses: 1,
+      started: "2027-03-01",
+      at: "2027-03-01T11:00:00.000Z",
+    },
+  };
+  const full = progress(words, {
+    pairs: {
+      huis: {
+        box: 1,
+        due: "2027-03-02",
+        misses: 0,
+        started: "2027-03-01",
+        at: "2027-03-01T09:00:00.000Z",
+      },
+    },
+    settings: { newPerDay: 12, front: "Dutch" },
+  });
+  const copy = sync.copyOf(full);
+  assert.deepEqual(copy, { version: 2, words }, "the copy is the words and version 2 alone");
+  assert.deepEqual(
+    sync.readCopy(JSON.parse(JSON.stringify(copy))),
+    { words },
+    "the copy reads back to its words",
+  );
+  assert.deepEqual(
+    sync.readCopy({ version: 3, words }),
+    { problem: "newer" },
+    "a copy of version 3 is newer",
+  );
+  const boxNine = {
+    kat: {
+      box: 9,
+      due: "2027-03-02",
+      misses: 0,
+      started: "2027-03-01",
+      at: "2027-03-01T11:00:00.000Z",
+    },
+  };
+  for (const bad of [null, [], { version: 2 }, { version: 2, words: boxNine }]) {
+    assert.deepEqual(
+      sync.readCopy(bad),
+      { problem: "unreadable" },
+      `${JSON.stringify(bad)} is unreadable`,
+    );
+  }
+});
