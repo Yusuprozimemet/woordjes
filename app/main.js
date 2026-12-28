@@ -1,15 +1,16 @@
 // The page: it reads the three sheets with the readers app/check-words.js uses, and writes either
 // every problem or the list of topics and groups, then each screen a tap moves to. It also reads and
 // writes the saved progress and the day, saves a backup file and the unreadable saved text, fetches
-// the committed progress for the offer and takes a search as it is typed. It is
-// the only file of app/ that touches the page, the storage and the clock.
+// the committed progress for the offer and takes a search as it is typed. It is the only file of app/
+// that touches the page, the storage and the clock.
+import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
 import { backupOf, firstState, offerOf, writeProgress } from "./progress.js";
+import { readWords } from "./words.js";
 import { pageView, problemView } from "./views.js";
-import { exchange, holdsNoNewer, takeIn } from "./sync.js";
+import { exchange, holdsNoNewer, loginOf, takeIn } from "./sync.js";
 import { ENDED, TRY_LATER, signInAnswer, signInRequest, signOutRequest } from "./sync.js";
-import { readSheets, textOf } from "./sheets.js";
-import { sentLine } from "./login-view.js";
+import { loginSection } from "./login-view.js";
 
 // The key the saved progress is kept under: one value in the phone's storage.
 const KEY = "woordjes";
@@ -18,6 +19,29 @@ const KEY = "woordjes";
 // login is neither read nor written.
 const LOGIN = "woordjes-login";
 const HOME = "https://woordjes.yusup.dev";
+
+// The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
+async function textOf(request) {
+  try {
+    const response = await request;
+    return response.ok ? await response.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Reads one sheet, or records that it cannot be read. Its problems are named by the sheet, as
+// app/check-words.js prints them. A sheet that can be read but not checked is not read.
+function readAs(name, text, read, problems, canCheck = true) {
+  if (text === null) {
+    problems.push(`${name}: cannot be read`);
+    return null;
+  }
+  if (!canCheck) return null;
+  const result = read(text);
+  problems.push(...result.problems.map((problem) => `${name}: ${problem}`));
+  return result;
+}
 
 // The words, groups and links read from the sheets, and the state of the page.
 let data = null;
@@ -77,17 +101,14 @@ function saveUnreadable() {
   download("woordjes-unreadable.txt", text, "text/plain");
 }
 
-// What the page remembers of the exchanges, not the storage: the row the last exchange ended with and
-// the refresh saved with it, the last result, the exchange out, the request made while it was out, and
-// how many presses changed a word.
+// What the page remembers, not the storage: the row and refresh the last exchange ended with, its result,
+// the exchange out, the ask made meanwhile, how many presses changed a word, and the sign-in form.
 let known = null;
 let knownRefresh = null;
 let lastResult = null;
 let running = null;
 let waiting = null;
 let changes = 0;
-
-// The sign-in form as Today shows it, and whether a sign-in is asked for and not answered yet.
 let form = { email: "", message: null };
 let signingIn = false;
 
@@ -96,21 +117,17 @@ function atHome() {
   return globalThis.location?.origin === HOME;
 }
 
-// The saved login, or null: at another address, when none is saved, or when what is saved is not a
-// login the page can use. A storage that throws has none saved.
+// The saved login, or null: at another address, none or none usable saved, or a storage that throws.
 function readLogin() {
   if (!atHome()) return null;
   try {
-    const saved = JSON.parse(localStorage.getItem(LOGIN));
-    const texts = ["email", "access", "refresh"].every((key) => typeof saved?.[key] === "string");
-    return texts && typeof saved.sent === "boolean" ? saved : null;
+    return loginOf(localStorage.getItem(LOGIN));
   } catch {
     return null;
   }
 }
 
-// Saves the login at home, with its tokens and whether its answers are sent. Gives false when the
-// storage refuses: the page goes on without it.
+// Saves the login at home; false when the storage refuses, and the page goes on without it.
 function writeLogin({ email, access, refresh, sent }) {
   if (!atHome()) return false;
   try {
@@ -119,24 +136,6 @@ function writeLogin({ email, access, refresh, sent }) {
   } catch {
     return false;
   }
-}
-
-// The progress the storage holds now, or null when it cannot be read.
-function storedProgress() {
-  try {
-    return firstState(localStorage.getItem(KEY)).progress;
-  } catch {
-    return null;
-  }
-}
-
-// The login section of Today: the sign-in form at home when no login is saved, none elsewhere.
-function loginData() {
-  const saved = readLogin();
-  if (saved === null) {
-    return atHome() ? { state: "out", email: form.email, message: form.message } : null;
-  }
-  return { state: "in", email: saved.email, line: sentLine(saved.sent, lastResult) };
 }
 
 // Takes the login out of the storage, drops the exchange out, and shows the form with the message.
@@ -186,18 +185,14 @@ function typing() {
   return el !== null && (el.elements.email.value !== "" || el.elements.password.value !== "");
 }
 
-// Writes the view of the state.
+// Writes the view of the state, with Today's login section.
 function draw() {
-  document.getElementById("app").innerHTML = pageView(
-    state,
-    { ...data, login: loginData() },
-    today(),
-  );
+  const login = loginSection(atHome(), readLogin(), form, lastResult);
+  document.getElementById("app").innerHTML = pageView(state, { ...data, login }, today());
 }
 
-// One request to Supabase, as the request built in app/sync.js says it goes. An answer that does not
-// come within 20 seconds is given up, and so is a body that does not come: both give null, and so does
-// a request that fails. The timer is cleared when the answer comes first, and the call never rejects.
+// One request to Supabase, built by app/sync.js. No answer or body within 20 seconds, or a failure, gives
+// null; the timer is cleared when the answer comes first, and the call never rejects.
 async function ask(request) {
   const controller = new AbortController();
   const answer = (async () => {
@@ -207,12 +202,11 @@ async function ask(request) {
       body: request.body,
       signal: controller.signal,
     });
-    let body = null;
-    try {
-      body = JSON.parse(await response.text());
-    } catch {
-      // An answer that is not JSON has no body.
-    }
+    // An answer that is not JSON has no body.
+    const body = await response
+      .text()
+      .then(JSON.parse)
+      .catch(() => null);
     return { status: response.status, body };
   })();
   let timer;
@@ -231,18 +225,14 @@ async function ask(request) {
   }
 }
 
-// Asks for an exchange with the table: at home, with progress and a saved login. The row is fetched
-// unless a press asks and the row is the one the last exchange ended with, under the same refresh. An
-// exchange out takes the ask for the next one.
+// Asks for an exchange at home, with progress and a saved login: it fetches unless a press asks and the
+// last exchange's row is known under the same refresh. An exchange out takes the ask for the next one.
 function sync(byPress) {
   const saved = readLogin();
   if (!atHome() || state === null || state.progress == null || saved === null) return;
   const fetches = !(byPress && known !== null && saved.refresh === knownRefresh);
-  if (running !== null) {
-    waiting = { fetches: (waiting?.fetches ?? false) || !byPress };
-    return;
-  }
-  run(saved, fetches);
+  if (running === null) return run(saved, fetches);
+  waiting = { fetches: (waiting?.fetches ?? false) || !byPress };
 }
 
 // One exchange for the saved login, which nothing waits for. Its result is kept only when the login
@@ -257,11 +247,7 @@ async function run(saved, fetches) {
       mine.dropped = true;
       return;
     }
-    if (
-      writeLogin({ email: now.email, access: login.access, refresh: login.refresh, sent: now.sent })
-    ) {
-      mine.refresh = login.refresh;
-    }
+    if (writeLogin({ ...now, ...login })) mine.refresh = login.refresh;
   };
   const out = await exchange({
     progress: state.progress,
@@ -278,35 +264,30 @@ async function run(saved, fetches) {
       lastResult = out.result;
       known = out.result === "sent" ? out.known : null;
       knownRefresh = now.refresh;
-      const stored = storedProgress();
+      const stored = opening().progress;
       state = takeIn(state, out.words, save);
       if (lastResult === "sent" && changes === start && holdsNoNewer(stored, out.words)) {
-        writeLogin({ email: now.email, access: now.access, refresh: now.refresh, sent: true });
+        writeLogin({ ...now, sent: true });
       }
     }
     if (state.screen === "today") draw();
   }
-  if (running === null && waiting !== null) {
-    const next = waiting;
-    waiting = null;
-    sync(!next.fetches && !mine.dropped);
-  }
+  if (running !== null || waiting === null) return;
+  const { fetches: next } = waiting;
+  waiting = null;
+  sync(!next && !mine.dropped);
 }
 
-// After a press: one that changed a word saves the login as not sent and asks for an exchange; a press
-// that changed no word starts nothing.
+// After a press that changed a word: the login saved as not sent, and an exchange asked for.
 function pressed(before) {
   if (state.progress?.words === before) return;
   changes += 1;
   const saved = readLogin();
-  if (saved !== null) {
-    writeLogin({ email: saved.email, access: saved.access, refresh: saved.refresh, sent: false });
-  }
+  if (saved !== null) writeLogin({ ...saved, sent: false });
   sync(true);
 }
 
-// The action a button names: its target, and the name, the Dutch word or the front side
-// it carries.
+// The action a button names: its target, and the name, the Dutch word or the front side it carries.
 function actionOf(el) {
   const action = { to: el.dataset.to };
   if ("name" in el.dataset) action.name = el.dataset.name;
@@ -370,16 +351,33 @@ document.addEventListener("visibilitychange", () => {
 });
 
 async function show() {
-  const { problems, data: sheets } = readSheets({
-    words: await textOf(fetch("words/words.csv")),
-    groups: await textOf(fetch("words/groups.csv")),
-    links: await textOf(fetch("words/links.csv")),
-  });
+  const problems = [];
+  const wordsText = await textOf(fetch("words/words.csv"));
+  const groupsText = await textOf(fetch("words/groups.csv"));
+  const linksText = await textOf(fetch("words/links.csv"));
+  const wordsRead = readAs("words.csv", wordsText, readWords, problems);
+  // As app/check-words.js: a sheet that cannot be read is always said; a column problem means no
+  // word was read, so the groups and links are not checked against them.
+  const canCheck = wordsRead !== null && wordsRead.problems.every((p) => p.startsWith("row "));
+  const groupsRead = readAs(
+    "groups.csv",
+    groupsText,
+    (text) => readGroups(text, wordsRead.words),
+    problems,
+    canCheck,
+  );
+  const linksRead = readAs(
+    "links.csv",
+    linksText,
+    (text) => readLinks(text, wordsRead.words),
+    problems,
+    canCheck,
+  );
   if (problems.length > 0) {
     document.getElementById("app").innerHTML = problemView(problems);
     return;
   }
-  data = sheets;
+  data = { words: wordsRead.words, groups: groupsRead.groups, links: linksRead.links };
   state = opening();
   draw();
   sync(false);

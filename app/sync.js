@@ -86,6 +86,18 @@ export function signInRequest(email, password) {
   return request("POST", "/auth/v1/token?grant_type=password", { body: { email, password } });
 }
 
+// The login saved under woordjes-login, or null when the text is none or not a login the page can use:
+// its e-mail address and two tokens as text, and sent as true or false.
+export function loginOf(text) {
+  try {
+    const saved = JSON.parse(text);
+    const texts = ["email", "access", "refresh"].every((key) => typeof saved?.[key] === "string");
+    return texts && typeof saved.sent === "boolean" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 // The messages of the login section of Today (the spec's "Today, exactly").
 export const WRONG = "The e-mail address or the password is not right.";
 export const TRY_LATER = "Signing in did not work. Try again later.";

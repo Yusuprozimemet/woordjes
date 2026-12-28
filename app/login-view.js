@@ -22,6 +22,14 @@ export function loginView(login) {
   return `<section class="login"><p class="login">Sign in to have the same progress on your phone and your computer.</p>${message}<form data-to="signIn"><label>E-mail <input type="email" name="email" autocomplete="username" value="${email}"></label><label>Password <input type="password" name="password" autocomplete="current-password"></label><button type="submit" class="sign-in wide">Sign in</button></form></section>`;
 }
 
+// The data of Today's login section: none away from home, the form with its address and message when no
+// login is saved, and the saved address with its line when one is.
+export function loginSection(home, saved, form, result) {
+  if (!home) return null;
+  if (saved === null) return { state: "out", email: form.email, message: form.message };
+  return { state: "in", email: saved.email, line: sentLine(saved.sent, result) };
+}
+
 // The line under the address in Today: what became of the last answer. A copy that a newer version
 // saved, or that cannot be read, says so first; otherwise the answer is sent or it is not yet.
 export function sentLine(sent, result) {
