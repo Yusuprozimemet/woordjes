@@ -143,7 +143,7 @@ test("C08.10: the 40 days give each day's session, and the boxes and due days af
     { name: "G2", words: ["c", "d"] },
   ];
   const data = { words, groups, links: [] };
-  // The words answered each day beyond the ones due, and the day a is missed.
+  // The words answered each day beyond the ones due. The miss is in the loop: a, on day 12.
   const newOn = { 1: 3, 2: 0, 3: 1, 4: 0, 5: 2 };
 
   const table = {

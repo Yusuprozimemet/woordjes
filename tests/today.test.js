@@ -201,7 +201,7 @@ test("C08.9: start after chooseTopic deals the topic's words, and the empty topi
   assert.deepEqual(
     act(every, start, data, DAY, save),
     card(["a", "e", "c", "d", "f", "g"], 2, one),
-    'start after chooseTopic "" deals every new word of the topic',
+    'start after chooseTopic "" deals every new word of every topic',
   );
   assert.equal(calls.length, 0, "start after chooseTopic saves nothing");
 });
