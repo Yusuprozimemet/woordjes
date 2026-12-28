@@ -273,7 +273,7 @@ What each step is for, and the traps in each, are in
   ([Where the counts live](docs/procedure.md#where-the-counts-live)).
 - **Plan links:** `specs/plan/promises.json` holds what `plan.md` commits to, and
   `python tooling/gates/plan-links.py` checks it and each criterion's `Plan:` line against the plan's
-  words (`specs/README.md`, "Rules"). It holds 54 commitments; a criterion that serves none of them
+  words (`specs/README.md`, "Rules"). It holds 63 commitments; a criterion that serves none of them
   says `Plan: none — <why>`.
 - **Refusals:** the guards log every refusal to `.claude/state/refusals.jsonl`, counted on the
   dashboard. Many of one kind mean a rule is read past or in the way: say so in the day's Notes.
