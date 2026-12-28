@@ -153,9 +153,10 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   four `hold`, each broken on purpose.
 - Breaks on purpose: 83, all recorded by the tracks with `break.py --record` in `specs/breaks/day-08.json`;
   the tracks retired the breaks of the criteria Day 8 replaced, the drill's 31 among them (#105).
-  Causes: process 65, spec 13, implementation 1. Escapes: 0.
-  Catchable earlier: 10 of 79 (D08.30 found by Track B, catchable by auditor; D08.34 found by CI, catchable by review; D08.38 found by track-reviewer, catchable by auditor; D08.39 found by track-reviewer, catchable by auditor; D08.41 found by Track C, catchable by track-reviewer; D08.62 found by CI, catchable by review; D08.63 found by CI, catchable by review; D08.77 found by review, catchable by track-reviewer; D08.78 found by driver reviewer, catchable by track-reviewer; D08.79 found by track-reviewer, catchable by auditor).
-- The blind relabel of Phase 3 (Day 8): stage agreed on 58 of 79 (59 after D08.30 was changed to
+- **Defects:** 81. auditor 9, track-reviewer 53, Track B 1, Track C 1, self 1, review 11, CI 3, driver reviewer 2.
+  Causes: process 67, spec 13, implementation 1. Escapes: 0.
+  Catchable earlier: 11 of 81 (D08.30 found by Track B, catchable by auditor; D08.34 found by CI, catchable by review; D08.38 found by track-reviewer, catchable by auditor; D08.39 found by track-reviewer, catchable by auditor; D08.41 found by Track C, catchable by track-reviewer; D08.62 found by CI, catchable by review; D08.63 found by CI, catchable by review; D08.77 found by review, catchable by track-reviewer; D08.78 found by driver reviewer, catchable by track-reviewer; D08.79 found by track-reviewer, catchable by auditor; D08.80 found by driver reviewer, catchable by self).
+- The blind relabel of Phase 3 (Day 8), on the 79 lines written before D08.80 and D08.81: stage agreed on 58 of 79 (59 after D08.30 was changed to
   `found: Track B`), cause on 53, made on 79. The rater put 22 brief, test and comment faults under
   `implementation` where the Day put `process`, as at Day 7's relabel; those tags kept, with reasons
   in Day 8's Notes.
