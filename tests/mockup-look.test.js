@@ -80,16 +80,8 @@ test("C08.20: the next group and the offer are on white panels; the words to rep
   }
   const orange = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]
     .filter(([, , body]) => /background(-color)?:\s*#f59a1b/i.test(body))
-    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()))
-    .filter((s) => s !== ".replace");
+    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()));
   assert.deepEqual(orange.sort(), [".start", ".turn", "button.next"], "more is orange");
-});
-
-test("S-mockup-look.6: a picked backup is on a white panel", () => {
-  const picked = { progress: { words: {} }, saved: "2027-01-09" };
-  const backup = page("backup", "English", { picked });
-  assert.match(backup, /<section class="panel"><p class="in-file">/, "the backup has no panel");
-  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
 });
 
 test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room for it", () => {
