@@ -1,12 +1,14 @@
-// What scripts/site.js copies into a folder (the spec's C01.15): the folder must hold every file
-// the page names, imports and fetches, and none of those paths may be absolute or name a host.
+// What scripts/site.js copies into a folder (the spec's C01.15 and C10.19): the folder must hold every
+// file the page names, imports and fetches, and none of those paths may be absolute or name a host.
+// The page's requests are built in the copy's app/sync.js and app/supabase.js, which must name the
+// project's address and no other.
 // The script runs from an empty folder of its own, so one that reads the current directory fails.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 const script = fileURLToPath(new URL("../scripts/site.js", import.meta.url));
@@ -46,7 +48,7 @@ function badPath(copy, value) {
   return !existsSync(join(copy, value));
 }
 
-test("C01.15: the copy holds every file the page names, imports and fetches, none absolute", () => {
+test("C10.19: the copy holds every file the page names, imports and fetches, none absolute, but one fetch(request.url", async () => {
   const copy = mkdtempSync(join(tmpdir(), "woordjes-site-"));
   const elsewhere = mkdtempSync(join(tmpdir(), "woordjes-cwd-"));
   try {
@@ -83,14 +85,36 @@ test("C01.15: the copy holds every file the page names, imports and fetches, non
       assert.ok(reached.has(file), `${file} is not reached from the page`);
     }
 
-    // Every fetch of main.js names a file of the copy, by a literal relative path.
+    // Every fetch of main.js names a file of the copy, by a literal relative path, except the one
+    // that sends a request to Supabase, which is fetch(request.url) and is checked below.
     const main = readFileSync(join(copy, "app/main.js"), "utf8");
     const fetches = [...main.matchAll(/fetch\(\s*(["'])(.*?)\1/g)].map((match) => match[2]);
     const calls = main.split("fetch(").length - 1;
     assert.ok(calls > 0, "main.js fetches nothing");
-    assert.equal(fetches.length, calls, "a fetch of main.js is not a literal path");
+    assert.equal(main.split("fetch(request.url").length - 1, 1, "main.js has no fetch(request.url");
+    assert.equal(fetches.length, calls - 1, "a fetch of main.js is not a literal path");
     const badFetches = fetches.filter((value) => badPath(copy, value));
     assert.deepEqual(badFetches, []);
+
+    // The requests the page sends build addresses under the project's, and no other.
+    const sync = await import(pathToFileURL(join(copy, "app/sync.js")).href);
+    const supabase = await import(pathToFileURL(join(copy, "app/supabase.js")).href);
+    const sample = { email: "me@example.com", password: "secret", access: "a", refresh: "r" };
+    const built = [
+      sync.signInRequest(sample.email, sample.password),
+      sync.refreshRequest(sample.refresh),
+      sync.signOutRequest(sample.access),
+      sync.fetchRequest(sample.access),
+      sync.firstWriteRequest(sample.access, { version: 2, words: {} }),
+      sync.nextWriteRequest(sample.access, 1, { version: 2, words: {} }),
+    ];
+    assert.equal(built.length, 6);
+    for (const request of built) {
+      assert.ok(
+        request.url.startsWith(supabase.ADDRESS + "/"),
+        `${request.url} is not the project's`,
+      );
+    }
   } finally {
     rmSync(copy, { recursive: true, force: true });
     rmSync(elsewhere, { recursive: true, force: true });

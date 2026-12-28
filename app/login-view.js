@@ -21,3 +21,14 @@ export function loginView(login) {
   const message = login.message ? `<p class="login-message">${escape(login.message)}</p>` : "";
   return `<section class="login"><p class="login">Sign in to have the same progress on your phone and your computer.</p>${message}<form data-to="signIn"><label>E-mail <input type="email" name="email" autocomplete="username" value="${email}"></label><label>Password <input type="password" name="password" autocomplete="current-password"></label><button type="submit" class="sign-in wide">Sign in</button></form></section>`;
 }
+
+// The line under the address in Today: what became of the last answer. A copy that a newer version
+// saved, or that cannot be read, says so first; otherwise the answer is sent or it is not yet.
+export function sentLine(sent, result) {
+  if (result === "newer") {
+    return "The copy was saved by a newer version of the page. Close the page and open it again.";
+  }
+  if (result === "unreadable") return "The copy cannot be read, so nothing is sent over it.";
+  if (sent === true) return "Everything has been sent.";
+  return "Not everything has been sent. It goes with your next answer, or when you open this page again.";
+}

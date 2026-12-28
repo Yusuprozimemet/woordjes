@@ -34,7 +34,10 @@ export function fakeClock(t) {
 
 // Installs the page, the storage and fetch. The storage is returned as its map, and asked lists each
 // path fetch is called with. With an origin, the page has a location at it; otherwise it has none.
-export function fakePage(t, { origin } = {}) {
+// stored puts texts in the storage at the start (a page opened again), refuse names the keys whose
+// writes throw, and supabase answers a request to an address that starts with https:// (none given:
+// the request fails, as with no connection). comeBack is the page coming back to the front.
+export function fakePage(t, { origin, stored = {}, supabase, refuse = [] } = {}) {
   const app = {
     innerHTML: "",
     listeners: {},
@@ -42,10 +45,13 @@ export function fakePage(t, { origin } = {}) {
       this.listeners[type] = fn;
     },
   };
+  const listeners = {};
   globalThis.document = {
     getElementById: (id) => (id === "app" ? app : null),
     querySelector: () => null,
-    addEventListener() {},
+    addEventListener(type, fn) {
+      listeners[type] = fn;
+    },
     visibilityState: "visible",
   };
   globalThis.window = { scrollTo() {} };
@@ -60,10 +66,14 @@ export function fakePage(t, { origin } = {}) {
   t.after(() => {
     delete globalThis.location;
   });
-  const map = new Map();
+  const map = new Map(Object.entries(stored));
   const storage = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => map.set(k, String(v)),
+    setItem: (k, v) => {
+      if (refuse.includes(k)) throw new Error("refused");
+      map.set(k, String(v));
+    },
+    removeItem: (k) => map.delete(k),
   };
   Object.defineProperty(globalThis, "localStorage", {
     value: storage,
@@ -71,11 +81,22 @@ export function fakePage(t, { origin } = {}) {
     writable: true,
   });
   const asked = [];
-  globalThis.fetch = async (path) => {
+  globalThis.fetch = async (path, init) => {
     asked.push(path);
+    if (path.startsWith("https://")) {
+      if (supabase === undefined) throw new TypeError("no connection");
+      return supabase(
+        { method: init?.method, url: path, headers: init?.headers, body: init?.body },
+        init,
+      );
+    }
     return path in SHEETS ? { ok: true, text: async () => SHEETS[path] } : { ok: false };
   };
-  return { app, map, asked };
+  const comeBack = () => {
+    globalThis.document.visibilityState = "visible";
+    listeners.visibilitychange();
+  };
+  return { app, map, asked, comeBack };
 }
 
 // Waits, a bounded number of turns, until the page draws the text; the test fails if it never does.
@@ -97,4 +118,75 @@ export function pressOn(app) {
       },
     });
   };
+}
+
+// Waits, a bounded number of turns, until check() is truthy, then asserts it: the message is what a
+// failure says, so it names the step that did not happen.
+export async function until(check, message) {
+  for (let i = 0; i < 50 && !check(); i++) {
+    await new Promise((r) => setImmediate(r));
+  }
+  assert.ok(check(), message);
+}
+
+// Waits a bounded number of turns, so that whatever is pending has had its turn to run.
+export async function settle() {
+  for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
+}
+
+// Replaces setTimeout and clearTimeout with ones that run nothing by themselves: the test fires a
+// delay when it wants it. The real ones come back when the test ends.
+export function fakeTimer(t) {
+  const RealSetTimeout = globalThis.setTimeout;
+  const RealClearTimeout = globalThis.clearTimeout;
+  const timers = [];
+  globalThis.setTimeout = (fn, ms) => {
+    const timer = { fn, ms, cleared: false, ran: false };
+    timers.push(timer);
+    return timer;
+  };
+  globalThis.clearTimeout = (timer) => {
+    if (timer) timer.cleared = true;
+  };
+  t.after(() => {
+    globalThis.setTimeout = RealSetTimeout;
+    globalThis.clearTimeout = RealClearTimeout;
+  });
+  return {
+    delays: () => timers.filter((x) => !x.cleared && !x.ran).map((x) => x.ms),
+    fire(ms) {
+      for (const timer of [...timers]) {
+        if (timer.ms === ms && !timer.cleared && !timer.ran) {
+          timer.ran = true;
+          timer.fn();
+        }
+      }
+    },
+  };
+}
+
+// A supabase function that answers from a faked table: a null answer, or a request of no known kind,
+// rejects with a TypeError, as no connection does.
+export function viaTable(table) {
+  return async (request) => {
+    let answer;
+    try {
+      answer = await table.ask(request);
+    } catch {
+      answer = null;
+    }
+    if (answer === null) throw new TypeError("no answer");
+    const { status, body } = answer;
+    return {
+      ok: status >= 200 && status <= 299,
+      status,
+      text: async () => (body === null || body === undefined ? "" : JSON.stringify(body)),
+    };
+  };
+}
+
+// The login the faked table holds, and the text of a saved login with the given sent.
+export const LOGIN_OF = { email: "me@example.com", access: "access-1", refresh: "refresh-1" };
+export function savedLogin(sent) {
+  return JSON.stringify({ ...LOGIN_OF, sent });
 }
