@@ -120,6 +120,25 @@ export function pressOn(app) {
   };
 }
 
+// Sends the sign-in form of the page with the address and the password: the page must offer the form,
+// and the submit goes to app. Gives the event, so that a test sees whether the sending was prevented.
+export function submitForm(app, { email, password }) {
+  assert.ok(
+    app.innerHTML.includes('data-to="signIn"'),
+    "the page has no form: Today offers no signIn",
+  );
+  const form = { elements: { email: { value: email }, password: { value: password } } };
+  const event = {
+    target: { closest: (sel) => (sel === 'form[data-to="signIn"]' ? form : null) },
+    preventDefault() {
+      event.prevented += 1;
+    },
+    prevented: 0,
+  };
+  app.listeners.submit(event);
+  return event;
+}
+
 // Waits, a bounded number of turns, until check() is truthy, then asserts it: the message is what a
 // failure says, so it names the step that did not happen.
 export async function until(check, message) {

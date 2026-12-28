@@ -54,6 +54,17 @@ export function takeIn(state, words, save) {
   return state;
 }
 
+// Whether the storage holds no word that the copy lacks, or has with a later moment than the copy's.
+// Progress that cannot be read (null) holds nothing that can be said to be sent.
+export function holdsNoNewer(progress, words) {
+  return (
+    progress !== null &&
+    Object.entries(progress.words).every(
+      ([dutch, word]) => words[dutch] !== undefined && (words[dutch].at ?? "") >= (word.at ?? ""),
+    )
+  );
+}
+
 // One request as fetch takes it: the method, the whole address, the headers and the body as text. The
 // key goes with every request, a body says it is JSON, and the access token, when there is one, is
 // the bearer. Nothing is sent here: the caller hands the request to fetch.
@@ -73,6 +84,38 @@ function request(method, path, { access, prefer, body }) {
 // The sign-in: the account's e-mail address and password, for a new access token.
 export function signInRequest(email, password) {
   return request("POST", "/auth/v1/token?grant_type=password", { body: { email, password } });
+}
+
+// The login saved under woordjes-login, or null when the text is none or not a login the page can use:
+// its e-mail address and two tokens as text, and sent as true or false.
+export function loginOf(text) {
+  try {
+    const saved = JSON.parse(text);
+    const texts = ["email", "access", "refresh"].every((key) => typeof saved?.[key] === "string");
+    return texts && typeof saved.sent === "boolean" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+// The messages of the login section of Today (the spec's "Today, exactly").
+export const WRONG = "The e-mail address or the password is not right.";
+export const TRY_LATER = "Signing in did not work. Try again later.";
+export const ENDED = "Your login has ended. Sign in again.";
+
+// The answer to a sign-in: the login it gives, or the message Today shows instead. 200 with both
+// tokens as text is a login; 400 is a wrong address or password; any other answer, or none, is
+// TRY_LATER.
+export function signInAnswer(answer) {
+  const body = answer?.body ?? {};
+  if (
+    answer?.status === 200 &&
+    typeof body.access_token === "string" &&
+    typeof body.refresh_token === "string"
+  ) {
+    return { login: { access: body.access_token, refresh: body.refresh_token } };
+  }
+  return { message: answer?.status === 400 ? WRONG : TRY_LATER };
 }
 
 // The new access token, from the refresh token the sign-in gave.
