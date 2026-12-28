@@ -25,21 +25,22 @@ around it, much of it while the maintainer slept.
 
 | | Days 1 to 7 | Day 8 |
 |---|---|---|
-| Ran (Dutch time) | 27 Dec 2026, 01:35 to 18:37 | 28 Dec 2026, 01:40 to 06:28 |
-| Pull requests merged | 41 | 9 |
+| Ran (Dutch time) | 27 Dec 2026, 01:35 to 18:37 | 28 Dec 2026, 01:38 to 06:28 |
+| Pull requests merged in the run | 41 | 9 |
 | by the driver itself | 35 | 4 |
 | by the loop, on the agent's answer | 6 | 5 |
 
 It was not hands-off from end to end. The loop stopped six times on something it could not settle,
 such as a GitHub token without the right to change a workflow file, and was started again
-afterwards. The set-up, the plan changes and some work on the look of the app and the dashboard
-were pull requests outside these runs.
+afterwards. Other pull requests were made outside these runs: the set-up, the plan changes, some
+fixes to the tooling and the look of the app, and a few pieces of the Days themselves (corrections
+to the specs of Days 1, 2, 4 and 8, and the tests that open Day 8).
 
 ### What the checks caught
 
 Every mistake found on the way was written down with the check that found it: 352 over the eight
-Days. 70 were caught before any code was written, most of the rest by an agent that reads each brief
-and each change. 33 of the 352 had been made on an earlier Day and were found on a later one.
+Days. 70 were caught while the specs were checked, and most of the rest by an agent that reads each
+brief before the code is written and each change after it. 33 of the 352 had been made on an earlier Day and were found on a later one.
 
 ![352 defects as dots, beside the check that caught each: the track-reviewer 221, the auditors 67, the main session 36, the driver's reviewer 9, noticed in the work 9, CI 5, the spec-change pull request 3, a break on purpose 1, the close 1.](docs/images/defects-caught.svg)
 
