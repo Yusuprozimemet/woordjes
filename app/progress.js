@@ -96,6 +96,14 @@ export function readBackup(text) {
   return { saved: value.saved, progress: read.progress };
 }
 
+// The offer of the committed progress file: what readBackup reads from its text, when that progress
+// has a word. A failed fetch (null), a text readBackup refuses and a file with no words are no offer.
+export function offerOf(text) {
+  const read = readBackup(text);
+  if (read.problem || Object.keys(read.progress.words).length === 0) return null;
+  return { saved: read.saved, progress: read.progress };
+}
+
 // The state the page opens on, from the saved text: the Today screen, with the progress, or with
 // no progress and the sentence that says why it cannot be used. Today starts with no topic and no
 // message, as the presses that come back to it leave them.

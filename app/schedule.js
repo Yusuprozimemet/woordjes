@@ -165,6 +165,8 @@ export function go(state, action, data) {
 
 // The message of a save the phone refused. The card stays up, so the same answer can be sent again.
 const NOT_SAVED = "Not saved. The phone refused to store it.";
+// The problem of saved progress that cannot be read: the one a loaded offer may replace.
+const UNREADABLE = "The saved progress cannot be read.";
 
 // The presses: the taps that change a session or a drill. A problem leaves all of them out.
 const PRESSES = ["start", "turn", "knew", "didNot", "stop", "compare", "choose", "nextPair"];
@@ -316,11 +318,25 @@ function replace(state, save) {
   return { screen: "today", topic: "", message: "", progress };
 }
 
+// Loads the committed progress the site offers (`data.offer`), on Today, over progress with no words
+// or that cannot be read; never over a word, and never over the newer version's progress. It saves
+// the offer's progress and opens Today on it, or keeps the state with the message.
+function loadOffer(state, data, save) {
+  const progress = data?.offer?.progress;
+  if (!progress || state.screen !== "today") return state;
+  if (state.problem && state.problem !== UNREADABLE) return state;
+  if (!state.problem && Object.keys(state.progress.words).length > 0) return state;
+  const kept = stored(save, progress);
+  if (!kept) return { ...state, message: NOT_SAVED };
+  return { screen: "today", topic: "", message: "", progress };
+}
+
 // The screen after one tap. A press saves through `save`, which answers true when the progress
 // is stored; a problem leaves the others out. `compare`, `choose` and `nextPair` run the drill;
-// `chooseTopic` and `setFront` are Today's. `backup`, `pickBackup`, `keep` and
-// `replace` are the Backup screen's, and `words` and `search` the Words screen's, which a problem
-// does not leave out. The day is passed in: this function reads no clock.
+// `chooseTopic` and `setFront` are Today's. `loadOffer` loads the site's offer, which a problem does
+// not leave out. `backup`, `pickBackup`, `keep` and `replace` are the Backup screen's, and `words`
+// and `search` the Words screen's, which a problem does not leave out. The day is passed in: this
+// function reads no clock.
 export function act(state, action, data, day, save) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
@@ -333,6 +349,7 @@ export function act(state, action, data, day, save) {
   if (action.to === "pickBackup") return pickBackup(state, action.text);
   if (action.to === "keep") return keep(state);
   if (action.to === "replace") return replace(state, save);
+  if (action.to === "loadOffer") return loadOffer(state, data, save);
   if (action.to === "chooseTopic") return chooseTopic(state, action.topic);
   if (action.to === "setFront") return setFront(state, action.front, save);
   if (action.to === "start") return begin(state, data, day);

@@ -7,5 +7,6 @@ tooling/
 dashboard/
 specs/
 site/
+progress/
 *.md
 package-lock.json
