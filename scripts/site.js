@@ -46,6 +46,7 @@ const files = [
   ...pages,
   ...copyFiles("app", ".js"),
   ...copyFiles("icons", ".png"),
+  ...copyFiles("icons", ".svg"),
   ...copyFiles("words", ".csv"),
 ];
 // The committed progress (the spec's "The committed file"): published, and left out of sw.js's list,
