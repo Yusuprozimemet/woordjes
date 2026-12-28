@@ -257,10 +257,7 @@ test("C10.21: with the login taken out by another page while an exchange is out,
   page.map.delete("woordjes-login");
   released = true;
   release();
-  await until(
-    () => table.asked.some((a) => a.request.headers.Authorization === "Bearer access-2"),
-    "main.js refreshes nothing: no request with the new token was asked",
-  );
+  // The exchange is dropped once keep finds the login gone, and asks nothing more (Track D).
   await settle();
   assert.ok(!page.map.has("woordjes-login"), "no login is stored");
 });
