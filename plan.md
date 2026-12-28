@@ -5,8 +5,9 @@ plan-change PR. Keep it short. -->
 
 Woordjes is a page on a phone that teaches its one user Dutch words by their links: a group of
 related words is met on a map and practised on cards, as many a day as the user wants, each brought
-back just before it would be forgotten. It has no server, no sign-in and no cost, and it
-works without a connection. It is also the first app to carry the dashboard built
+back just before it would be forgotten. It costs nothing and works without a connection. Whoever
+signs in has the same progress on a phone and a computer (Phase 4); without signing in, everything
+else works. It is also the first app to carry the dashboard built
 in agentic-workflow-driver, which came with the kit (see "The dashboard").
 
 ## Verdict: the cards are easy; the dates, a word file that changes and data kept only on a phone are hard
@@ -24,6 +25,7 @@ word file is replaced, and what is left when the phone's browser clears its data
 | **The word file is messier than it looks** | Cells hold commas, quotes and line breaks; an export may start with a byte-order mark and end its lines with CRLF | Phase 0: the reader is tested on bytes written in the test, each case by name, and on the real file |
 | **The word file changes** | Rows are added, removed and corrected while progress exists for the old rows | Phase 2: a word is known by its `Dutch` cell; an added row is new, a removed row is retired with its progress kept, a corrected spelling is a new word |
 | **Progress lives only on the phone** | A browser can clear a site's saved data, and a change of the saved format can make old progress unreadable | Phase 2: a backup file saved and loaded from the page; the saved format carries a version from the first day it is written (Phase 1) |
+| **The same progress on two devices** | Both can be used without a connection, so each may hold answers the other has not seen, and the saved progress does not say when a word was answered | Phase 4: each answer is saved with its moment, and the two are merged word by word, by a rule with no network in it that Node tests |
 | **An old page served from the cache** | A page that works offline keeps its files, so a new word file or a fix may not arrive | Phase 2: the cache is named by a version the publishing sets, and a new version replaces the old one |
 | **A map on a phone** | A group holds up to 22 words, and a graph of that size cannot be read on a small screen | Phase 1: a group is drawn as its linked pairs, and the word map shows one word with its neighbours, a tap moving to the next |
 | **The links are data too** | A link can name a word that was renamed or removed, or be wrong about the language | Phase 0: a check refuses a link or a group that names no word of the list; the maintainer reads the links before Day 1 merges them |
@@ -37,14 +39,17 @@ Decided by the maintainer on 26 Dec 2026:
 - **The words come from one file in the repository,** `words/words.csv`, exported from the
   maintainer's word list. To add words the file is replaced in a pull request. Words are never
   added or edited in the app.
-- **Progress is kept on the phone only.** No server, no account, no sync between devices. The
-  one exception is a downloaded copy that the maintainer commits to the repository (Phase 3).
+- **Progress is the same on the phone and the computer** (decided 28 Dec 2026, Phase 4; until Day 10
+  is built, it is kept on the phone only). Each device keeps its own full copy and works from it. A
+  copy at Supabase, on its free plan and behind a login, carries the answers from one to the other. A
+  downloaded copy can still be committed to the repository (Phase 3).
 - **Words are learned by their links** (decided later the same day, see "Course corrections"): word
   maps, and the linked words on the back of a card. The flashcard the user judges, with two buttons, "knew it" and
   "did not", stays the daily practice.
-- **GitHub Pages, no server.** The maps are fixed data that the phone draws itself. A
-  server is weighed again only if progress must be the same on two devices, words must be added in
-  the app, or the list must be private.
+- **GitHub Pages, no server of our own.** The maps are fixed data that the phone draws itself. A
+  server was to be weighed again if progress had to be the same on two devices, and on 28 Dec 2026
+  it had to be: Supabase holds the progress and nothing else (Phase 4). It is weighed again only if
+  words must be added in the app, or the list must be private.
 
 Proposed with the plan and accepted with it the same day; each can be overturned in a plan-change
 PR:
@@ -83,6 +88,21 @@ PR:
   field that loads a file go. The maintainer puts a downloaded file back from VS Code, not by picking
   it on the phone. They commit it, and it is public there, as the word list is (decided 28 Dec 2026).
   When the phone has no progress, the page offers to load the file from the site.
+- **Progress is merged word by word, and the newest answer to a word wins** (decided 28 Dec 2026,
+  Phase 4). The winner's box, day and misses are taken whole, never added up: when both devices
+  answered a word without seeing each other, the older answer is lost, its miss included. A word
+  that only one device has is kept. "Newest" is by the clock of the device that took the answer. Two
+  different answers with the same moment keep the lower box, then the higher count of misses, so both
+  devices choose the same one. The setting that turns the card round stays with each device.
+- **An answer from before Day 9 gets its day back from its box:** the due day less the box's interval,
+  counted as the start of that day.
+- **One account, made by hand.** The maintainer makes it in Supabase, with an e-mail address and a
+  password, and new sign-ups are switched off. No link by e-mail: it may open in the browser and not
+  in the page on the home screen, which may keep its data apart.
+- **Supabase is called with the browser's own `fetch`,** without its client library, since nothing
+  the phone loads comes from a package. The project's address and its publishable key are in this
+  public repository, as they are in every page that uses them; the rules of the table, not the key,
+  protect the rows.
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
@@ -116,12 +136,14 @@ app/
   check-words.js      the command CI runs on words/words.csv
   schedule.js         the rules: the boxes, what is due, a day's session, what a press does
   progress.js         the saved progress: its format and version, a new word file, the backup file
+  sync.js             the merge of two progresses, and what is sent to Supabase and read back (Phase 4)
   views.js            each screen as text, from the state
-  main.js             the only file that touches the page, the storage and the clock
+  main.js             the only file that touches the page, the storage, the clock and the network
 words/
   words.csv           the maintainer's word list
   groups.csv          which words are learned together, in order
   links.csv           opposites, same roots, similar words and pairs easily confused
+supabase/             the SQL that makes the table and its rules, run by the maintainer (Phase 4)
 tests/                Node tests, one file for each file of app/
 dashboard/            the dashboard, which came with the kit (see "The dashboard")
 tooling/ specs/ docs/ .claude/ .github/    the kit's workflow
@@ -197,6 +219,26 @@ do not use.
   on the phone, a session gives new words until Stop, and after the progress is downloaded, the
   site's data cleared and the file put back, the Today screen shows the counts it showed before.
 
+### Phase 4 — The same progress on two devices
+**Goal:** the maintainer practises on the phone or the computer, and each goes on where the other
+stopped.
+- Day 9, the merge, with no network and nothing new on the screen: every answer is saved with its
+  moment, in a new version of the saved format; progress and downloaded files from before Day 9 are
+  still read, with every word in its box and on its day; two progresses are merged into one, and the
+  order of the two makes no difference.
+- Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
+  says whether everything has been sent. When the page is opened or looked at again, it fetches the
+  copy and merges it. An answer is saved on the device first and then sent; one that could not be
+  sent goes with the next that can. The first sign-in on a device merges what it holds and replaces
+  nothing. Signing out leaves the progress on the device.
+- Before Day 10's first track, the maintainer makes the Supabase project and the account, runs the
+  SQL of `supabase/`, and gives the project's address and publishable key.
+- **Done when:** `npm test` passes in CI, with tests of the merge, of progress saved before Day 9, and
+  of what is sent and read back against answers written in the test; by hand, words answered on the
+  phone without a connection and other words answered on the computer give the same counts on both
+  Today screens once both have been online; a word answered on both has its newest answer on both; and
+  a request with the publishable key and no login gets no row.
+
 ## Stopping points
 
 Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
@@ -215,7 +257,11 @@ was left unchecked belongs to the week of use.
 
 - No file of `app/` except `main.js` reads the clock, the page or the storage. A test holds it.
 - `package.json` has no `dependencies`, and there is no build step.
-- Tests never use the network.
+- Tests never use the network. What only a real Supabase project can show is checked by hand.
+- The page never waits for Supabase: when it is slow, paused or gone, or nobody is signed in, a
+  session runs as it did before Phase 4.
+- No secret key of Supabase, no password and no login token is ever in this repository. Each row of
+  the table can be read and written only by the account it belongs to.
 - The saved progress carries a version. A change of its format is a new version with a step
   that reads the old one; progress is never dropped silently.
 - A press is saved before the next card is shown.
@@ -230,7 +276,8 @@ was left unchecked belongs to the week of use.
 
 - **No typed answers.** The user judges each card with two buttons.
 - **No other subject than Dutch words.**
-- **No server, account or sync.** A static page and a file.
+- **No server of our own, and no accounts for others.** Supabase holds one account's progress; the
+  words, the maps and the rules stay in the static page.
 - **No LLM.**
 - **No adding or editing words in the app.** The word file is the only place words are written.
 - **No reminders or notifications.**
@@ -252,7 +299,7 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
+Still open on 28 Dec 2026. The first two are for the week of use, the last two for Day 10:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
@@ -261,6 +308,12 @@ Still open on 27 Dec 2026, after Day 7. Each is for the week of use:
   home screen changes it. It was to be checked before Phase 2 and was not. The page opened from the
   home screen may not see progress made in the browser, so it goes on the home screen before the
   week starts. The downloaded file is the guard either way.
+- **What a pause does to the page.** Supabase pauses a free project after about a week of low
+  activity, and its documentation gives a year to resume one by hand. Whether daily practice is
+  enough activity, and what a paused project answers, has not been tried.
+- **Who else can read the login.** A browser keeps saved data by site address, and every GitHub Pages
+  site of the maintainer has the same one, so a page of another of their repositories can read the
+  saved login. Day 10's spec says what is stored and for how long.
 
 ## Course corrections
 
@@ -269,6 +322,12 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **28 Dec 2026, after Day 8: Phase 4, the same progress on two devices.** The maintainer needs the
+  same progress on the phone and the computer, the first of the reasons this plan named to weigh a
+  server again. They chose Supabase on its free plan with a login, the app still on GitHub Pages and
+  working without a connection, and a merge word by word in which the newest answer wins. The rest of
+  Phase 4 was proposed with this change. The download and the committed file of Phase 3 stay, as a
+  copy that does not depend on Supabase. Phase 3's checks by hand are still open and stay so.
 - **28 Dec 2026, before Day 8: the progress file may be public, and the links keep their notes.** "Unverified"
   left open on 27 Dec how a downloaded file gets back to the phone. The maintainer commits it here,
   on the condition that this is safe. It holds the Dutch words and the pairs practised, with their
@@ -335,3 +394,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 2. Phase 1: Days 2-5. **Stop and evaluate.**
 3. Phase 2: Days 6-7.
 4. Phase 3: Day 8.
+5. Phase 4: Days 9-10.
