@@ -103,15 +103,14 @@ function tap(event) {
 
 document.getElementById("app").addEventListener("click", tap);
 
-// A choice in a select, a number typed in an input or a file picked in the field moves the state, and
-// the page stays where it is. A picked file is read and sent; one that cannot be read is sent as "".
+// A choice in a select or a file picked in the field moves the state, and the page stays where
+// it is. A picked file is read and sent; one that cannot be read is sent as "".
 document.getElementById("app").addEventListener("change", async (event) => {
   const el = event.target.closest("[data-to]");
   if (el === null || (el.tagName !== "SELECT" && el.tagName !== "INPUT")) return;
   const { to } = el.dataset;
   let action;
   if (to === "chooseTopic") action = { to, topic: el.value };
-  else if (to === "setNewPerDay") action = { to, value: el.value };
   else if (to === "pickBackup") {
     if (el.files.length === 0) return;
     action = { to, text: await el.files[0].text().catch(() => "") };
