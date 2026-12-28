@@ -150,6 +150,7 @@ words/
   words.csv           the maintainer's word list
   groups.csv          which words are learned together, in order
   links.csv           opposites, same roots, similar words and pairs easily confused
+fonts/                the page's font and its licence (Phase 5)
 supabase/             the SQL that makes the table and its rules, run by the maintainer (Phase 4)
 tests/                Node tests, one file for each file of app/
 dashboard/            the dashboard, which came with the kit (see "The dashboard")
@@ -276,6 +277,19 @@ stopped.
   the table holds the account's progress, a request with the publishable key and no login reads no row
   and writes none.
 
+### Phase 5 — The look of yusup.dev
+**Goal:** the app looks like the maintainer's own site, `yusup.dev`, and does what it did.
+- Day 11, the new look: white text, grey where it is quiet, red for a problem and one light blue,
+  on black, in light and in dark mode; one typeface, Bricolage Grotesque; what matters on a screen
+  is set very large, and the five boxes stand on one line. On the maps each kind of word keeps a
+  colour of its own, a dark one with a bright edge. The font is a file of this repository, never
+  asked of another site, so the page looks the same without a connection. No screen, sentence,
+  press or rule changes.
+- Day 11 starts after Day 10 has closed.
+- **Done when:** `npm test` passes in CI, with tests of what the style declares; by hand on the phone,
+  every screen is black and can be read, in light and in dark mode, and the letters are the same
+  without a connection.
+
 ## Stopping points
 
 Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
@@ -362,6 +376,11 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **28 Dec 2026, before Day 10: Phase 5, the look of yusup.dev.** The maintainer asked for the look of
+  their own site and saw a working mock-up of it beside today's page. It ends the look of the mock-ups
+  of 27 Dec 2026, the blue sign, the white panels and the orange button, and the choice of the
+  phone's own font: the page may carry a font, as a file of its own. Always dark was proposed with
+  the mock-up. It waits for Day 10, which adds the login to Today.
 - **28 Dec 2026, before Day 9: the app gets its own address before the login.** Phase 4 left open that
   the maintainer's other GitHub Pages sites could read the saved login. The maintainer chose to move the
   app to `woordjes.yusup.dev`, after Day 9 and before Day 10, with the dashboard under it, and to carry
@@ -439,3 +458,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 3. Phase 2: Days 6-7.
 4. Phase 3: Day 8.
 5. Phase 4: Days 9-10, with the move to `woordjes.yusup.dev` between them.
+6. Phase 5: Day 11.

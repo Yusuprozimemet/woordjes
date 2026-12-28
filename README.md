@@ -7,7 +7,8 @@ The app is live at https://woordjes.yusup.dev/. [`plan.md`](plan.md) says what w
 built and why, in four phases (0 to 3) and eight Days, all closed by 28 Dec 2026; the day specs in
 [`specs/`](specs/) say how, one Day at a time. What is left is a week of use on the maintainer's
 phone, with the checks by hand: none is recorded yet. Planned next, and not built, is Phase 4: the
-same progress on the phone and the computer, with a login.
+same progress on the phone and the computer, with a login; and after it Phase 5: the look of
+[yusup.dev](https://yusup.dev).
 
 ## How it was built
 
