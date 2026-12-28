@@ -220,6 +220,16 @@ test("C08.7: Today names each count, starts, opens the next group, and holds the
       `${where}topics`,
     );
 
+    const input = view.match(/<input[^>]*>/);
+    assert.ok(input, `${where}no input`);
+    for (const part of [
+      'type="text"',
+      'inputmode="numeric"',
+      'data-to="setNewPerDay"',
+      'value="8"',
+    ]) {
+      assert.ok(input[0].includes(part), `${where}input has no ${part}`);
+    }
     const english = openTag(view, "English");
     assert.equal(attr(english, "data-to"), "setFront", `${where}setFront`);
     assert.equal(attr(english, "data-front"), "English", `${where}English`);
@@ -252,6 +262,22 @@ test("C08.7: Today names each count, starts, opens the next group, and holds the
   for (const part of ['data-to="start"', "Next:", "Open its map", "Compare them"]) {
     assert.ok(!quiet.includes(part), `fixture B2: holds ${part}`);
   }
+
+  // Nothing to repeat and nothing started today, but words not started: Start repeating is there.
+  const fresh = todayView(
+    { screen: "today", topic: "", message: "", progress: { ...progressB2, words: {} } },
+    dataB,
+    day,
+  );
+  assert.ok(
+    fresh.includes("3 words not started"),
+    "fixture B, no progress: no 3 words not started",
+  );
+  assert.equal(
+    attr(openTag(fresh, "Start repeating"), "data-to"),
+    "start",
+    "fixture B, no progress: start",
+  );
 
   const problem = todayView(
     { screen: "today", topic: "", message: "", progress: null, problem: "Saved <b> & lost." },
