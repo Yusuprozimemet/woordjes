@@ -3,12 +3,12 @@
 // writes the saved progress and the day, saves a backup file and the unreadable saved text, fetches
 // the committed progress for the offer and takes a search as it is typed. It is
 // the only file of app/ that touches the page, the storage and the clock.
-import { readGroups, readLinks } from "./links.js";
 import { act } from "./schedule.js";
 import { backupOf, firstState, offerOf, writeProgress } from "./progress.js";
-import { readWords } from "./words.js";
 import { pageView, problemView } from "./views.js";
-import { exchange, takeIn } from "./sync.js";
+import { exchange, holdsNoNewer, takeIn } from "./sync.js";
+import { ENDED, TRY_LATER, signInAnswer, signInRequest, signOutRequest } from "./sync.js";
+import { readSheets, textOf } from "./sheets.js";
 import { sentLine } from "./login-view.js";
 
 // The key the saved progress is kept under: one value in the phone's storage.
@@ -18,29 +18,6 @@ const KEY = "woordjes";
 // login is neither read nor written.
 const LOGIN = "woordjes-login";
 const HOME = "https://woordjes.yusup.dev";
-
-// The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
-async function textOf(request) {
-  try {
-    const response = await request;
-    return response.ok ? await response.text() : null;
-  } catch {
-    return null;
-  }
-}
-
-// Reads one sheet, or records that it cannot be read. Its problems are named by the sheet, as
-// app/check-words.js prints them. A sheet that can be read but not checked is not read.
-function readAs(name, text, read, problems, canCheck = true) {
-  if (text === null) {
-    problems.push(`${name}: cannot be read`);
-    return null;
-  }
-  if (!canCheck) return null;
-  const result = read(text);
-  problems.push(...result.problems.map((problem) => `${name}: ${problem}`));
-  return result;
-}
 
 // The words, groups and links read from the sheets, and the state of the page.
 let data = null;
@@ -110,6 +87,10 @@ let running = null;
 let waiting = null;
 let changes = 0;
 
+// The sign-in form as Today shows it, and whether a sign-in is asked for and not answered yet.
+let form = { email: "", message: null };
+let signingIn = false;
+
 // Whether the page is at its own address. Node has no location, so a test without one is not at home.
 function atHome() {
   return globalThis.location?.origin === HOME;
@@ -149,18 +130,60 @@ function storedProgress() {
   }
 }
 
-// Whether the storage holds no word that the copy lacks, or has with a later moment than the copy's.
-function holdsNoNewer(progress, words) {
-  return Object.entries(progress.words).every(
-    ([dutch, word]) => words[dutch] !== undefined && (words[dutch].at ?? "") >= (word.at ?? ""),
-  );
-}
-
-// The login section of Today: none when no login is saved, as before.
+// The login section of Today: the sign-in form at home when no login is saved, none elsewhere.
 function loginData() {
   const saved = readLogin();
-  if (saved === null) return null;
+  if (saved === null) {
+    return atHome() ? { state: "out", email: form.email, message: form.message } : null;
+  }
   return { state: "in", email: saved.email, line: sentLine(saved.sent, lastResult) };
+}
+
+// Takes the login out of the storage, drops the exchange out, and shows the form with the message.
+function forget(email, message) {
+  try {
+    localStorage.removeItem(LOGIN);
+  } catch {
+    // A storage that throws keeps the login, and the page reads it again: a known limit.
+  }
+  if (running !== null) running.dropped = true;
+  running = null;
+  known = knownRefresh = lastResult = null;
+  form = { email, message };
+}
+
+// Sign out: the login leaves at once, and the table's answer is not waited for.
+function signOut() {
+  const saved = readLogin();
+  if (saved === null) return;
+  forget(saved.email, null);
+  ask(signOutRequest(saved.access));
+  draw();
+}
+
+// The sign-in form's sending: the password is kept in no variable beyond the request.
+async function signIn(event) {
+  const el = event.target.closest('form[data-to="signIn"]');
+  if (el === null) return;
+  event.preventDefault();
+  if (signingIn) return;
+  const email = el.elements.email.value;
+  signingIn = true;
+  const answer = await ask(signInRequest(email, el.elements.password.value));
+  signingIn = false;
+  const { login, message } = signInAnswer(answer);
+  const kept = login !== undefined && writeLogin({ email, ...login, sent: false });
+  form = { email, message: login === undefined ? message : kept ? null : TRY_LATER };
+  if (kept && running !== null) running.dropped = true;
+  if (kept) running = null;
+  if (state.screen === "today") draw();
+  sync(false);
+}
+
+// Whether a login field of Today holds text, which a draw would take away.
+function typing() {
+  const el = document.querySelector('#app form[data-to="signIn"]');
+  return el !== null && (el.elements.email.value !== "" || el.elements.password.value !== "");
 }
 
 // Writes the view of the state.
@@ -244,28 +267,26 @@ async function run(saved, fetches) {
     progress: state.progress,
     login: { access: saved.access, refresh: saved.refresh },
     known: fetches ? null : known,
-    ask,
+    ask: (request) => (mine.dropped ? Promise.resolve(null) : ask(request)),
     keep,
   });
-  running = null;
+  if (running === mine) running = null;
   const now = readLogin();
   if (!mine.dropped && now !== null && now.refresh === mine.refresh) {
-    lastResult = out.result === "ended" ? "unsent" : out.result;
-    known = out.result === "sent" ? out.known : null;
-    knownRefresh = now.refresh;
-    const stored = storedProgress();
-    state = takeIn(state, out.words, save);
-    if (
-      lastResult === "sent" &&
-      changes === start &&
-      stored !== null &&
-      holdsNoNewer(stored, out.words)
-    ) {
-      writeLogin({ email: now.email, access: now.access, refresh: now.refresh, sent: true });
+    if (out.result === "ended") forget(now.email, ENDED);
+    else {
+      lastResult = out.result;
+      known = out.result === "sent" ? out.known : null;
+      knownRefresh = now.refresh;
+      const stored = storedProgress();
+      state = takeIn(state, out.words, save);
+      if (lastResult === "sent" && changes === start && holdsNoNewer(stored, out.words)) {
+        writeLogin({ email: now.email, access: now.access, refresh: now.refresh, sent: true });
+      }
     }
     if (state.screen === "today") draw();
   }
-  if (waiting !== null) {
+  if (running === null && waiting !== null) {
     const next = waiting;
     waiting = null;
     sync(!next.fetches && !mine.dropped);
@@ -301,6 +322,7 @@ function tap(event) {
   if (el === null) return;
   if (el.dataset.to === "saveBackup") return saveBackup();
   if (el.dataset.to === "saveUnreadable") return saveUnreadable();
+  if (el.dataset.to === "signOut") return signOut();
   const before = state.progress?.words;
   state = act(state, actionOf(el), data, today(), save, new Date().toISOString());
   draw();
@@ -309,6 +331,7 @@ function tap(event) {
 }
 
 document.getElementById("app").addEventListener("click", tap);
+document.getElementById("app").addEventListener("submit", signIn);
 
 // A choice in a select moves the state, and the page stays where it is.
 document.getElementById("app").addEventListener("change", (event) => {
@@ -342,38 +365,21 @@ document.getElementById("app").addEventListener("input", typeSearch);
 // A page left open comes back on the new day's count. An open card is left as it is.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || state === null) return;
-  if (state.screen !== "card") draw();
+  if (state.screen !== "card" && !typing()) draw();
   sync(false);
 });
 
 async function show() {
-  const problems = [];
-  const wordsText = await textOf(fetch("words/words.csv"));
-  const groupsText = await textOf(fetch("words/groups.csv"));
-  const linksText = await textOf(fetch("words/links.csv"));
-  const wordsRead = readAs("words.csv", wordsText, readWords, problems);
-  // As app/check-words.js: a sheet that cannot be read is always said; a column problem means no
-  // word was read, so the groups and links are not checked against them.
-  const canCheck = wordsRead !== null && wordsRead.problems.every((p) => p.startsWith("row "));
-  const groupsRead = readAs(
-    "groups.csv",
-    groupsText,
-    (text) => readGroups(text, wordsRead.words),
-    problems,
-    canCheck,
-  );
-  const linksRead = readAs(
-    "links.csv",
-    linksText,
-    (text) => readLinks(text, wordsRead.words),
-    problems,
-    canCheck,
-  );
+  const { problems, data: sheets } = readSheets({
+    words: await textOf(fetch("words/words.csv")),
+    groups: await textOf(fetch("words/groups.csv")),
+    links: await textOf(fetch("words/links.csv")),
+  });
   if (problems.length > 0) {
     document.getElementById("app").innerHTML = problemView(problems);
     return;
   }
-  data = { words: wordsRead.words, groups: groupsRead.groups, links: linksRead.links };
+  data = sheets;
   state = opening();
   draw();
   sync(false);
@@ -386,7 +392,7 @@ async function offer() {
   if (state.progress !== null && Object.keys(state.progress.words).length > 0) return;
   const text = await textOf(fetch("progress/progress.json", { cache: "no-store" }));
   data = { ...data, offer: offerOf(text) };
-  if (state.screen === "today") draw();
+  if (state.screen === "today" && !typing()) draw();
 }
 
 show();
