@@ -26,8 +26,9 @@ The kit's set-up is done for a JavaScript project, from step 2 of
   the same command before a push.
 - The style check is `npm run style` (ESLint and Prettier, check-only; `npm ci` first, for its
   tools). The kit's folders are left out of both.
-- `dashboard/config.json` counts the tests in `tests/*.test.js`, so a pull request that leaves
-  fewer than it found fails "Frozen files stay unedited".
+- While `dashboard/config.json` has its `test_count` line, a pull request that leaves fewer tests in
+  `tests/*.test.js` than it found fails "Frozen files stay unedited". A Day that removes tests on
+  purpose takes the line out first, in a pull request of its own, and puts it back.
 
 `python tooling/start/setup-check.py` reports what GitHub's settings still lack, one line per
 item, `ok` or `FAIL`.
