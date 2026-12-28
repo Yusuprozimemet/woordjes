@@ -170,10 +170,30 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   one: every track retired or re-recorded earlier breaks, and two reached the PR before CI's replay
   caught them (D08.34, D08.63).
 
+### Day 09: the merge (Phase 4)
+
+- Merged: the spec (#114), Track 0 (#117) and tracks A to C (#118, #119, #122); this close is the sixth PR.
+  All 16 criteria ticked: 14 `new`, each seen red on `main`'s code before its track, and two `hold`,
+  each broken on purpose.
+- Breaks on purpose: 29, all recorded by the tracks with `break.py --record` in `specs/breaks/day-09.json`;
+  #119 retired the 16 breaks of the criteria Day 9 replaced, and #118 and #119 recorded three breaks of
+  earlier Days again in their own manifests.
+- **Defects:** 38. auditor 12, track-reviewer 20, self 1, review 4, rehearsal 1.
+  Causes: process 19, spec 12, implementation 7. Escapes: 0.
+  Catchable earlier: 5 of 38 (D09.16 found by self, catchable by track-reviewer; D09.29 found by review, catchable by track-reviewer; D09.30 found by review, catchable by track-reviewer; D09.37 found by review, catchable by track-reviewer; D09.38 found by rehearsal, catchable by close).
+- Token figures: partial. The `dashboard-data` branch holds 4 rows for Day 9, all dated 28 Dec 2026
+  (main 2, implementer, track-reviewer): 126,765 output tokens, 197 replies, $5.76 at list prices. Not
+  every session of the Day has a row.
+- By hand: not yet seen. After one answer on the phone, the download's `"version":2` and its `at`; the
+  move to the own address starts from that file.
+- What Day 9 showed: the track-reviewer found 20 of 38, 12 of them on a brief, most of them a test that
+  would have been red for the wrong reason on `main` (D09.18 to D09.21, D09.31, D09.32). A change of the
+  saved format reached every test of the old format: Track B alone retired 16 breaks and re-recorded four.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief |
 
 ## Retrospective
