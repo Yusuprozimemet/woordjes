@@ -36,6 +36,7 @@ function fill(text, line, value) {
 
 mkdirSync(join(target, "app"), { recursive: true });
 mkdirSync(join(target, "icons"), { recursive: true });
+mkdirSync(join(target, "fonts"), { recursive: true });
 mkdirSync(join(target, "words"), { recursive: true });
 mkdirSync(join(target, "progress"), { recursive: true });
 // The page and its manifest, at the folder's top: the phone reads the manifest to put the page on
@@ -47,6 +48,8 @@ const files = [
   ...copyFiles("app", ".js"),
   ...copyFiles("icons", ".png"),
   ...copyFiles("icons", ".svg"),
+  ...copyFiles("fonts", ".woff2"),
+  ...copyFiles("fonts", ".txt"),
   ...copyFiles("words", ".csv"),
 ];
 // The committed progress (the spec's "The committed file"): published, and left out of sw.js's list,
