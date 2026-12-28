@@ -75,7 +75,7 @@ test("C08.17: with an offer and no words Today shows the offer before Start repe
   assert.ok(html.includes(TEXT1), "no offer is shown");
   assert.ok(
     html.includes(`${TEXT1}2 words, saved 2027-01-02.`),
-    "the offer does not count its words",
+    "the offer does not say its two words and its saved day",
   );
   inOrder(html, [
     ["the first text", TEXT1],
