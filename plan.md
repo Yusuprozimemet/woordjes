@@ -105,6 +105,11 @@ PR:
   the phone loads comes from a package. The project's address and its publishable key are in this
   public repository, as they are in every page that uses them; the rules of the table, not the key,
   protect the rows.
+- **The app gets an address of its own, `https://woordjes.yusup.dev/`,** with the dashboard at
+  `/dashboard/` on it (decided 28 Dec 2026, Phase 4; until the move, both stay at the GitHub Pages
+  address). GitHub Pages still publishes both. A browser keeps saved data by site address, and all of
+  the maintainer's GitHub Pages sites share one, so at the old address each of them could read the
+  saved login.
 - **The word file's columns are found by name, in any order:** `Dutch`, `English`, `Example`,
   `Category`, `Topic`, `Grammar`, `Notes`, `Learned`. Other columns are ignored. `Dutch` and
   `English` are required in every row, and no two rows share a `Dutch` cell.
@@ -228,16 +233,33 @@ stopped.
   moment, in a new version of the saved format; progress and downloaded files from before Day 9 are
   still read, with every word in its box and on its day; two progresses are merged into one, and the
   order of the two makes no difference to the words.
+- The move to `https://woordjes.yusup.dev/`, after Day 9's close and before Day 10. It is not a Day:
+  no rule and no screen changes. Saved progress does not follow to a new address, so the order
+  matters:
+  1. The maintainer opens the page on the phone, with a connection, until it runs Day 9's version,
+     downloads the progress and answers no more cards there. The file is committed as
+     `progress/progress.json` and merged, and the published file holds the phone's words.
+  2. The maintainer sets the domain in the repository's Pages settings, and after that makes the DNS
+     record: a `CNAME` from `woordjes.yusup.dev` to `yusuprozimemet.github.io`. HTTPS is enforced as
+     soon as GitHub offers it. No `CNAME` file is needed, since a workflow publishes the site.
+  3. At the new address the maintainer loads the file and compares the counts on Today with the old
+     page's. Only then does the new page go on the home screen and the old one come off it: the old
+     one is kept on the phone and would go on opening, with progress of its own.
+  4. A pull request changes the old address where the repository names it as the live one: `README.md`,
+     `CLAUDE.md`, `docs/procedure.md`, `docs/workflow.md`, `.claude/agents/instrument-auditor.md`, the
+     address in `tests/sw.test.js` and the comment on shared caches in `sw.js`. The specs of Days 4 and
+     7 are closed and stay as they are.
 - Day 10, the login and the copy at Supabase: sign in and sign out on the Today screen, which also
   says whether everything has been sent. When the page is opened or looked at again, it fetches the
   copy and merges it. An answer is saved on the device first and then sent; one that could not be
   sent goes with the next answer, or when the page is opened or looked at again. The copy follows
   the rule of the merge: an older answer never replaces a newer one there. The first sign-in on a
   device merges what it holds and replaces nothing. Signing out leaves the progress on the device.
-- Before Day 10's first track, the maintainer makes the Supabase project and the account, runs the
+- Day 10 does not start before the move is done. Before its first track, the maintainer makes the Supabase project and the account, runs the
   SQL of `supabase/`, and gives the project's address and publishable key.
 - **Done when:** `npm test` passes in CI, with tests of the merge, of progress saved before Day 9, and
-  of what is sent and read back against answers written in the test; by hand, words answered on the
+  of what is sent and read back against answers written in the test; by hand, the Today screen at the
+  new address shows the counts the old one showed; words answered on the
   phone without a connection and other words answered on the computer give the same counts on both
   Today screens once both have been online; a word answered on both has its newest answer on both; and
   while the table holds the account's progress, a request with the publishable key and no login
@@ -265,6 +287,8 @@ was left unchecked belongs to the week of use.
 - Tests never use the network. What only a real Supabase project can show is checked by hand.
 - The page never waits for Supabase: when it is slow, paused or gone, or nobody is signed in, a
   session runs as it did before Phase 4.
+- The login is used only at `https://woordjes.yusup.dev/`, never at an address shared with another
+  site.
 - No secret key of Supabase, no password and no login token is ever in this repository. Each row of
   the table can be read and written only by the account it belongs to.
 - The saved progress carries a version. A change of its format is a new version with a step
@@ -304,7 +328,8 @@ public `dashboard-data` branch.
 
 ## Unverified
 
-Still open on 28 Dec 2026. The first two are for the week of use, the last two for Day 10:
+Still open on 28 Dec 2026. The first two are for the week of use, the next two for Day 10,
+the last for the move before it:
 
 - **Not every link is known to be checked as Dutch.** The maintainer corrected nine on
   26 Dec 2026, one of them taken out, which leaves 121 (PR #4; Day 1's Notes list them). No read of
@@ -316,9 +341,12 @@ Still open on 28 Dec 2026. The first two are for the week of use, the last two f
 - **What a pause does to the page.** Supabase pauses a free project after about a week of low
   activity, and its documentation gives a year to resume one by hand. Whether daily practice is
   enough activity, and what a paused project answers, has not been tried.
-- **Who else can read the login.** A browser keeps saved data by site address, and every GitHub Pages
-  site of the maintainer has the same one, so a page of another of their repositories can read the
-  saved login. Day 10's spec says what is stored and for how long.
+- **What else can read the login.** After the move, no other site of the maintainer has the app's
+  address. The dashboard still does, so its scripts could read the saved login. They all come from this
+  repository; its page also loads fonts from Google. Day 10's spec says what is stored and for how long.
+- **What the old address does after the move.** GitHub's documentation, read on 28 Dec 2026, does not say
+  whether it leads to the new one, and it was not tried. Until it is known, the old page may be out of
+  reach once the domain is set, which is one more reason to download first.
 
 ## Course corrections
 
@@ -327,6 +355,10 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **28 Dec 2026, before Day 9: the app gets its own address before the login.** Phase 4 left open that
+  the maintainer's other GitHub Pages sites could read the saved login. The maintainer chose to move the
+  app to `woordjes.yusup.dev`, after Day 9 and before Day 10, with the dashboard under it, and to carry
+  the progress over as a committed file. The order of the steps was proposed with this change.
 - **28 Dec 2026, after Day 8: Phase 4, the same progress on two devices.** The maintainer needs the
   same progress on the phone and the computer, the first of the reasons this plan named to weigh a
   server again. They chose Supabase on its free plan with a login, the app still on GitHub Pages and
@@ -399,4 +431,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 2. Phase 1: Days 2-5. **Stop and evaluate.**
 3. Phase 2: Days 6-7.
 4. Phase 3: Day 8.
-5. Phase 4: Days 9-10.
+5. Phase 4: Days 9-10, with the move to `woordjes.yusup.dev` between them.
