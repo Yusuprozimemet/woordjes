@@ -118,7 +118,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `problem` and no progress: `words` and `pairs` are objects; `settings` is an object whose `newPerDay`
       is a whole number; every word's and pair's `box` is a whole number from 1 to 5 and its `due` a date
       `YYYY-MM-DD`; a word's `at`, when it has the field, is a text `YYYY-MM-DDTHH:MM:SS.sssZ`. The test
-      keeps the texts of C04.3's test but its version 2 one, which is good progress now, and adds for `at`: `null`, `5`, `""`, `2027-03-01`,
+      keeps the texts of C04.3's test but its version 2 one, which is good progress now, and adds for `at`:
+      `null`, `5`, `""`, `2027-03-01`,
       `2027-03-01T10:00:00Z` and `2027-03-01T10:00:00.000+01:00`. Version 3 says `This progress was saved by
       a newer version of the page.`; the others say `The saved progress cannot be read.` Any other field is
       kept as it is. Red today: a version 2 text says it was saved by a newer version.
