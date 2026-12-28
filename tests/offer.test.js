@@ -1,4 +1,4 @@
-// The committed progress (the spec's C08.15 and C08.16): offerOf reads the committed progress
+// The committed progress (the spec's C08.16 and C09.11): offerOf reads the committed progress
 // file's text, and the press loadOffer loads it. Each test loads its module inside itself, so that
 // a missing function fails by an assertion and not by an import error (as tests/backup.test.js does).
 import assert from "node:assert/strict";
@@ -10,13 +10,21 @@ const CANNOT_READ = "The saved progress cannot be read.";
 const NEWER = "This progress was saved by a newer version of the page.";
 
 function blank() {
-  return { version: 1, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } };
+  return { version: 2, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } };
 }
 
 function held() {
   return {
-    version: 1,
-    words: { huis: { box: 2, due: "2027-01-03", misses: 1, started: "2026-12-20" } },
+    version: 2,
+    words: {
+      huis: {
+        box: 2,
+        due: "2027-01-03",
+        misses: 1,
+        started: "2026-12-20",
+        at: "2027-01-01T09:30:00.000Z",
+      },
+    },
     pairs: {},
     settings: { newPerDay: 5, front: "Dutch" },
   };
@@ -32,9 +40,14 @@ function fakeSave(answer) {
   return { save, calls };
 }
 
-test("C08.15: offerOf gives the saved day and progress of a file with a word, and null for anything else", async () => {
+test("C09.11: offerOf gives the saved day and progress of a file of version 2 with a word, and null for anything else", async () => {
   const mod = await import("../app/progress.js");
   assert.equal(typeof mod.offerOf, "function", "no offerOf");
+  assert.deepEqual(
+    mod.offerOf(JSON.stringify({ app: "woordjes", saved: DAY, progress: held() })),
+    { saved: DAY, progress: held() },
+    "offerOf does not give the saved day and progress of a file of version 2 with a word",
+  );
   assert.deepEqual(
     mod.offerOf(mod.backupOf(held(), DAY).text),
     { saved: DAY, progress: held() },
@@ -44,8 +57,8 @@ test("C08.15: offerOf gives the saved day and progress of a file with a word, an
     ["a failed fetch", null],
     ["a text that is not JSON", "not json"],
     [
-      "a file of version 2",
-      JSON.stringify({ app: "woordjes", saved: DAY, progress: { ...held(), version: 2 } }),
+      "a file of version 3",
+      JSON.stringify({ app: "woordjes", saved: DAY, progress: { ...held(), version: 3 } }),
     ],
     ["a file with no words", mod.backupOf(blank(), DAY).text],
   ];
