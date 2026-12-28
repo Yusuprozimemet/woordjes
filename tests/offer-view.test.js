@@ -116,7 +116,7 @@ test("C08.18: Today says the progress is only on this phone, with Download my pr
   const html = todayView(todayState(held()), data, DAY);
   assert.ok(
     html.includes("Your progress is only on this phone."),
-    "with a word Today has neither the sentence nor the button",
+    "with a word Today has neither: no Your progress is only on this phone.",
   );
   assert.ok(BUTTON.test(html), "with a word Today has no Download my progress button");
 
@@ -140,10 +140,12 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   const CANNOT = { ...firstState("not json"), message: NOT_SAVED };
   const NEWER = { ...firstState('{"version":2}'), message: NOT_SAVED };
 
+  const quiet = todayView(firstState("not json"), withOffer, DAY);
+  assert.ok(!quiet.includes('class="message"'), "the unreadable Today draws an empty message");
   const cannot = todayView(CANNOT, withOffer, DAY);
   assert.ok(
     cannot.includes('data-to="saveUnreadable">Download what is saved</button>'),
-    "Today shows the sentence alone",
+    "Today shows the sentence alone: no Download what is saved",
   );
   inOrder(cannot, [
     ["the sentence", CANNOT_READ],
@@ -187,25 +189,31 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   const ok = fakeSave(true);
   const result = act(firstState("not json"), { to: "restart" }, data, DAY, ok.save);
   assert.deepEqual(result, restart, "restart does not open Today on a new progress");
-  assert.ok(!("problem" in result), "restart keeps the problem");
   assert.equal(ok.calls.length, 1, "restart did not save once");
   assert.deepEqual(ok.calls[0], restart.progress, "restart saved another progress");
 
-  for (const answer of [false, new Error("blocked")]) {
+  for (const [label, answer] of [
+    ["a save that answers false", false],
+    ["a save that throws", new Error("blocked")],
+  ]) {
     const refused = fakeSave(answer);
     const state = act(firstState("not json"), { to: "restart" }, data, DAY, refused.save);
     assert.deepEqual(
       state,
       { ...firstState("not json"), message: NOT_SAVED },
-      "a refused save changed the state",
+      `${label} changed the state`,
     );
-    assert.equal(refused.calls.length, 1, "a refused save was not tried once");
+    assert.equal(refused.calls.length, 1, `${label} was not tried once`);
   }
 
-  for (const state of [firstState('{"version":2}'), todayState(blank())]) {
+  for (const [label, state] of [
+    ["the newer version", firstState('{"version":2}')],
+    ["progress with no problem", todayState(blank())],
+    ["Maps with unreadable progress", { screen: "maps", progress: null, problem: CANNOT_READ }],
+  ]) {
     const same = fakeSave(true);
     const kept = act(state, { to: "restart" }, data, DAY, same.save);
-    assert.equal(kept, state, "restart changed a state it must leave");
-    assert.equal(same.calls.length, 0, "restart saved over a state it must leave");
+    assert.equal(kept, state, `restart changed ${label}`);
+    assert.equal(same.calls.length, 0, `restart saved over ${label}`);
   }
 });
