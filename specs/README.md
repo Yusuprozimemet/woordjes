@@ -537,6 +537,7 @@ specs/
 | 6-7 | 2 Safe to rely on | A new word file keeps progress; the backup file; the page works without a connection; the Words screen | closed |
 | 8 | 3 At the user's own pace | New words until Stop, with no daily number; no pairs; the progress downloaded from Today and put back from the repository; examples on the group map | closed |
 | 9-10 | 4 The same progress on two devices | Progress merged word by word, the newest answer winning; a login and a copy at Supabase, with the app still working without a connection | open |
+| 11 | 5 The look of yusup.dev | The page in the look of the maintainer's own site, black in light and dark mode, with its font kept on the phone; nothing it does changes | open |
 
 "Closed" says the phase's Days are closed, not that every line of its "Done when" has been seen. On
 27 Dec 2026 two parts are open: the phone's, checked by hand in the week of use (`plan.md`, "Course
@@ -544,7 +545,8 @@ corrections"), and Phase 0's `setup-check.py`, which exits 1 for seven checks no
 
 ## Provisional specs
 
-None: Days 1 to 8 are closed, Day 9's is written, and Day 10's is not yet. A spec written from `plan.md` before its phase starts is listed
+Day 11, written on 28 Dec 2026 before Day 10 was built: the spec-auditor reads it again on its first day, after Day 10's
+close. Days 1 to 9 are closed, and Day 10's is written. A spec written from `plan.md` before its phase starts is listed
 here, with the point at which it is re-read against the code: a stop before its phase, and in every
 case the spec-auditor at the start of its day.
 
@@ -557,4 +559,4 @@ case the spec-auditor at the start of its day.
   phone; stopping there is a valid end.
 - **Day 7 ends Phase 2.** It leaves an app that keeps progress through a new word
   file, a cleared browser and a lost connection. Day 8 is Phase 3 and Days 9 and 10 are Phase 4,
-  after it.
+  after it, and Day 11 is Phase 5.
