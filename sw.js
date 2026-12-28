@@ -2,7 +2,7 @@
 // `scripts/site.js` writes the version and the list of files into the copy it publishes, in the two
 // lines below. The repository's own copy has an empty list and answers nothing, so the page is
 // never served from a stale copy of the source. Only the caches named with the prefix are deleted:
-// every project under the same host shares the caches, and another project's must stay.
+// every page at the same address shares the caches, the dashboard too, and another's must stay.
 const VERSION = "dev";
 const FILES = [];
 

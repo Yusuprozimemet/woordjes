@@ -30,7 +30,7 @@ does not.
 
 ## 1. Picture every view (about 3 minutes)
 
-The live page is what readers see: https://yusuprozimemet.github.io/woordjes/dashboard/.
+The live page is what readers see: https://woordjes.yusup.dev/dashboard/.
 Write this to a scratch file outside the repository (the system temp directory) with the Write
 tool, never through a shell (a heredoc or `echo` can drop a backslash and break the script), and
 run it with `python <file> <scratch dir> <the page's URL>`; it takes two to three minutes, so start it in the background. It needs
