@@ -38,11 +38,12 @@ test("S-tab-icon.2: the site carries the tab's icon, for use without a connectio
   }
 });
 
-// The colour of a PNG's top left pixel, for one of 8-bit RGB. The first pixel of the first row has
+// The colour of a PNG's top left pixel, for one of 8-bit RGB or RGBA. The first pixel of the first row has
 // nothing to its left or above it, so every filter leaves its bytes as they are.
 function corner(bytes) {
   assert.equal(bytes.toString("latin1", 1, 4), "PNG", "the icon is not a PNG");
-  assert.deepEqual([bytes[24], bytes[25]], [8, 2], "the icon is not an 8-bit RGB PNG");
+  assert.equal(bytes[24], 8, "the icon has not 8 bits a colour");
+  assert.ok([2, 6].includes(bytes[25]), "the icon is not an RGB or RGBA PNG");
   const data = [];
   for (let at = 8; at < bytes.length; at += 12 + bytes.readUInt32BE(at)) {
     const end = at + 8 + bytes.readUInt32BE(at);
@@ -54,7 +55,13 @@ function corner(bytes) {
 test("S-tab-icon.3: the home screen's icons have the colour of the tab's", () => {
   const { icons } = JSON.parse(readFileSync(join(repo, "manifest.webmanifest"), "utf8"));
   assert.equal(icons.length, 2, "the manifest has not two icons");
+  const svg = join(repo, "icons/tab.svg");
+  const colour = existsSync(svg) ? readFileSync(svg, "utf8").match(/fill="([^"]*)"/)[1] : "#7db4ff";
   for (const { src } of icons) {
-    assert.equal(corner(readFileSync(join(repo, src))), "#7db4ff", `${src} is not light blue`);
+    assert.equal(
+      corner(readFileSync(join(repo, src))),
+      colour,
+      `${src} has not the tab icon's colour`,
+    );
   }
 });

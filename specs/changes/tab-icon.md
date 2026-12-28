@@ -16,11 +16,11 @@ The maintainer asked on 2026-12-28 for a logo for the browser, similar in style 
 - [x] S-tab-icon.2 **new** — `scripts/site.js` copies the icon into the site and lists it in `sw.js`, so
       it is there without a connection. Test: `S-tab-icon.2:`
       Red today: `site.js did not copy the tab's icon`.
-      broken: the site leaves the tab icon out (S-tab-icon.2) → AssertionError [ERR_ASSERTION]: site.js did not copy the tab's icon
+      broken: the tab icon is copied and not listed (S-tab-icon.2) → AssertionError [ERR_ASSERTION]: the written sw.js does not list the tab's icon
 - [x] S-tab-icon.3 **new** — The two icons of the home screen are PNGs with the tab icon's light blue
       as their ground. Test: `S-tab-icon.3:`
-      Red today: `the icon is not an 8-bit RGB PNG`.
-      broken: an icon of the home screen is not the new PNG (S-tab-icon.3) → AssertionError [ERR_ASSERTION]: the icon is not a PNG
+      Red today: `icons/icon-192.png has not the tab icon's colour`.
+      broken: the tab icon has another blue than the home screen's (S-tab-icon.3) → AssertionError [ERR_ASSERTION]: icons/icon-192.png has not the tab icon's colour
 
 ## Verify
 ```bash
@@ -36,3 +36,5 @@ node --test tests/tab-icon.test.js tests/home-screen.test.js
 - `specs/day-11-the-new-look.md` said that the home screen's icons stay as they are; the maintainer
   chose on 2026-12-28 to change them, and its line now names this spec.
 - The dashboard is a page of its own, and its tab stays as it was.
+- **Defect** — found: track-reviewer · cause: implementation · made: none · catchable: self · the test of the home screen's icons stopped at the kind of PNG on `main`, so its check of the colour was never seen failing; fixed in this PR.
+- **Defect** — found: track-reviewer · cause: implementation · made: none · catchable: self · the break of S-tab-icon.2 took the copy away too, so its check of the list in `sw.js` was never seen failing; fixed in this PR.
