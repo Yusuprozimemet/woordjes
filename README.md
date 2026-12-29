@@ -1,14 +1,16 @@
 # Woordjes
 
 A page on a phone that asks a few Dutch words every day and brings each word back just before it
-would be forgotten. No server, no sign-in, no cost; it works without a connection.
+would be forgotten. No server of our own and no cost; it works without a connection, and
+signing in is needed only to have the same progress on two devices.
 
 The app is live at https://woordjes.yusup.dev/. [`plan.md`](plan.md) says what was
 built and why, in four phases (0 to 3) and eight Days, all closed by 28 Dec 2026; the day specs in
 [`specs/`](specs/) say how, one Day at a time. What is left is a week of use on the maintainer's
-phone, with the checks by hand: none is recorded yet. Planned next, and not built, is Phase 4: the
-same progress on the phone and the computer, with a login; and after it Phase 5: the look of
-[yusup.dev](https://yusup.dev).
+phone, with the checks by hand: none is recorded yet. Built since: Phase 4,
+the same progress on the phone and the computer, with a login, and Phase 5, the look of
+[yusup.dev](https://yusup.dev). Planned next, and not built, is Phase 6: the maintainer's own notes
+on a word, and later a better word list from them.
 
 ## How it was built
 
