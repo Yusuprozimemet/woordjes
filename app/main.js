@@ -11,6 +11,7 @@ import { pageView, problemView } from "./views.js";
 import { exchange, holdsNoNewer, loginOf, takeIn } from "./sync.js";
 import { ENDED, TRY_LATER, signInAnswer, signInRequest, signOutRequest } from "./sync.js";
 import { loginSection } from "./login-view.js";
+import { readAs, textOf } from "./sheets.js";
 
 // The key the saved progress is kept under: one value in the phone's storage.
 const KEY = "woordjes";
@@ -19,29 +20,6 @@ const KEY = "woordjes";
 // login is neither read nor written.
 const LOGIN = "woordjes-login";
 const HOME = "https://woordjes.yusup.dev";
-
-// The text of a response, or null when the sheet cannot be read: a failed request or a bad status.
-async function textOf(request) {
-  try {
-    const response = await request;
-    return response.ok ? await response.text() : null;
-  } catch {
-    return null;
-  }
-}
-
-// Reads one sheet, or records that it cannot be read. Its problems are named by the sheet, as
-// app/check-words.js prints them. A sheet that can be read but not checked is not read.
-function readAs(name, text, read, problems, canCheck = true) {
-  if (text === null) {
-    problems.push(`${name}: cannot be read`);
-    return null;
-  }
-  if (!canCheck) return null;
-  const result = read(text);
-  problems.push(...result.problems.map((problem) => `${name}: ${problem}`));
-  return result;
-}
 
 // The words, groups and links read from the sheets, and the state of the page.
 let data = null;
