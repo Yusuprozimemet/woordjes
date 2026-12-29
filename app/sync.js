@@ -5,7 +5,7 @@
 // progresses in and stores what comes back.
 //
 // The rest is what goes to Supabase and back (the spec's Day 10, "The requests"): each request as data,
-// which the caller hands to fetch, and the copy of the words the table holds.
+// which the caller hands to fetch, and the copy of the words and notes the table holds.
 
 import { ADDRESS, KEY } from "./supabase.js";
 import { readProgress } from "./progress.js";
@@ -42,13 +42,19 @@ export function mergeProgress(mine, theirs) {
   return { ...mine, version: 3, words, notes };
 }
 
-// The words of a copy taken into the device's progress (the spec's C10.11). It is saved once, and only
-// when a word changes; when nothing changes, the save refuses or throws, or the progress cannot be read,
-// the state comes back as it was. Nothing handed in is changed, and the rest of the state stays as it is.
-export function takeIn(state, words, save) {
+// The words and notes of a copy taken into the device's progress (the spec's C12.15). It is saved once,
+// and only when a word or a note changes; when nothing changes, the save refuses or throws, or the progress
+// cannot be read, the state comes back as it was. Nothing handed in is changed, and the rest of the state
+// stays as it is.
+export function takeIn(state, copy, save) {
   if (state.progress == null) return state;
-  const progress = mergeProgress(state.progress, { words });
-  if (sameWords(progress.words, state.progress.words)) return state;
+  const progress = mergeProgress(state.progress, copy);
+  if (
+    sameWords(progress.words, state.progress.words) &&
+    sameNotes(progress.notes, state.progress.notes ?? [])
+  ) {
+    return state;
+  }
   try {
     if (save(progress) === true) return { ...state, progress };
   } catch {
@@ -57,14 +63,20 @@ export function takeIn(state, words, save) {
   return state;
 }
 
-// Whether the storage holds no word that the copy lacks, or has with a later moment than the copy's.
-// Progress that cannot be read (null) holds nothing that can be said to be sent.
-export function holdsNoNewer(progress, words) {
+// Whether the storage holds no word and no note that the copy lacks, or has with a later change or a
+// deletion: a note the copy holds must win the merge, so that it is the one the copy keeps. Progress that
+// cannot be read (null) holds nothing that can be said to be sent.
+export function holdsNoNewer(progress, copy) {
   return (
     progress !== null &&
     Object.entries(progress.words).every(
-      ([dutch, word]) => words[dutch] !== undefined && (words[dutch].at ?? "") >= (word.at ?? ""),
-    )
+      ([dutch, word]) =>
+        copy.words[dutch] !== undefined && (copy.words[dutch].at ?? "") >= (word.at ?? ""),
+    ) &&
+    (progress.notes ?? []).every((note) => {
+      const held = (copy.notes ?? []).find((c) => c.id === note.id);
+      return held !== undefined && mergeNotes([held], [note])[0] === held;
+    })
   );
 }
 
@@ -157,27 +169,27 @@ export function nextWriteRequest(access, rev, copy) {
   });
 }
 
-// The copy that goes to the table: the words and version 2, nothing else. The pairs and the
+// The copy that goes to the table: the words, the notes and version 3. The pairs and the
 // settings stay on the device.
 export function copyOf(progress) {
-  return { version: 2, words: progress.words };
+  return { version: 3, words: progress.words, notes: progress.notes ?? [] };
 }
 
-// The words a copy from the table holds, or why it cannot be used. A copy of a later version is
+// The words and notes a copy from the table holds, or why it cannot be used. A copy of a later version is
 // newer, and is not guessed at. The rest is checked as a saved progress is: the pairs and settings
-// it lacks are added first, so that readProgress checks the words and nothing else.
+// it lacks are added first, so that readProgress checks the words and notes and nothing else.
 export function readCopy(copy) {
   if (typeof copy !== "object" || copy === null || Array.isArray(copy)) {
     return { problem: "unreadable" };
   }
-  if (typeof copy.version === "number" && copy.version > 2) {
+  if (typeof copy.version === "number" && copy.version > 3) {
     return { problem: "newer" };
   }
   const read = readProgress(JSON.stringify({ ...copy, pairs: {}, settings: { newPerDay: 8 } }));
   if (read.problem !== undefined) {
     return { problem: "unreadable" };
   }
-  return { words: read.progress.words };
+  return { words: read.progress.words, notes: read.progress.notes };
 }
 
 // The fields of a word's entry that decide whether two entries are the same.
@@ -191,6 +203,21 @@ function sameWords(a, b) {
       (word) =>
         Object.hasOwn(b, word) && FIELDS.every((field) => a[word][field] === b[word][field]),
     )
+  );
+}
+
+// The fields of a note that decide whether two notes are the same.
+const NOTE_FIELDS = ["id", "word", "text", "at", "deleted"];
+
+// Whether two lists of notes hold the same notes, in any order: the same length, and each note of a has
+// a note of b with its id, whose fields are the same. Ids in one list are unique.
+function sameNotes(a, b) {
+  return (
+    a.length === b.length &&
+    a.every((note) => {
+      const other = b.find((c) => c.id === note.id);
+      return other !== undefined && NOTE_FIELDS.every((field) => note[field] === other[field]);
+    })
   );
 }
 
@@ -242,14 +269,14 @@ async function readRow(io) {
   if (!isRow(items[0])) return { stop: "unsent" };
   const copy = readCopy(items[0].copy);
   if (copy.problem !== undefined) return { stop: copy.problem };
-  return { row: { rev: items[0].rev, words: copy.words } };
+  return { row: { rev: items[0].rev, words: copy.words, notes: copy.notes } };
 }
 
-// Writes the merged words: the next write at the row's revision, or the first write when there is no
+// Writes the merged words and notes: the next write at the row's revision, or the first write when there is no
 // row. Gives the result, or null when another device wrote first and the round must start again.
 async function write(io) {
   io.writes += 1;
-  const copy = copyOf({ words: io.words });
+  const copy = copyOf({ words: io.words, notes: io.notes });
   const build = (access) =>
     io.row === null ? firstWriteRequest(access, copy) : nextWriteRequest(access, io.row.rev, copy);
   const { answer, stop } = await asked(io, build);
@@ -257,11 +284,15 @@ async function write(io) {
   const status = answer?.status;
   const body = answer?.body;
   if (io.row === null) {
-    if (status === 201) return { result: "sent", known: { rev: 1, words: io.words } };
+    if (status === 201)
+      return { result: "sent", known: { rev: 1, words: io.words, notes: io.notes } };
     if (status !== 409) return { result: "unsent" };
   } else {
     if (status === 200 && Array.isArray(body) && body.length === 1) {
-      return { result: "sent", known: { rev: io.row.rev + 1, words: io.words } };
+      return {
+        result: "sent",
+        known: { rev: io.row.rev + 1, words: io.words, notes: io.notes },
+      };
     }
     if (status !== 200 || !Array.isArray(body) || body.length !== 0) return { result: "unsent" };
   }
@@ -280,11 +311,15 @@ async function rounds(io) {
       if (got.stop) return { result: got.stop };
       io.row = got.row;
     }
-    io.words = io.row
-      ? mergeProgress(io.progress, { words: io.row.words }).words
-      : io.progress.words;
-    if (io.row === null && Object.keys(io.words).length === 0) return { result: "sent" };
-    if (io.row && sameWords(io.words, io.row.words)) return { result: "sent", known: io.row };
+    const merged = io.row ? mergeProgress(io.progress, io.row) : io.progress;
+    io.words = merged.words;
+    io.notes = merged.notes ?? [];
+    if (io.row === null && Object.keys(io.words).length === 0 && io.notes.length === 0) {
+      return { result: "sent" };
+    }
+    if (io.row && sameWords(io.words, io.row.words) && sameNotes(io.notes, io.row.notes ?? [])) {
+      return { result: "sent", known: io.row };
+    }
     const outcome = await write(io);
     if (outcome !== null) return outcome;
   }
@@ -292,8 +327,8 @@ async function rounds(io) {
 
 // One exchange between this device and the table (the spec's Day 10, "One exchange"). The caller gives
 // the progress, the login, what it last knew of the row, and two functions: ask sends one request and
-// gives its answer, keep stores a new login. Resolves to the result, the words the device now has and
-// the row it knows; never rejects, and never changes the progress it is given.
+// gives its answer, keep stores a new login. Resolves to the result, the words and notes the device now
+// has and the row it knows; never rejects, and never changes the progress it is given.
 export async function exchange({ progress, login, known, ask, keep }) {
   const io = {
     progress,
@@ -305,11 +340,13 @@ export async function exchange({ progress, login, known, ask, keep }) {
     writes: 0,
     row: known ?? null,
     words: progress.words,
+    notes: progress.notes ?? [],
   };
   try {
     const { result, known: next } = await rounds(io);
-    return { result, words: io.words, known: result === "sent" ? (next ?? null) : null };
+    const row = result === "sent" ? (next ?? null) : null;
+    return { result, words: io.words, notes: io.notes, known: row };
   } catch {
-    return { result: "unsent", words: io.words, known: null };
+    return { result: "unsent", words: io.words, notes: io.notes, known: null };
   }
 }

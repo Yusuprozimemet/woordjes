@@ -534,10 +534,22 @@ test("C10.4: the six requests carry their method, whole URL, headers and body, a
   assert.equal(signIn.email, 'a"b&é@example.com', "the e-mail address is written as it was typed");
 });
 
-test("C10.6: the copy is version 2 with the words alone, and readCopy reads it back or says why it cannot", async () => {
+test("C12.12: copyOf and readCopy carry the notes beside the words, and readCopy says why it cannot read a copy", async () => {
   const sync = await load();
   assert.equal(typeof sync.copyOf, "function", "app/sync.js gives no copyOf");
   assert.equal(typeof sync.readCopy, "function", "app/sync.js gives no readCopy");
+  const n1 = {
+    id: "2027-03-01T09:00:00.000Z-a",
+    word: "huis",
+    text: "het huis",
+    at: "2027-03-01T09:00:00.000Z",
+  };
+  const m3 = {
+    id: "2027-03-01T08:00:00.000Z-c",
+    word: "kat",
+    at: "2027-03-01T08:00:00.000Z",
+    deleted: true,
+  };
   const words = {
     huis: {
       box: 2,
@@ -565,18 +577,33 @@ test("C10.6: the copy is version 2 with the words alone, and readCopy reads it b
       },
     },
     settings: { newPerDay: 12, front: "Dutch" },
+    notes: [n1, m3],
   });
   const copy = sync.copyOf(full);
-  assert.deepEqual(copy, { version: 2, words }, "the copy is the words and version 2 alone");
   assert.deepEqual(
-    sync.readCopy(JSON.parse(JSON.stringify(copy))),
-    { words },
-    "the copy reads back to its words",
+    copy,
+    { version: 3, words, notes: [n1, m3] },
+    "copyOf gives no version 3 copy with the words and notes alone",
   );
   assert.deepEqual(
-    sync.readCopy({ version: 3, words }),
+    sync.readCopy(JSON.parse(JSON.stringify(copy))),
+    { words, notes: [n1, m3] },
+    "the copy reads back to its words and notes",
+  );
+  assert.deepEqual(
+    sync.readCopy({ version: 2, words }),
+    { words, notes: [] },
+    "a copy of version 2 reads with no notes",
+  );
+  assert.deepEqual(
+    sync.readCopy({ version: 4, words }),
     { problem: "newer" },
-    "a copy of version 3 is newer",
+    "a copy of version 4 is newer",
+  );
+  assert.deepEqual(
+    sync.readCopy({ version: 3, words, notes: null }),
+    { problem: "unreadable" },
+    "a copy whose notes are not a list is unreadable",
   );
   const boxNine = {
     kat: {

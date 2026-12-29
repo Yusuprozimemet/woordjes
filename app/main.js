@@ -243,8 +243,8 @@ async function run(saved, fetches) {
       known = out.result === "sent" ? out.known : null;
       knownRefresh = now.refresh;
       const stored = opening().progress;
-      state = takeIn(state, out.words, save);
-      if (lastResult === "sent" && changes === start && holdsNoNewer(stored, out.words)) {
+      state = takeIn(state, out, save);
+      if (lastResult === "sent" && changes === start && holdsNoNewer(stored, out)) {
         writeLogin({ ...now, sent: true });
       }
     }

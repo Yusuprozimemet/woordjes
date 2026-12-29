@@ -68,7 +68,7 @@ function fetchesOf(table) {
 }
 
 test("H10.2: a copy saved by a newer version of the page is what Today says, and nothing is written over it", async (t) => {
-  const table = fakeTable({ row: { rev: 4, copy: { version: 3, words: {} } } });
+  const table = fakeTable({ row: { rev: 4, copy: { version: 4, words: {} } } });
   const page = await open(t, table);
   await until(
     () => page.app.innerHTML.includes("The copy was saved by a newer version of the page."),

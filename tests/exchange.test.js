@@ -1,7 +1,7 @@
-// What app/sync.js's exchange does (the spec's Day 10, "One exchange", criteria C10.7 to C10.10), run
-// against the faked table in tests/fake-table.js. The module is loaded inside each test, so that on a
-// tree without it each test fails by an assertion and not by an import error that prints an absolute
-// path. Every expected row, entry and list is written out here, never computed with the code under test.
+// What app/sync.js's exchange does (the spec's Day 10, "One exchange", criteria C10.8 and C10.9, and
+// Day 12's C12.13 and C12.14), run against the faked table in tests/fake-table.js. The module is loaded
+// inside each test, so that on a tree without it each test fails by an assertion and not by an import
+// error that prints an absolute path. Every expected row, entry and list is written out here, never computed with the code under test.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -111,7 +111,7 @@ function eventOf(kind, request) {
   return auth === undefined ? kind : `${kind} ${auth}`;
 }
 
-test("C10.7: with no row, the first write makes row rev 1 and the known row holds the device's words", async () => {
+test("C12.13: with no row, the first write makes row rev 1 and the known row holds the device's words", async () => {
   const exchange = await exchangeOf();
   const table = fakeTable();
   const got = await exchange({
@@ -125,15 +125,16 @@ test("C10.7: with no row, the first write makes row rev 1 and the known row hold
   assert.deepEqual(kinds(table), ["fetch", "firstWrite"], "the requests asked");
   assert.equal(got.result, "sent");
   assert.deepEqual(got.words, { huis: huis09 }, "the words");
+  assert.deepEqual(got.notes, [], "the notes");
   assert.deepEqual(
     table.row,
-    { rev: 1, copy: { version: 2, words: { huis: huis09 } } },
+    { rev: 1, copy: { version: 3, words: { huis: huis09 }, notes: [] } },
     "the row in the table",
   );
-  assert.deepEqual(got.known, { rev: 1, words: { huis: huis09 } }, "the known row");
+  assert.deepEqual(got.known, { rev: 1, words: { huis: huis09 }, notes: [] }, "the known row");
 });
 
-test("C10.7: with a row at rev 3 holding boom, the next write makes rev 4 with huis and boom", async () => {
+test("C12.13: with a row at rev 3 holding boom, the next write makes rev 4 with huis and boom", async () => {
   const exchange = await exchangeOf();
   const table = fakeTable({ row: { rev: 3, copy: { version: 2, words: { boom } } } });
   const got = await exchange({
@@ -147,15 +148,20 @@ test("C10.7: with a row at rev 3 holding boom, the next write makes rev 4 with h
   assert.deepEqual(kinds(table), ["fetch", "nextWrite"], "the requests asked");
   assert.equal(got.result, "sent");
   assert.deepEqual(got.words, { huis: huis09, boom }, "the words");
+  assert.deepEqual(got.notes, [], "the notes");
   assert.deepEqual(
     table.row,
-    { rev: 4, copy: { version: 2, words: { huis: huis09, boom } } },
+    { rev: 4, copy: { version: 3, words: { huis: huis09, boom }, notes: [] } },
     "the row in the table",
   );
-  assert.deepEqual(got.known, { rev: 4, words: { huis: huis09, boom } }, "the known row");
+  assert.deepEqual(
+    got.known,
+    { rev: 4, words: { huis: huis09, boom }, notes: [] },
+    "the known row",
+  );
 });
 
-test("C10.7: a row at rev 3 with huis and boom, merged with the same words in the other order, is not written", async () => {
+test("C12.13: a row at rev 3 with huis and boom, merged with the same words in the other order, is not written", async () => {
   const exchange = await exchangeOf();
   const row = { rev: 3, copy: { version: 2, words: { huis: huis09, boom } } };
   const table = fakeTable({ row });
@@ -170,11 +176,16 @@ test("C10.7: a row at rev 3 with huis and boom, merged with the same words in th
   assert.deepEqual(kinds(table), ["fetch"], "the requests asked");
   assert.equal(got.result, "sent");
   assert.deepEqual(got.words, { huis: huis09, boom }, "the words");
+  assert.deepEqual(got.notes, [], "the notes");
   assert.deepEqual(table.row, row, "the row in the table");
-  assert.deepEqual(got.known, { rev: 3, words: { huis: huis09, boom } }, "the known row");
+  assert.deepEqual(
+    got.known,
+    { rev: 3, words: { huis: huis09, boom }, notes: [] },
+    "the known row",
+  );
 });
 
-test("C10.7: with no row and no words, nothing is written and the known row stays null", async () => {
+test("C12.13: with no row and no words, nothing is written and the known row stays null", async () => {
   const exchange = await exchangeOf();
   const table = fakeTable();
   const got = await exchange({
@@ -188,11 +199,12 @@ test("C10.7: with no row and no words, nothing is written and the known row stay
   assert.deepEqual(kinds(table), ["fetch"], "the requests asked");
   assert.equal(got.result, "sent");
   assert.deepEqual(got.words, {}, "the words");
+  assert.deepEqual(got.notes, [], "the notes");
   assert.equal(table.row, null);
   assert.equal(got.known, null);
 });
 
-test("C10.7: a second exchange with the known row writes only the new word, at rev 2", async () => {
+test("C12.13: a second exchange with the known row writes only the new word, at rev 2", async () => {
   const exchange = await exchangeOf();
   const table = fakeTable();
   const first = await exchange({
@@ -213,15 +225,16 @@ test("C10.7: a second exchange with the known row writes only the new word, at r
   assert.deepEqual(kinds(table), ["fetch", "firstWrite", "nextWrite"], "the requests asked");
   assert.equal(second.result, "sent");
   assert.deepEqual(second.words, { huis: huis09, kat: kat11 });
+  assert.deepEqual(second.notes, [], "the notes");
   assert.deepEqual(
     table.row,
     {
       rev: 2,
-      copy: { version: 2, words: { huis: huis09, kat: kat11 } },
+      copy: { version: 3, words: { huis: huis09, kat: kat11 }, notes: [] },
     },
     "the row in the table",
   );
-  assert.deepEqual(second.known, { rev: 2, words: { huis: huis09, kat: kat11 } });
+  assert.deepEqual(second.known, { rev: 2, words: { huis: huis09, kat: kat11 }, notes: [] });
 });
 
 test("C10.8: a 409 on the first write reads the row again, and the later kat is kept", async () => {
@@ -249,13 +262,13 @@ test("C10.8: a 409 on the first write reads the row again, and the later kat is 
     table.row,
     {
       rev: 2,
-      copy: { version: 2, words: { huis: huis10, boom, kat: kat11 } },
+      copy: { version: 3, words: { huis: huis10, boom, kat: kat11 }, notes: [] },
     },
     "the row in the table",
   );
   assert.deepEqual(
     got.known,
-    { rev: 2, words: { huis: huis10, boom, kat: kat11 } },
+    { rev: 2, words: { huis: huis10, boom, kat: kat11 }, notes: [] },
     "the known row",
   );
 });
@@ -286,11 +299,15 @@ test("C10.8: a write that loses to a newer row is sent again on that row, at its
     table.row,
     {
       rev: 3,
-      copy: { version: 2, words: { huis: huis10, kat: kat11 } },
+      copy: { version: 3, words: { huis: huis10, kat: kat11 }, notes: [] },
     },
     "the row in the table",
   );
-  assert.deepEqual(got.known, { rev: 3, words: { huis: huis10, kat: kat11 } }, "the known row");
+  assert.deepEqual(
+    got.known,
+    { rev: 3, words: { huis: huis10, kat: kat11 }, notes: [] },
+    "the known row",
+  );
 });
 
 test("C10.8: a known row that is out of date is written, and the newer row read again is the one kept", async () => {
@@ -311,7 +328,7 @@ test("C10.8: a known row that is out of date is written, and the newer row read 
     { rev: 5, copy: { version: 2, words: { huis: huis12 } } },
     "the row in the table",
   );
-  assert.deepEqual(got.known, { rev: 5, words: { huis: huis12 } }, "the known row");
+  assert.deepEqual(got.known, { rev: 5, words: { huis: huis12 }, notes: [] }, "the known row");
 });
 
 test("C10.8: when every write loses, the exchange stops after three writes and is unsent", async () => {
@@ -342,7 +359,10 @@ test("C10.8: two devices writing in turn, in either order, end with the same row
   const exchange = await exchangeOf();
   const x = { huis: huis09, kat: kat11 };
   const y = { huis: huis10, boom };
-  const endRow = { rev: 2, copy: { version: 2, words: { huis: huis10, boom, kat: kat11 } } };
+  const endRow = {
+    rev: 2,
+    copy: { version: 3, words: { huis: huis10, boom, kat: kat11 }, notes: [] },
+  };
 
   const first = fakeTable();
   const outcomes = [];
@@ -538,7 +558,7 @@ const BAD = [
 // A copy that can be read, for the rows that fail on something else.
 const COPY = { version: 2, words: {} };
 
-// Each case of C10.10: the table's options, the words the device ends with, and what the exchange ends with.
+// Each case of C12.14: the table's options, the words the device ends with, and what the exchange ends with.
 const CASES = [
   ...BAD.concat([
     { name: "200 [{}]", answer: { status: 200, body: [{}] } },
@@ -580,10 +600,17 @@ const CASES = [
     kinds: ["fetch", "nextWrite"],
   })),
   {
-    name: "row copy of version 3",
-    table: { row: { rev: 1, copy: { version: 3, words: {} } } },
+    name: "row copy of version 4",
+    table: { row: { rev: 1, copy: { version: 4, words: {} } } },
     words: { huis: huis09 },
     result: "newer",
+    kinds: ["fetch"],
+  },
+  {
+    name: "row copy of version 3 whose notes is null",
+    table: { row: { rev: 1, copy: { version: 3, words: {}, notes: null } } },
+    words: { huis: huis09 },
+    result: "unreadable",
     kinds: ["fetch"],
   },
   {
@@ -595,7 +622,7 @@ const CASES = [
   },
 ];
 
-test("C10.10: each answer that is not the table's, and each row that cannot be used, ends as its case says", async () => {
+test("C12.14: each answer that is not the table's, and each row that cannot be used, ends as its case says", async () => {
   const exchange = await exchangeOf();
   for (const c of CASES) {
     const table = fakeTable(c.table);
@@ -617,9 +644,19 @@ test("C10.10: each answer that is not the table's, and each row that cannot be u
     assert.deepEqual(kept, [], `${c.name}: no login was kept`);
     assert.deepEqual(device, clone, `${c.name}: the progress is unchanged`);
   }
+  for (const c of CASES) {
+    const got = await exchange({
+      progress: deepFreeze(progress({ huis: huis09 })),
+      login: LOGIN,
+      known: null,
+      ask: fakeTable(c.table).ask,
+      keep: () => {},
+    });
+    assert.deepEqual(got.notes, [], `${c.name}: the notes`);
+  }
 });
 
-test("C10.10: a keep that throws ends the exchange as unsent, and it never rejects", async () => {
+test("C12.14: a keep that throws ends the exchange as unsent, and it never rejects", async () => {
   const exchange = await exchangeOf();
   const table = fakeTable({});
   const device = deepFreeze(progress({ huis: huis09 }));
