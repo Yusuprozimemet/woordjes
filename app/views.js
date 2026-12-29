@@ -137,7 +137,7 @@ export function groupView(name, data) {
   return `<button class="back" data-to="maps">Back</button><h2>${escape(name)}</h2>${drawn}${loose}`;
 }
 
-// What a screen is about, on the blue sign of the mockups: a card's word, or the words to repeat.
+// What a screen is about, on its sign: a card's word, or the words to repeat.
 function sign(inside) {
   return `<section class="sign">${inside}</section>`;
 }
@@ -150,8 +150,24 @@ function knewWhen(progress, dutch) {
   return days === 1 ? "back tomorrow" : `back in ${days} days`;
 }
 
+// The box of a card's back (the spec's "The box"): the notes of the word that have a text, in the
+// order of their id, the open one as its field and three buttons, then the field of a new note with
+// what was typed. Markers and other words' notes are not shown; with none, there is no list.
+function myNotesView({ progress, typed = "", editing }, dutch) {
+  const notes = (progress.notes ?? [])
+    .filter((n) => n.word === dutch && typeof n.text === "string")
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const item = (n) =>
+    editing?.id === n.id
+      ? `<li><textarea data-to="typeNote" data-note="${escape(n.id)}" aria-label="This note">${escape(editing.text)}</textarea><button data-to="saveNote">Save</button><button data-to="deleteNote">Delete</button><button data-to="cancelNote">Cancel</button></li>`
+      : `<li><p class="my-note">${escape(n.text)}</p><button data-to="changeNote" data-note="${escape(n.id)}">Change</button></li>`;
+  const list = notes.length === 0 ? "" : `<ul class="my-list">${notes.map(item).join("")}</ul>`;
+  return `<section class="my-notes"><h3>My notes</h3>${list}<textarea data-to="typeNote" aria-label="A new note">${escape(typed)}</textarea><button data-to="addNote">Add note</button></section>`;
+}
+
 // A card's screen: the front shows the English, or the word when the setting is Dutch; the back shows
-// the word, its cells that are filled, its linked words as text, and the buttons that answer it.
+// the word, its cells that are filled, the box of its notes, its linked words as text, and the buttons
+// that answer it.
 export function cardView(state, data) {
   const { cards, due, at, side, message, progress } = state;
   const dutch = cards[at];
@@ -188,7 +204,7 @@ export function cardView(state, data) {
           .join("")}</ul>`;
   const knew = `<button class="knew" data-to="knew">Knew it <span class="when">${knewWhen(progress, dutch)}</span></button>`;
   const didNot = `<button class="didnot" data-to="didNot">Did not <span class="when">back tomorrow</span></button>`;
-  const shown = `<h2 class="dutch" lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${cells}${near}`;
+  const shown = `<h2 class="dutch" lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${cells}${myNotesView(state, dutch)}${near}`;
   return `${place}${sign(shown)}${notice}${didNot}${knew}${stop}`;
 }
 
@@ -214,13 +230,15 @@ function plural(n, one, many) {
 // The Today screen: the message, the offer of the committed progress when there is no word, the
 // topics, the counts with their names, the start, the next group, the boxes, the settings, the login
 // section (loginView, or with no login the sentence that the progress is only on this phone), and,
-// once a word is started, the download of the progress; or, with a problem, what unreadableView draws.
+// once a word is started or a note written, the download of the progress; or, with a problem, what
+// unreadableView draws.
 export function todayView(state, data, day) {
   const { problem, progress, topic, message } = state;
   if (problem) return unreadableView(state, data);
   const t = today(data, progress, day, topic);
   const shown = message !== "" ? `<p class="message">${escape(message)}</p>` : "";
   const hasWord = Object.keys(progress.words).length > 0;
+  const kept = hasWord || (progress.notes ?? []).length > 0;
   const offer = data.offer && !hasWord ? offerView(data.offer) : "";
   const topics = [...new Set(data.words.map((w) => w.topic))].filter((x) => x !== "");
   const choices = [["", "All topics"], ...topics.map((x) => [x, x])].map(
@@ -246,11 +264,9 @@ export function todayView(state, data, day) {
   const setting = `<p class="front">Card front ${frontButton("English")}${frontButton("Dutch")}</p>`;
   const login = data.login ?? null;
   const only =
-    login === null && hasWord
-      ? `<p class="only-here">Your progress is only on this phone.</p>`
-      : "";
+    login === null && kept ? `<p class="only-here">Your progress is only on this phone.</p>` : "";
   const section = login === null ? "" : loginView(login);
-  const download = hasWord
+  const download = kept
     ? `<button class="save-backup" data-to="saveBackup">Download my progress</button>`
     : "";
   const backup = only + section + download;

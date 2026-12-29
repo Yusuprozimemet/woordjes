@@ -109,9 +109,36 @@ test("C08.17: with an offer and no words Today shows the offer before Start repe
   }
 });
 
-test("C10.13: Today says the progress is only on this phone only without a login, and has Download my progress whenever a word is started", async () => {
+test("C12.24: Today says the progress is only on this phone only without a login, and has Download my progress whenever a word is started or a note written", async () => {
   const { todayView } = await import("../app/views.js");
   const { firstState } = await import("../app/progress.js");
+  const NOTE = {
+    id: "2027-01-10T09:00:00.000Z-a",
+    word: "huis",
+    text: "het huis",
+    at: "2027-01-10T09:00:00.000Z",
+  };
+  const MARKER = {
+    id: "2027-01-10T09:00:00.000Z-b",
+    word: "huis",
+    at: "2027-01-10T09:00:00.000Z",
+    deleted: true,
+  };
+  for (const [label, notes] of [
+    ["a note", [NOTE]],
+    ["a marker alone", [MARKER]],
+  ]) {
+    const p = { ...blank(), version: 3, notes };
+    for (const login of [undefined, null]) {
+      const more = login === undefined ? data : { ...data, login };
+      const page = todayView(todayState(p), more, DAY);
+      assert.ok(
+        page.includes("Your progress is only on this phone."),
+        `with ${label} and no word Today has no sentence`,
+      );
+      assert.ok(BUTTON.test(page), `with ${label} and no word Today has no Download my progress`);
+    }
+  }
   const withOffer = { ...data, offer: two };
   const html = todayView(todayState(held()), data, DAY);
   assert.ok(
@@ -124,6 +151,7 @@ test("C10.13: Today says the progress is only on this phone only without a login
     ["with no word", todayState(blank())],
     ["with an unreadable progress", firstState("not json")],
     ["with a newer progress", firstState('{"version":4}')],
+    ["with no word and no note", todayState({ ...blank(), version: 3, notes: [] })],
   ];
   for (const [label, state] of neither) {
     const page = todayView(state, withOffer, DAY);
