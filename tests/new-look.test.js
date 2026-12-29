@@ -307,24 +307,13 @@ test("C11.8: every colour of the style is one of the two tables', in six hex dig
     /var\(|rgba?\(|hsla?\(|gradient\(/i,
     "the style has a var(, rgb(, hsl( or gradient",
   );
-  const colourProperties = [
-    "color",
-    "background",
-    "background-color",
-    "border",
-    "border-color",
-    "border-top",
-    "border-bottom",
-    "box-shadow",
-    "outline",
-  ];
   const named = [];
   for (const rule of rules()) {
     for (const [property, value] of rule.decls) {
-      if (!colourProperties.includes(property)) continue;
-      if (
-        /\b(white|black|red|blue|green|orange|grey|gray|transparent|currentcolor)\b/i.test(value)
-      ) {
+      if (property === "font-family") continue;
+      const names =
+        /\b(white|black|red|blue|green|orange|yellow|purple|pink|brown|navy|silver|grey|gray|cyan|magenta|transparent|currentcolor)\b/i;
+      if (names.test(value)) {
         for (const selector of rule.selectors) named.push(`${selector} names a colour: ${value}`);
       }
     }

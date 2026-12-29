@@ -160,7 +160,10 @@ test("C11.6: the page is dark, each colour of the first table is where it says, 
       `${selector} has a fill`,
     );
   }
-  assert.ok(!declared(".sign").has("border"), ".sign has a border");
+  assert.ok(
+    ![...declared(".sign").keys()].some((p) => p.startsWith("border")),
+    ".sign has a border",
+  );
   assert.ok(!declared(".sign").has("box-shadow"), ".sign has a shadow");
   // The pseudo-elements (::before, ::after) are skipped: they are filled light blue on purpose.
   const blue = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]

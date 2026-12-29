@@ -58,4 +58,10 @@ test("C11.7: index.html's style fills and lines each category on black, lines ea
     bodiesOf("line").some((body) => /border-bottom:[^;]*#ffffff/i.test(body)),
     "the kinds' line is not white",
   );
+  for (const cls of ["opposite", "similar", "same-root", "confuse"]) {
+    assert.ok(
+      !bodiesOf(cls).some((body) => /border[^:;]*:[^;]*#|border[^:;]*color/i.test(body)),
+      `.${cls} has a line colour of its own`,
+    );
+  }
 });
