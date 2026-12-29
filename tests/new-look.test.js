@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { afterEach, test } from "node:test";
+import { pageView } from "../app/views.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -38,6 +39,54 @@ function last(selector, properties) {
     }
   }
   return found;
+}
+
+// What the style declares for the selector, as a Map from property to value, merged over every rule
+// that names it exactly; a later declaration wins.
+function declared(selector) {
+  const found = new Map();
+  for (const rule of rules()) {
+    if (!rule.selectors.includes(selector)) continue;
+    for (const [property, value] of rule.decls) found.set(property, value);
+  }
+  return found;
+}
+
+// The left and right padding the rules give the selector, in source order: a shorthand is read
+// by its box order, an inline padding as start and end. undefined where no rule sets a side.
+function sidePadding(selector) {
+  const sides = { left: undefined, right: undefined };
+  for (const rule of rules()) {
+    if (!rule.selectors.includes(selector)) continue;
+    for (const [property, value] of rule.decls) {
+      const parts = value.split(" ");
+      if (property === "padding") {
+        // top, right, bottom, left: a missing side repeats the opposite one
+        const four =
+          parts.length === 1
+            ? [parts[0], parts[0], parts[0], parts[0]]
+            : parts.length === 2
+              ? [parts[0], parts[1], parts[0], parts[1]]
+              : parts.length === 3
+                ? [parts[0], parts[1], parts[2], parts[1]]
+                : parts;
+        sides.left = four[3];
+        sides.right = four[1];
+      } else if (property === "padding-left") {
+        sides.left = value;
+      } else if (property === "padding-right") {
+        sides.right = value;
+      } else if (property === "padding-inline") {
+        sides.left = parts[0];
+        sides.right = parts.length === 1 ? parts[0] : parts[1];
+      } else if (property === "padding-inline-start") {
+        sides.left = value;
+      } else if (property === "padding-inline-end") {
+        sides.right = value;
+      }
+    }
+  }
+  return sides;
 }
 
 // Every folder a test makes, removed after each test.
@@ -334,4 +383,109 @@ test("C11.9: the phone's bar and the opening screen are black", () => {
     "#000000",
     "the manifest's background_color is not #000000",
   );
+});
+
+test("C11.10: the large words have their sizes and letter-spacing, the block follows the words to repeat, and nothing moves", () => {
+  const sizes = [
+    [".sign .due", "3.75rem"],
+    [".place + .sign > :only-child", "3rem"],
+    [".sign h2", "3rem"],
+    [".word.box > h2", "2.5rem"],
+  ];
+  for (const [selector, size] of sizes) {
+    const found = last(selector, ["font-size"]);
+    assert.equal(found, size, `${selector} is ${found}, not ${size}`);
+  }
+  for (const [selector] of sizes) {
+    const found = last(selector, ["letter-spacing"]);
+    assert.equal(found, "-0.045em", `${selector} has letter-spacing ${found}, not -0.045em`);
+  }
+  const { left, right } = sidePadding(".sign");
+  for (const side of [left, right]) {
+    assert.ok(side === undefined || parseFloat(side) === 0, ".sign has padding at its sides");
+  }
+  const block = [
+    ["content", '""'],
+    ["display", "inline-block"],
+    ["width", "0.42em"],
+    ["height", "0.72em"],
+    ["background", "#7db4ff"],
+  ];
+  for (const [property, value] of block) {
+    assert.equal(
+      declared(".sign .due::after").get(property),
+      value,
+      `.sign .due::after has not ${property}: ${value}`,
+    );
+  }
+  assert.doesNotMatch(
+    style,
+    /(^|[{;\s])(animation|transition)(-[a-z-]+)?\s*:/,
+    "the style has an animation or a transition",
+  );
+  assert.doesNotMatch(style, /@keyframes/, "the style has @keyframes");
+});
+
+test("C11.11: the five boxes are dots on a light-blue line, under the tabs, and Today still says Box 1 to Box 5", () => {
+  const item = declared(".boxes li");
+  for (const property of item.keys()) {
+    assert.ok(
+      !property.startsWith("border") || property === "border-radius",
+      ".boxes li has a border",
+    );
+  }
+  for (const property of ["background", "background-color"]) {
+    assert.ok(!item.has(property) || item.get(property) === "none", ".boxes li has a fill");
+  }
+  const lines = [
+    [".boxes", { position: "relative" }],
+    [".boxes li", { position: "relative" }],
+    [
+      ".boxes::before",
+      {
+        content: '""',
+        position: "absolute",
+        background: "#7db4ff",
+        height: "2px",
+        left: "10%",
+        right: "10%",
+      },
+    ],
+    [
+      ".boxes li::before",
+      {
+        content: '""',
+        position: "absolute",
+        background: "#7db4ff",
+        width: "14px",
+        height: "14px",
+        "border-radius": "50%",
+      },
+    ],
+  ];
+  for (const [selector, wanted] of lines) {
+    for (const [property, value] of Object.entries(wanted)) {
+      assert.equal(
+        declared(selector).get(property),
+        value,
+        `${selector} has not ${property}: ${value}`,
+      );
+    }
+  }
+  assert.equal(last(".tabs", ["z-index"]), "1", ".tabs has not z-index: 1");
+  const word = { dutch: "huis", english: "house", example: "", category: "Noun", topic: "Wonen" };
+  const data = {
+    words: [{ ...word, grammar: "", notes: "" }],
+    groups: [{ name: "Wonen", words: ["huis"] }],
+    links: [],
+  };
+  const settings = { newPerDay: 8, front: "Dutch" };
+  const progress = { version: 1, pairs: {}, words: {}, settings };
+  const state = { screen: "today", topic: "", message: "", progress };
+  const view = pageView(state, data, "2027-01-10");
+  const list = view.match(/<ul class="boxes">(.*?)<\/ul>/);
+  assert.ok(list, "Today has no ul.boxes");
+  const items = [...list[1].matchAll(/<li>(.*?)<\/li>/g)].map(([, text]) => text);
+  assert.equal(items.length, 5, "Today's ul.boxes does not hold five li");
+  assert.deepEqual(items, ["Box 1: 0", "Box 2: 0", "Box 3: 0", "Box 4: 0", "Box 5: 0"]);
 });
