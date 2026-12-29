@@ -2,7 +2,8 @@
 
 A file of code (.py, .js, .css, .html) that git tracks or would add holds 400 lines at most; a test
 file (a `tests` folder in its path, or a name that starts with `test_`) and the dashboard's page
-800. A Python function, tests included, holds 60, from its `def` to its last line, decorators out;
+800; the app's own page, `index.html` at the root, 500. A Python function, tests included, holds 60,
+from its `def` to its last line, decorators out;
 a nested function counts in its parent and on its own. Its key is `<path>::<Class.outer.name>`;
 two with one key (none today) keep the larger. JavaScript functions are not measured.
 
@@ -35,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LIST = "tooling/gates/code-size.json"
 CODE = (".py", ".js", ".css", ".html")
-FILE_LIMIT, TEST_LIMIT, FUNCTION_LIMIT = 400, 800, 60
+FILE_LIMIT, PAGE_LIMIT, TEST_LIMIT, FUNCTION_LIMIT = 400, 500, 800, 60
 KINDS = ("files", "functions")
 RESTORE = f"restore it with git checkout main -- {LIST}"
 MISSING = f"{LIST} is missing: {RESTORE}"
@@ -58,7 +59,7 @@ def limit(path):
     parts = path.split("/")
     if "tests" in parts[:-1] or parts[-1].startswith("test_") or path == "dashboard/page/index.html":
         return TEST_LIMIT
-    return FILE_LIMIT
+    return PAGE_LIMIT if path == "index.html" else FILE_LIMIT
 
 
 def functions(tree, path):

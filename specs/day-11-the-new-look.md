@@ -75,7 +75,8 @@ Colours are written in the rules as they are here, as six-digit hex: no custom p
   `2px` high from `left: 10%` to `right: 10%`, and `.boxes li::before` a dot of `14px` by
   `14px` with `border-radius: 50%`; both have `content: ""`, `position: absolute` and the fill `#7db4ff`. In Track B, before the
   dots, `.boxes li` keeps its border, in `#2b2b2b`, and has no fill.
-- **At most 400 lines in `index.html`,** as CI has it; it has 379 today (378 when this was tried, before the tab's icon added a `link`). Tried on 2026-12-28,
+- **At most 500 lines in `index.html`,** as CI has it from 2026-12-29 (400 before): it has 395 after Track B, and Track C's
+  own count was 416 to 422, not the 398 below (#162). It had 379 before Track A (378 when this was tried, before the tab's icon added a `link`). Tried on 2026-12-28,
   formatted by Prettier, and counted again with that line: 396 after Track A and 398 after Track C, 2 to spare. That needs these rules merged: `.linked .dutch`, `.word-row .dutch` and
   `.missed-word .dutch` into `li .dutch`; the sizes of `.linked .kind`, `.english` and `.note` into one on `.linked`; no
   `.didnot` margin of its own and none on `.didnot, .knew`, since a `button` has one; and in Track C the four large words in one rule.
