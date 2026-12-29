@@ -213,7 +213,7 @@ And `body`'s colour on the fill of each of the seven categories.
 npm test
 node app/check-words.js words/words.csv
 for i in $(seq 2 11); do grep -rq "C11\.$i:" tests || { echo "no test is titled C11.$i:"; exit 1; }; done
-git diff --exit-code 075ef94cf2dc611ff70e6fd672b312131cc2eeba -- app   # Day 10's close, the merge of #148
+git diff --exit-code 075ef94cf2dc611ff70e6fd672b312131cc2eeba -- app   # nothing (Day 10's close, the merge of #148)
 ```
 
 By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
@@ -411,3 +411,7 @@ By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
 - **Defect** D11.48 — found: close · at: close · cause: process · made: Day 11 · catchable: review ·
   the Defect lines of the area PRs #153 and #163 took no ID, and #163's `catchable: spec-auditor` is off the list; they are
   D11.46 and D11.47 here, the second `catchable: auditor`.
+- **Defect** D11.49 — found: rehearsal · at: rehearsal · cause: spec · made: Day 11 · catchable: auditor ·
+  Verify's `git diff --exit-code 075ef94… -- app   # Day 10's close, the merge of #148` read as a command whose output
+  must hold the line "Day 10's close": CI's rehearsal of the replay failed on it. The comment is now
+  `# nothing (Day 10's close, the merge of #148)`, the output the replay wants, with the note in brackets it skips.
