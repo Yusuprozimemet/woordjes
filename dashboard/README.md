@@ -61,6 +61,7 @@ rest): they are storage keys on that branch, not paths of this one.
 |---|---|
 | `spec-drift.py` | Measure how the spec and the code move against each other, merge by merge. |
 | `pipeline/build/spec_drift_page.py` | spec-drift.py's page: the data the dashboard draws, and the one-file page it builds. |
+| `pipeline/build/spec_drift_tests.py` | spec-drift.py's tests: how many there are by what runs them, and which ones a criterion names. |
 | `demo-data.py` | Made-up data in the shape spec-drift.py writes for the dashboard, for a project called sample-shop. |
 | `demo_pr_times.py` | The example data's pull request times, for `demo-data.py`. |
 | `dashboard-reconcile.py` | Hold each new section of the dashboard to the graph it is drawn beside, one line per section. |

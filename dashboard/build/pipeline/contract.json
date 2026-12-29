@@ -154,7 +154,7 @@
   },
   "test_inventory": {
     "what": "The tests in tests/ and scripts/ at the last merge, by file.",
-    "made_by": "spec_drift_page:test_inventory",
+    "made_by": "spec_drift_tests:test_inventory",
     "read_by": [
       "spec_drift_view_merge_graph"
     ],

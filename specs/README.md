@@ -451,8 +451,8 @@ commands). The fix lands in the PR that moved the code:
 - **Retire** when no find fits both: `break.py --retire specs/breaks/day-NN.json --what "<what>"`
   pins the entry with `at`, the commit where HEAD left `main` (or `--at <commit>`), after checking
   its find occurs once there. It runs nothing. The Day's replay runs it there, and track-breaks
-  reports it "pinned". The re-check after a merge still shows it as "break no longer applies":
-  this code has no break proving the test, and the dashboard says so. A later re-record replaces it.
+  reports it "pinned". The re-check after a merge leaves it out once its line, or a test it names by
+  title, is gone from the code (`tooling/counts/pins.py`). A later re-record replaces it.
 
 Either way, `python tooling/breaks/break-lines.py --spec specs/day-NN-slug.md` checks the Day's spec
 against the record, and the PR says which breaks it re-recorded or retired, and why. A break

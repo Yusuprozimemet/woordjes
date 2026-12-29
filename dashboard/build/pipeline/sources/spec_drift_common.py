@@ -54,7 +54,7 @@ CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir
 #   plan_lines      the first Day whose criteria carry a Plan: line (tooling/gates/plan-links.py reads it too)
 FROM_KEYS = ("rehearsal", "pr_checks", "track_reviewer", "catchable", "defect_step", "pr_times", "plan_lines")
 # The tests that are the project's own, where it names no group of its own (`test_groups`): one group, of tests/.
-TESTS_FOLDER = [["project", r"^tests/(.*/)?test_[^/]*\.py$", "The project's own tests", "When the project's CI runs them"]]
+TESTS_FOLDER = [["project", r"^tests/(.*/)?(test_[^/]*\.py|[^/]*\.test\.[cm]?js)$", "The project's own tests", "When the project's CI runs them"]]
 
 
 def project_config(path=CONFIG_FILE):

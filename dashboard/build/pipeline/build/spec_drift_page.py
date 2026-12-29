@@ -1,6 +1,5 @@
 """spec-drift.py's page: the data the dashboard draws, and the one-file page it builds."""
 
-import ast
 import importlib.util
 import json
 import os
@@ -14,7 +13,6 @@ from spec_drift_common import (
     COMMAND,
     CONFIG,
     FINISHED,
-    OWN_TESTS,
     PAGE,
     PLACEHOLDERS,
     page_script,
@@ -307,49 +305,6 @@ def attach_abilities(index, stories):
         keys = [ability[n] for n in row["prs"] if ability.get(n)]
         # sorted() is stable, so keys that are equally common keep the order they were cited in.
         row["abilities"] = sorted(dict.fromkeys(keys), key=lambda k: -keys.count(k))
-
-
-# What runs each test file, first match wins, as [key, pattern, label, when]: the project's own groups first
-# (dashboard/config.json, `test_groups`; with none named, tests/ as one group), then the kit's three.
-KIT_TESTS = (
-    ("gap", r"^dashboard/tests/test_dashboard_gap\.py$", "The dashboard's gap numbers",
-     "On every pull request (tests.yml)"),
-    ("dashboard", r"^dashboard/tests/(dashboard_page/)?test_[^/]*\.py$", "The dashboard", "On every pull request (tests.yml)"),
-    ("tooling", r"^(scripts/(tests/)?|tooling/(tests/)?([^/]+/)?)test_[^/]*\.py$", "Project tooling",
-     "On pull requests that touch a script or a file its tests read (spec-drift-tests.yml)"),
-)
-
-
-def count_tests(source):
-    """The test methods of a module's classes, as unittest finds them; a module that does not parse is None."""
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
-        return None
-    return sum(isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test")
-               for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for f in c.body)
-
-
-def test_inventory(paths, read):
-    """The tests on main by what runs them: each file counted once, in the first group that names it, the
-    project's own before the kit's two. `read` gives a path's text; a module that does not parse is named, not
-    counted. `own` marks the groups that test the project's product."""
-    named = (*OWN_TESTS, *KIT_TESTS)
-    groups = {key: dict(key=key, label=label, when=when, files=0, tests=0) for key, _, label, when in named}
-    unreadable = []
-    for path in sorted(paths):
-        key = next((k for k, pattern, _, _ in named if re.search(pattern, path)), None)
-        if key is None:
-            continue
-        count = count_tests(read(path))
-        if count is None:
-            unreadable.append(path)
-            continue
-        groups[key]["files"] += 1
-        groups[key]["tests"] += count
-    # In the order a reader meets them: what the project's product does first.
-    ordered = [dict(groups[k], own=k in [g[0] for g in OWN_TESTS]) for k, *_ in named]
-    return dict(groups=ordered, total=sum(g["tests"] for g in ordered), unreadable=unreadable)
 
 
 INFRA_TRIES = 5

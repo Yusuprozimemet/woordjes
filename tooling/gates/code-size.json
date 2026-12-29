@@ -2,7 +2,6 @@
   "files": {
     "dashboard/build/dashboard-reconcile.py": 427,
     "dashboard/build/demo-data.py": 555,
-    "dashboard/build/pipeline/build/spec_drift_page.py": 437,
     "dashboard/build/pipeline/counts/spec_drift_metrics.py": 876,
     "dashboard/build/pipeline/sources/spec_drift_specs.py": 747,
     "dashboard/page/index.html": 1499,
@@ -14,7 +13,6 @@
     "tooling/agents/agent-cases.py": 630,
     "tooling/breaks/break.py": 726,
     "tooling/close/evidence.py": 657,
-    "tooling/counts/replay-history.py": 412,
     "tooling/test_token_usage.py": 844,
     "tooling/token-usage.py": 934
   },
