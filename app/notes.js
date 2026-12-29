@@ -1,6 +1,7 @@
 // A note is what was written on a word: its id, the Dutch word it was written on, the text and the
 // moment of its last change. A deleted note is a marker with the same id, word and moment and no
-// text; nothing else is a note. The module reads no clock, no page and no storage.
+// text; nothing else is a note. It also merges two lists of notes, by id. The module reads no clock, no
+// page and no storage.
 
 const isText = (value) => typeof value === "string" && value !== "";
 
@@ -21,4 +22,26 @@ export function isNotes(value) {
   if (!Array.isArray(value) || !value.every(isNote)) return false;
   const ids = value.map((note) => note.id);
   return new Set(ids).size === ids.length;
+}
+
+// Whether note a wins over note b, two of one id: the later moment; with the same moment, the marker
+// over a text, then the lesser text by <, then the lesser word. Moments are texts of one length, so
+// the later is the greater text. Two notes equal in all of these are the same note.
+function beats(a, b) {
+  if (a.at !== b.at) return a.at > b.at;
+  if (a.deleted !== b.deleted) return a.deleted === true;
+  if (a.text !== b.text) return a.text < b.text;
+  return a.word < b.word;
+}
+
+// The notes of the two lists together (the spec's "The merge"). A note only one list holds is kept as
+// it is; of one both hold, the one that beats the other, whole: a text, or the marker. The result is
+// sorted by id, and neither list handed in is changed.
+export function mergeNotes(mine, theirs) {
+  const byId = new Map(mine.map((note) => [note.id, note]));
+  for (const note of theirs) {
+    const ours = byId.get(note.id);
+    if (ours === undefined || beats(note, ours)) byId.set(note.id, note);
+  }
+  return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

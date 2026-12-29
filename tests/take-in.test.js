@@ -101,6 +101,7 @@ test("C10.11: takeIn merges the words in, saves once, and changes nothing else o
       words: merged,
       pairs: { "huis|house": { box: 2, due: DAY, misses: 1, started: "2027-01-08" } },
       settings: { newPerDay: 8, front: "Dutch" },
+      notes: [],
     },
     "save was not called with the merged progress",
   );
