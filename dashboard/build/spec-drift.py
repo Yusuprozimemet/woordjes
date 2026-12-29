@@ -82,6 +82,7 @@ from spec_drift_data import *  # noqa: F403
 from spec_drift_metrics import *  # noqa: F403
 from spec_drift_never_found import *  # noqa: F403
 from spec_drift_page import *  # noqa: F403
+from spec_drift_tests import *  # noqa: F403
 from spec_drift_plan import plan_graph
 from spec_drift_views import (actogram, budget, criterion_states, gel, gene, learning, merge_graph, needs_attention, proofreading, protein,
                                one_day, one_day_line, pr_times, reading, reflex, rewrites, rewrites_line, rings, where_ring, cell, CELL_AGENTS,
@@ -121,7 +122,7 @@ CAVEATS = [
 SOURCES = ("spec-drift.py", "pipeline/sources/spec_drift_common.py", "pipeline/sources/spec_drift_git.py",
            "pipeline/sources/spec_drift_specs.py", "pipeline/sources/spec_drift_handoffs.py",
            "pipeline/sources/spec_drift_data.py", "pipeline/counts/spec_drift_metrics.py",
-           "pipeline/build/spec_drift_page.py", "pipeline/sources/spec_drift_plan.py",
+           "pipeline/build/spec_drift_page.py", "pipeline/build/spec_drift_tests.py", "pipeline/sources/spec_drift_plan.py",
            "pipeline/counts/spec_drift_never_found.py", "pipeline/counts/spec_drift_score.py", "pipeline/sources/spec_drift_files.py",
            "pipeline/counts/spec_drift_views.py",
            "pipeline/counts/spec_drift_view_actogram.py",
@@ -274,8 +275,8 @@ def main():
         attach_abilities(index, stories["stories"])
         criterion_states(index, days, replay)
         planned = plan_graph(head, blobs, rows)
-        tests = test_inventory(run("git", "ls-tree", "-r", "--name-only", head).split("\n"),
-                               lambda path: blobs.read(head, path))
+        listing = run("git", "ls-tree", "-r", "--name-only", head).split("\n"), lambda path: blobs.read(head, path)
+        tests, _ = test_inventory(*listing), attach_titled_tests(index, *listing)
         now = dict(generated=datetime.datetime.now().astimezone().isoformat(timespec="minutes"),
                    head=snaps[-1]["sha"], last_pr=snaps[-1]["pr"],
                    current_day=next((d["day"] for d in days if d["status"] == "active"), None),

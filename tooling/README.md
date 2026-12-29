@@ -70,6 +70,7 @@ The tests of the commands in a folder are in the folder of `tooling/tests/` by t
 | File | What it does |
 |---|---|
 | `replay-history.py` | Whether each in-force criterion still holds at each merge on main: its breaks re-run on that merge's code. |
+| `pins.py` | What `replay-history.py` leaves to the close: a break pinned to a commit whose line or named test later code lost. |
 | `pr-times.py` | Time each merged pull request end to end, from the main sessions' transcripts and its CI runs, into docs/dashboard/pr-times.json. |
 | `infra-summary.py` | Summarises one run of the infrastructure workflow for the dashboard: the criteria that ran and failed, the steps, and an hour's cost. |
 
