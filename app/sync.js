@@ -9,6 +9,7 @@
 
 import { ADDRESS, KEY } from "./supabase.js";
 import { readProgress } from "./progress.js";
+import { mergeNotes } from "./notes.js";
 
 // Whether entry a of a word wins over entry b: the later answer; with the same moment, the lower
 // box, then more misses, then the earlier due day, then the earlier start. Moments and days are
@@ -23,8 +24,9 @@ function wins(a, b) {
 }
 
 // The progress of the two together. Each word either has; of one both have, the entry that wins,
-// as it is, with nothing added up. The pairs, the settings and every other field are mine's. Neither
-// progress handed in is changed.
+// as it is, with nothing added up. The notes are `mergeNotes` of the two, a side without notes
+// counting as none. The pairs, the settings and every other field are mine's. Neither progress
+// handed in is changed.
 export function mergeProgress(mine, theirs) {
   const dutch = new Set([...Object.keys(mine.words), ...Object.keys(theirs.words)]);
   const words = Object.fromEntries(
@@ -36,7 +38,8 @@ export function mergeProgress(mine, theirs) {
       return [word, wins(other, ours) ? other : ours];
     }),
   );
-  return { ...mine, version: 3, words };
+  const notes = mergeNotes(mine.notes ?? [], theirs.notes ?? []);
+  return { ...mine, version: 3, words, notes };
 }
 
 // The words of a copy taken into the device's progress (the spec's C10.11). It is saved once, and only

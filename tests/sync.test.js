@@ -1,7 +1,7 @@
-// What app/sync.js's mergeProgress does (the spec's "The merge": C09.12 to C09.16). The module is
-// loaded inside each test, so that on a tree without it each test fails by an assertion and not by
-// an import error that prints an absolute path. Every expected entry is written out as text here,
-// never computed with the code under test.
+// What app/sync.js's mergeProgress does (the spec's "The merge": C09.12 to C09.16, and C12.11 for the
+// notes). The module is loaded inside each test, so that on a tree without it each test fails by an
+// assertion and not by an import error that prints an absolute path. Every expected entry is written
+// out as text here, never computed with the code under test.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
@@ -236,7 +236,7 @@ test("C09.14: the merge of any two or three of a list of progresses does not dep
   }
 });
 
-test("C09.15: the settings and pairs are mine's, the version is 3, and neither progress handed in is changed", async () => {
+test("C12.11: the notes are mergeNotes of the two, the settings and pairs are mine's, the version is 3, and neither progress handed in is changed", async () => {
   const { mergeProgress } = await load();
   const rawMine = progress(
     {
@@ -252,6 +252,7 @@ test("C09.15: the settings and pairs are mine's, the version is 3, and neither p
       version: 1,
       pairs: { "de|huis": { box: 2, due: "2027-03-12" } },
       settings: { newPerDay: 5, front: "Dutch" },
+      notes: [{ id: "n1", word: "huis", text: "mijn", at: "2027-03-10T10:00:00.000Z" }],
     },
   );
   const rawTheirs = progress(
@@ -263,21 +264,59 @@ test("C09.15: the settings and pairs are mine's, the version is 3, and neither p
         started: "2027-03-10",
         at: "2027-03-10T09:00:00.000Z",
       },
+      huis: {
+        box: 3,
+        due: "2027-03-12",
+        misses: 0,
+        started: "2027-03-01",
+        at: "2027-03-10T11:00:00.000Z",
+      },
     },
     {
       pairs: { "het|boek": { box: 1, due: "2027-03-11" } },
       settings: { newPerDay: 12, front: "English" },
+      notes: [
+        { id: "n2", word: "kat", text: "van hen", at: "2027-03-09T10:00:00.000Z" },
+        { id: "n1", word: "huis", text: "ouder", at: "2027-03-09T10:00:00.000Z" },
+      ],
     },
   );
   const cloneMine = structuredClone(rawMine);
   const cloneTheirs = structuredClone(rawTheirs);
   const mine = deepFreeze(rawMine);
   const theirs = deepFreeze(rawTheirs);
+  const notesOfBoth = [
+    { id: "n1", word: "huis", text: "mijn", at: "2027-03-10T10:00:00.000Z" },
+    { id: "n2", word: "kat", text: "van hen", at: "2027-03-09T10:00:00.000Z" },
+  ];
 
   let merged;
   assert.doesNotThrow(() => {
     merged = mergeProgress(mine, theirs);
   }, "mergeProgress changes neither frozen progress handed in");
+  assert.deepEqual(merged.notes, notesOfBoth, "the notes are not those of both, merged");
+  assert.deepEqual(
+    merged.words.huis,
+    {
+      box: 3,
+      due: "2027-03-12",
+      misses: 0,
+      started: "2027-03-01",
+      at: "2027-03-10T11:00:00.000Z",
+    },
+    "huis is not theirs' later entry",
+  );
+  assert.deepEqual(
+    merged.words.boom,
+    {
+      box: 1,
+      due: "2027-03-11",
+      misses: 0,
+      started: "2027-03-10",
+      at: "2027-03-10T09:00:00.000Z",
+    },
+    "boom is not kept",
+  );
   assert.deepEqual(merged.settings, { newPerDay: 5, front: "Dutch" }, "the settings are mine's");
   assert.deepEqual(
     merged.pairs,
@@ -293,6 +332,24 @@ test("C09.15: the settings and pairs are mine's, the version is 3, and neither p
     swapped.settings,
     { newPerDay: 12, front: "English" },
     "the settings follow the first argument",
+  );
+  assert.deepEqual(
+    swapped.notes,
+    notesOfBoth,
+    "the notes do not follow the merge in the other order",
+  );
+  assert.deepEqual(
+    mergeProgress(progress({}), theirs).notes,
+    [
+      { id: "n1", word: "huis", text: "ouder", at: "2027-03-09T10:00:00.000Z" },
+      { id: "n2", word: "kat", text: "van hen", at: "2027-03-09T10:00:00.000Z" },
+    ],
+    "a first side without notes does not count as none",
+  );
+  assert.deepEqual(
+    mergeProgress(mine, progress({})).notes,
+    [{ id: "n1", word: "huis", text: "mijn", at: "2027-03-10T10:00:00.000Z" }],
+    "a second side without notes does not count as none",
   );
 });
 
