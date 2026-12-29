@@ -270,3 +270,79 @@ test("C11.5: each text stands at least 4.5 to 1 on its ground, by WCAG 2", () =>
   }
   assert.ok(failures.length === 0, failures.join("; "));
 });
+
+test("C11.8: every colour of the style is one of the two tables', in six hex digits", () => {
+  const allowed = [
+    "#000000",
+    "#ffffff",
+    "#a3a3a3",
+    "#2b2b2b",
+    "#6b6b6b",
+    "#7db4ff",
+    "#1a1a1a",
+    "#ff9d9d",
+    "#0c1a33",
+    "#6ea3ff",
+    "#0a2214",
+    "#4fcf80",
+    "#2b1507",
+    "#ff9a57",
+    "#210f33",
+    "#c792ff",
+    "#171b21",
+    "#94a3b8",
+    "#2d0f1f",
+    "#ff7ab8",
+    "#261e05",
+    "#e6c04a",
+  ];
+  const failures = [];
+  for (const [colour] of style.matchAll(/#[0-9a-fA-F]+\b/g)) {
+    if (colour.length !== 7) failures.push(`${colour} is not six hex digits`);
+    if (!allowed.includes(colour.toLowerCase())) failures.push(`${colour} is in no table`);
+  }
+  assert.ok(failures.length === 0, failures.join("; "));
+  assert.doesNotMatch(
+    style,
+    /var\(|rgba?\(|hsla?\(|gradient\(/i,
+    "the style has a var(, rgb(, hsl( or gradient",
+  );
+  const colourProperties = [
+    "color",
+    "background",
+    "background-color",
+    "border",
+    "border-color",
+    "border-top",
+    "border-bottom",
+    "box-shadow",
+    "outline",
+  ];
+  const named = [];
+  for (const rule of rules()) {
+    for (const [property, value] of rule.decls) {
+      if (!colourProperties.includes(property)) continue;
+      if (
+        /\b(white|black|red|blue|green|orange|grey|gray|transparent|currentcolor)\b/i.test(value)
+      ) {
+        for (const selector of rule.selectors) named.push(`${selector} names a colour: ${value}`);
+      }
+    }
+  }
+  assert.ok(named.length === 0, named.join("; "));
+});
+
+test("C11.9: the phone's bar and the opening screen are black", () => {
+  const metas = html.match(/<meta\s+name="theme-color"[^>]*>/g) ?? [];
+  assert.equal(metas.length, 1, "index.html has not one theme-color meta");
+  assert.match(metas[0], /content="#000000"/, "the theme-color meta is not #000000");
+  const manifest = JSON.parse(
+    readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"),
+  );
+  assert.equal(manifest.theme_color, "#000000", "the manifest's theme_color is not #000000");
+  assert.equal(
+    manifest.background_color,
+    "#000000",
+    "the manifest's background_color is not #000000",
+  );
+});
