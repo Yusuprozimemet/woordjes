@@ -216,10 +216,34 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   still (D10.33, D10.58): a split CI's seen-red check does not know, and a Red today an earlier track
   made stale.
 
+### Day 11: the look of yusup.dev (Phase 5)
+
+- Merged: the spec change (#151) and tracks A to C (#155, #161, #165), and two area PRs that unblocked
+  them: #153 (the frozen-files check stopped on a comment's apostrophe) and #163 (the app's page may hold
+  500 lines); this close is the seventh PR, against the spec's five. All 11 criteria ticked: 9 `new`, each
+  seen red on `main`'s code before its track, and two `hold`, each broken on purpose.
+- Breaks on purpose: 31, all recorded by the tracks with `break.py --record` in `specs/breaks/day-11.json`;
+  #155 retired one break of an earlier criterion whose test took a Day 11 ID and #161 seven (`break.py --retire`).
+- **Defects:** 49. auditor 27, track-reviewer 18, Track A 1, Track C 1, close 1, rehearsal 1.
+  Causes: spec 30, process 18, implementation 1. Escapes: 0.
+  Catchable earlier: 4 of 49 (D11.28 found by track-reviewer, catchable by auditor; D11.47 found by Track C, catchable by auditor; D11.48 found by close, catchable by review; D11.49 found by rehearsal, catchable by auditor).
+- The blind relabel of Phase 5 (Day 11), on the 48 lines before CI's rehearsal added D11.49: stage 19 of 48, cause 34 of 48, made 46 of 48
+  agree. The rater could not place 26 of the 27 audit lines in time (the blind file strips `at:`), and put 13
+  brief and test faults under `implementation` where the Day put `process`, as at Days 7 to 10; every tag
+  kept, with reasons in the closing PR's body.
+- Token figures: none. The `dashboard-data` branch holds no row for Day 11, and `publish-counts.py` found
+  no session of this project on the closing machine.
+- By hand: not yet seen. Verify's three steps on the phone are the rest of Phase 5's "Done when" (H11.5).
+- CI's rehearsal of the replay failed on the close's first push: a comment on a Verify line is the output the
+  replay wants (D11.49).
+- What Day 11 showed: a Day of style alone still drew 27 spec faults before any code, and the spec's count of
+  the page's lines was wrong twice (D11.28, D11.47): a count the spec-auditor did not rebuild, and the
+  limit it hit was raised in an area PR (#163) rather than the style cut.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief; Day 11: 18 of 49, 9 of them on a brief |
 
 ## Retrospective
