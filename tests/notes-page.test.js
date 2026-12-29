@@ -1,7 +1,7 @@
 // The page with the box (the spec's Day 12, "The notes, exactly": C12.27 to C12.29). The page is run
 // as tests/notes-exchange.test.js runs it: the faked storage, fetch and clock of tests/fake-page.js and
-// the faked table of tests/fake-table.js. Every expected note is written out here, never computed with
-// the code under test, and every wait is a bounded until.
+// the faked table of tests/fake-table.js. Every expected note is written out here, but the row's, which
+// must equal the storage's, and every wait is a bounded until.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeProgress } from "../app/progress.js";
@@ -155,6 +155,13 @@ test("C12.27: a note is typed, added, changed and deleted on a turned card, and 
     "the deleted note is not a marker with its id, word and time",
   );
   assert.equal(page.scrolls(), afterTurn, "a press of the box scrolled");
+
+  click(app, { to: "changeNote", note: first.id });
+  type(app, "weg", first.id);
+  click(app, { to: "cancelNote" });
+  assert.equal(notesIn(map)[0].text, "waarom het?", "Cancel changed the note");
+  assert.ok(!app.innerHTML.includes('aria-label="This note"'), "Cancel left the note open");
+  assert.equal(page.scrolls(), afterTurn, "a press of the box scrolled");
 });
 
 test("C12.28: signed in without a connection, a note is kept and sent at the next opening; a change and a deletion are written at the press", async (t) => {
@@ -243,6 +250,7 @@ test("C12.29: a note on a word out of the word list is kept through a session, a
   pressOn(first.app)("turn");
   type(first.app, "nog iets");
   click(first.app, { to: "addNote" });
+  type(first.app, "bij het antwoord");
   pressOn(first.app)("knew");
   pressOn(first.app)("stop");
   assert.deepEqual(
@@ -265,5 +273,16 @@ test("C12.29: a note on a word out of the word list is kept through a session, a
   assert.ok(
     second.app.innerHTML.includes('<p class="my-note">de kat, niet het</p>'),
     "no card shows a note",
+  );
+  const kept = notesIn(first.map);
+  assert.equal(kept.length, 3, "the session did not keep three notes");
+  assert.ok(
+    kept.some((n) => n.text === "nog iets"),
+    "the note added on another card is not saved",
+  );
+  const answered = kept.find((n) => n.text === "bij het antwoord");
+  assert.ok(
+    answered?.id.startsWith("2027-03-01T10:00:00.000Z-"),
+    "the note typed before the answer does not have the press's id",
   );
 });
