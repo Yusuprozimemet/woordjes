@@ -186,6 +186,37 @@ class Classify(unittest.TestCase):
         early = rh.sample(5, sha, "Merge pull request #9 from me/x", "day", items[1:], {}, {"01": 6})
         self.assertEqual(early[0]["state"], "not yet in force")  # the day closes at 6, after this merge
 
+    def renamed_test(self):
+        """A break pinned where its named test still had its title, and the merge that gave the title away: the
+        pattern now finds only another test, which passes with the break in."""
+        named = lambda title: f'test("{title}", () => {{}});\ntest("C01.15: the usage", () => {{}});\n'  # noqa: E731
+        pin = self.commit({"tests/site.test.js": named("C01.15: the copy")})
+        blind = [sys.executable, "-c", "pass", "--test-name-pattern", "C01.15:", "tests/site.test.js"]
+        return dict(BREAK, command=blind, at=pin), self.commit({"tests/site.test.js": named("C10.19: the copy")})
+
+    def test_a_pinned_break_whose_named_test_was_renamed_is_left_to_the_close_s_replay(self):
+        entry, sha = self.renamed_test()
+        states = lambda at, e: [r["state"] for r in rh.sample(  # noqa: E731
+            5, at, "Merge pull request #9 from me/x", "day", [("01", "C01.1", "keep broken", e, [], None, False)], {}, {"01": 1})]
+        self.assertEqual(states(sha, entry), [])
+        # where the title still stands the break is re-checked as any other, and so is one with no pin
+        self.assertEqual(states(entry["at"], entry), ["test weakened"])
+        self.assertEqual(states(sha, {k: v for k, v in entry.items() if k != "at"}), ["test weakened"])
+
+    def test_an_old_test_weakened_row_goes_only_where_the_named_test_was_renamed(self):
+        entry, sha = self.renamed_test()
+        os.makedirs("specs/breaks")
+        with open("specs/breaks/day-01.json", "w", encoding="utf-8") as f:
+            json.dump([entry], f)
+        row = lambda n, merge: dict(n=n, merge=merge[:12], platform=rh.PLATFORM, day="01", criterion="C01.1",  # noqa: E731
+                                    check="keep broken", state="test weakened")
+        with open("h.json", "w", encoding="utf-8") as f:
+            json.dump({"since": sha[:12], "rows": [row(1, entry["at"]), row(2, sha)]}, f)
+        with mock.patch.object(rh, "merges", lambda ref, since: []):
+            self.assertEqual(rh.main(["--out", "h.json", "--specs", "specs"]), 0)
+        with open("h.json", encoding="utf-8") as f:
+            self.assertEqual([r["n"] for r in json.load(f)["rows"]], [1])
+
     def test_a_pinned_freeze_whose_paths_moved_is_left_to_the_close_s_replay(self):
         # pinned (`at`) first, as track-breaks.py reads it: its own commit says more than a later one
         freeze = dict(BREAK, what="frozen", at="abc1234",
