@@ -522,3 +522,4 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   the fixed C12.24 had a broken sentence.
 - **Defect** D12.23 — found: auditor · at: recheck · cause: spec · made: Day 12 · catchable: auditor ·
   the Notes did not say that C09.15's three breaks are pinned, so Track A would have recorded breaks that die in Track B.
+- **The answer to the question in #186** (an agent's, for this test run): Keep the message at tests/cards.test.js:313 and the count 4: this spec's C04.11 line and D12.18 hold, and no spec-change PR is needed. Add one comment above the assertion: the count includes Add note; the old wording stays because Day 4's recorded break reports it. Leave specs/breaks/day-04.json and the Day 4 spec alone. In #185's description, record the reviewer's finding as not taken, with this reason, correct the line counts, push, and let the reviewer read it again.
