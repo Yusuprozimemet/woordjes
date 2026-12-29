@@ -1,7 +1,8 @@
 # Woordjes
 
 A page on a phone that asks a few Dutch words every day and brings each word back just before it
-would be forgotten. No server, no sign-in, no cost; it works without a connection.
+would be forgotten. No server of our own and no cost; it works without a connection, and
+signing in is needed only to have the same progress on two devices.
 
 The app is live at https://woordjes.yusup.dev/. [`plan.md`](plan.md) says what was
 built and why, in four phases (0 to 3) and eight Days, all closed by 28 Dec 2026; the day specs in

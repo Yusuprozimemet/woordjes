@@ -41,8 +41,7 @@ Decided by the maintainer on 26 Dec 2026:
   maintainer kept elsewhere, and replaced whole). It changes only in a pull request that the
   maintainer reads and merges, and a session may propose its rows there when the maintainer asks for
   it. Words are never added or edited in the app.
-- **Progress is the same on the phone and the computer** (decided 28 Dec 2026, Phase 4; until Day 10
-  is built, it is kept on the phone only). Each device keeps its own full copy and works from it. A
+- **Progress is the same on the phone and the computer** (decided 28 Dec 2026, Phase 4). Each device keeps its own full copy and works from it. A
   copy at Supabase, on its free plan and behind a login, carries the answers from one to the other. A
   downloaded copy can still be committed to the repository (Phase 3).
 - **Words are learned by their links** (decided later the same day, see "Course corrections"): word
@@ -108,9 +107,11 @@ PR:
 - **A merge keeps every note from both devices, in either order** (decided 29 Dec 2026, Phase 6). A
   note can be changed; when both devices hold the same note, the newest change wins. A deleted note
   leaves a marker without its text, so the other device does not bring it back. Proposed with this:
-  each note gets an identifier when it is written, deleting counts as a change, and when two changes
-  have the same moment a deletion wins, and otherwise a fixed order of the texts, so both devices
-  choose the same one.
+  each note gets an identifier when it is written, one no other note has on either device; deleting
+  counts as a change; "newest" is by the clock of the device that made the change, so the older of two
+  changes to one note is lost, and a change made after a deletion brings the note back; when two
+  changes have the same moment a deletion wins, and otherwise a fixed order of the texts, so both
+  devices choose the same one.
 - **The notes are in the downloaded progress file, and public once it is committed** (decided
   29 Dec 2026, Phase 6). Git's history keeps a committed note after it is deleted in the app.
 - **One account, made by hand.** The maintainer makes it in Supabase, with an e-mail address and a
@@ -168,7 +169,7 @@ words/
   words.csv           the maintainer's word list, the original from Phase 6 on
   groups.csv          which words are learned together, in order
   links.csv           opposites, same roots, similar words and pairs easily confused
-  used-notes.json     the notes the word list has already used, by identifier (Phase 6)
+  used-notes.json     the notes the word list has already used: identifier and moment of change (Phase 6)
 progress/
   progress.json       the downloaded progress the maintainer commits (Phase 3), with the notes (Phase 6)
 fonts/                the page's font and its licence (Phase 5)
@@ -319,14 +320,15 @@ on both devices, and in time makes the word list better.
   notes are shown. They are saved in a new version of the saved format, merged by a rule of their own,
   sent with the copy at Supabase and written in the downloaded file. Progress, copies and downloaded
   files from before Day 12 are still read, as progress without notes. Notes work without a connection,
-  as the session does. A note on a word that leaves the word list is kept, as the word's progress is.
+  as the session does. Proposed with this: a note on a word that leaves the word list is kept, as the word's progress is.
 - Day 13: from notes to the word list. The maintainer downloads the progress with the button on Today
   and commits it as `progress/progress.json`; no script logs in to Supabase. A command lists the notes
   not yet used, and `words/used-notes.json` remembers the used ones. When the maintainer asks, a
   session drafts one pull request from that list: `Notes` cells and new rows in `words/words.csv`, and
   new lines in `words/links.csv`. The maintainer reads it and merges it. Nothing is scheduled, and
   nothing merges by itself. Proposed with this: the same pull request marks its notes as used, the ones
-  the maintainer turned down included, and a note changed after that is listed again.
+  the maintainer turned down included; a used note is remembered with the moment of its last change, so
+  a note changed after that is listed again; and the names of the command and of that file.
 - Day 13 does not start until the maintainer has used the notes for a while and says so. What they
   wrote by then may change its outline, in a plan change.
 - **Done when:** `npm test` passes in CI, with tests of the merge of notes in both orders, of a deleted
