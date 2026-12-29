@@ -366,6 +366,15 @@ By hand (the maintainer), after the close, at `https://woordjes.yusup.dev/`:
   and in dark mode; the letters the same without a connection; the login form). They are the rest of Phase 5's "Done
   when" (H11.5).
 - **Hand-off** H11.5 → the maintainer: the three steps by hand of Verify, on the phone, after this close.
+- **Checked by hand by the maintainer on 2026-12-29:** the new look is good. H11.5 stays open: the letters
+  without a connection (step 2) are not confirmed, and steps 1 and 3 were not reported in their detail (each screen
+  in light and in dark mode; the login form signed out and signed in).
+- **A gap these Notes did not name,** found by the reviewer of #155: the `app/` group of
+  `dashboard/page/file-stations.json` left out `fonts/`, so the dashboard drew the font as a tool, not as the app's code.
+- **After the close (`tooling/after-day-11`):** that gap and H11.4 are fixed, each with a test, and so is H11.6:
+  `.gitattributes` keeps the files the style check reads LF on every new checkout. H11.2 stays open: C11.1 says that no
+  file of `app/` differs from Day 10's close, and CI replays its break when a pull request touches the edited file,
+  so even a comment changed in `app/views.js` fails "A track's breaks replay".
 - **Hand-off** H11.6 → the maintainer: `npm run style` fails in a CRLF checkout (`core.autocrlf`) on files no track touched
   (#161, #165); CI checks out LF and passes.
 - **Defect** D11.28 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 11 · catchable: auditor ·

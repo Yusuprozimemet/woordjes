@@ -86,7 +86,7 @@ def upgrade(row):
         return dict(row, state=NEVER_BROKEN)
     return row
 # What every check's key reads beside its own files: a change to anything not here measures nothing again. What the tests and style check read.
-READS = ["tests", "app", "words", "scripts", "icons", "index.html", "sw.js", "manifest.webmanifest", "package.json", "package-lock.json", "eslint.config.js",
+READS = ["tests", "app", "words", "scripts", "icons", "fonts", "index.html", "sw.js", "manifest.webmanifest", "package.json", "package-lock.json", "eslint.config.js",
          "tooling/gates/pr-names.py", ".prettierrc.json", ".prettierignore", ".node-version", ".github/workflows", "dashboard", ".gitignore"]
 # The variable a criterion names when its check runs on an installed program and has no replay.
 LIVE = re.compile(r"\b\w*LIVE_CLI\b")

@@ -1,3 +1,8 @@
 # A shell script with a CRLF line ending breaks under bash, in CI and in containers alike.
 # Keep shell scripts LF on every checkout, Windows included.
 *.sh text eol=lf
+# The style check wants LF, so these stay LF on every checkout, Windows included.
+*.js text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.webmanifest text eol=lf

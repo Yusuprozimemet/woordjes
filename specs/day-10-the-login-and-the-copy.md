@@ -633,6 +633,13 @@ By hand (the maintainer), after the close. The rest of Phase 4's "Done when" is 
   whose `removeItem` throws keeps the login at `Sign out`, a known limit said in the code (#144).
 - **Hand-off** H10.3 → the maintainer: Verify's six steps by hand, on the phone and the computer at
   `https://woordjes.yusup.dev/`, and in Supabase. Phase 4 is done when they are.
+- **Checked by hand by the maintainer on 2026-12-29:** the login works, and the progress syncs between their
+  devices. Not confirmed, so H10.3 stays open: answers given offline (step 2), the same word answered on both
+  devices (step 3), the table without a login (step 4), new sign-ups off (step 5) and a login older than an
+  hour (step 6).
+- **After the close (`tooling/after-day-11`):** `tests/login-gaps.test.js` has a test for each case of H10.2, and
+  each was broken on purpose. None showed a fault in `app/`. The storage that cannot remove the login is
+  still a known limit: its test says what the page does, not that it is right.
 - **Local checks.** On every track, `pre-push.py --skip-tests` failed "Every service is wired into compose
   and Prometheus" (H08.3, the kit's; on #144 it passed once PyYAML was installed) and the style check on a
   CRLF checkout; each passed in CI.
