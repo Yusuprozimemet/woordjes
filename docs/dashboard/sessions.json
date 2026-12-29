@@ -481,5 +481,6 @@
 {"date":"2026-12-29","day":null,"agent":"track-reviewer","from":"2026-12-29T20:09:02+01:00","to":"2026-12-29T20:09:02+01:00","replies":0},
 {"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T20:20:30+01:00","to":"2026-12-29T20:31:51+01:00","replies":21,"ran":{"checks":4,"other":146},"runs":[]},
 {"date":"2026-12-29","day":null,"agent":"track-reviewer","from":"2026-12-29T20:20:30+01:00","to":"2026-12-29T20:26:58+01:00","replies":5,"ran":{"other":43},"runs":[]},
-{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T20:32:22+01:00","to":"2026-12-29T20:32:40+01:00","replies":1}
+{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T20:32:22+01:00","to":"2026-12-29T20:33:45+01:00","replies":8,"ran":{"other":26},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"plan-auditor","from":"2026-12-29T20:32:22+01:00","to":"2026-12-29T20:33:19+01:00","replies":5,"ran":{"other":22},"runs":[]}
 ]
