@@ -262,8 +262,10 @@ What each step is for, and the traps in each, are in
   CI's "Frozen files stay unedited" refuses an edit to one, timing included: a new or longer
   wait, poll bound or timeout (`specs/README.md`). Needing that edit is the signal the spec's
   premise is wrong.
-- The rows of `words/words.csv`, the maintainer's word list: the maintainer replaces the file in a
-  pull request (`plan.md`). When a check refuses a row, report the row's number; do not edit it.
+- The rows of `words/words.csv`, the maintainer's word list, outside a pull request the maintainer
+  asked for to change them (`plan.md`, Phase 6): there a session may propose rows, and the maintainer
+  reads and merges them. Anywhere else, when a check refuses a row, report the row's number; do not
+  edit it.
 - A criterion cannot be met as written. Record the departure; do not deviate silently.
 
 ## Where things live
@@ -274,7 +276,7 @@ What each step is for, and the traps in each, are in
   ([Where the counts live](docs/procedure.md#where-the-counts-live)).
 - **Plan links:** `specs/plan/promises.json` holds what `plan.md` commits to, and
   `python tooling/gates/plan-links.py` checks it and each criterion's `Plan:` line against the plan's
-  words (`specs/README.md`, "Rules"). It holds 70 commitments; a criterion that serves none of them
+  words (`specs/README.md`, "Rules"). It holds 85 commitments; a criterion that serves none of them
   says `Plan: none — <why>`.
 - **Refusals:** the guards log every refusal to `.claude/state/refusals.jsonl`, counted on the
   dashboard. Many of one kind mean a rule is read past or in the way: say so in the day's Notes.

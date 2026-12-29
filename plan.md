@@ -36,9 +36,11 @@ word file is replaced, and what is left when the phone's browser clears its data
 Decided by the maintainer on 26 Dec 2026:
 
 - **Dutch words only.** One list, no other subject.
-- **The words come from one file in the repository,** `words/words.csv`, exported from the
-  maintainer's word list. To add words the file is replaced in a pull request. Words are never
-  added or edited in the app.
+- **The words come from one file in the repository,** `words/words.csv`. That file is the
+  word list itself (decided 29 Dec 2026, Phase 6; until then it was exported from a list the
+  maintainer kept elsewhere, and replaced whole). It changes only in a pull request that the
+  maintainer reads and merges, and a session may propose its rows there when the maintainer asks for
+  it. Words are never added or edited in the app.
 - **Progress is the same on the phone and the computer** (decided 28 Dec 2026, Phase 4; until Day 10
   is built, it is kept on the phone only). Each device keeps its own full copy and works from it. A
   copy at Supabase, on its free plan and behind a login, carries the answers from one to the other. A
@@ -48,7 +50,8 @@ Decided by the maintainer on 26 Dec 2026:
   "did not", stays the daily practice.
 - **GitHub Pages, no server of our own.** The maps are fixed data that the phone draws itself. A
   server was to be weighed again if progress had to be the same on two devices, and on 28 Dec 2026
-  it had to be: Supabase holds the progress and nothing else (Phase 4). It is weighed again only if
+  it had to be: Supabase holds the progress and nothing else (Phase 4), and from Day 12 the
+  maintainer's notes are part of the progress (Phase 6). It is weighed again only if
   words must be added in the app, or the list must be private.
 
 Proposed with the plan and accepted with it the same day; each can be overturned in a plan-change
@@ -98,6 +101,18 @@ PR:
   not sent.
 - **An answer from before Day 9 gets its day back from its box:** the due day less the box's interval,
   counted as the start of that day in UTC.
+- **The maintainer's own notes on a word are part of the saved progress** (decided 29 Dec 2026,
+  Phase 6). They are a list beside the word entries, never inside one, since a merge takes the
+  winner's whole entry. They travel in the `copy` column of the table that is there: no new table, no
+  function and no key.
+- **A merge keeps every note from both devices, in either order** (decided 29 Dec 2026, Phase 6). A
+  note can be changed; when both devices hold the same note, the newest change wins. A deleted note
+  leaves a marker without its text, so the other device does not bring it back. Proposed with this:
+  each note gets an identifier when it is written, deleting counts as a change, and when two changes
+  have the same moment a deletion wins, and otherwise a fixed order of the texts, so both devices
+  choose the same one.
+- **The notes are in the downloaded progress file, and public once it is committed** (decided
+  29 Dec 2026, Phase 6). Git's history keeps a committed note after it is deleted in the app.
 - **One account, made by hand.** The maintainer makes it in Supabase, with an e-mail address and a
   password, and new sign-ups are switched off. No link by e-mail: it may open in the browser and not
   in the page on the home screen, which may keep its data apart.
@@ -126,7 +141,8 @@ PR:
   `node --test --test-name-pattern {test}`. No browser in CI.
 - **Progress is one JSON value in the browser's `localStorage`,** with a version number in it.
 - **A public repository, published by GitHub Pages.** The word list and its notes are public
-  with it, and so is a progress file committed there (Phase 3).
+  with it, and so is a progress file committed there (Phase 3), with the maintainer's own notes in
+  it (Phase 6).
 - **The Days run on the kit's workflow,** by hand or under agentic-workflow-driver, at the
   level the maintainer sets for each run. The app is small enough for one session; it takes the
   workflow so that the dashboard has a real plan, real specs and real pull requests to draw.
@@ -141,15 +157,20 @@ app/
   words.js            reads and checks the word file
   links.js            reads and checks the groups and the links
   check-words.js      the command CI runs on words/words.csv
+  list-notes.js       the command that lists the notes not yet used (Phase 6)
   schedule.js         the rules: the boxes, what is due, a day's session, what a press does
-  progress.js         the saved progress: its format and version, a new word file, the backup file
+  progress.js         the saved progress: its format and version, a new word file, the backup file,
+                      the maintainer's notes (Phase 6)
   sync.js             the merge of two progresses, and what is sent to Supabase and read back (Phase 4)
   views.js            each screen as text, from the state
   main.js             the only file that touches the page, the storage, the clock and the network
 words/
-  words.csv           the maintainer's word list
+  words.csv           the maintainer's word list, the original from Phase 6 on
   groups.csv          which words are learned together, in order
   links.csv           opposites, same roots, similar words and pairs easily confused
+  used-notes.json     the notes the word list has already used, by identifier (Phase 6)
+progress/
+  progress.json       the downloaded progress the maintainer commits (Phase 3), with the notes (Phase 6)
 fonts/                the page's font and its licence (Phase 5)
 supabase/             the SQL that makes the table and its rules, run by the maintainer (Phase 4)
 tests/                Node tests, one file for each file of app/
@@ -290,6 +311,30 @@ stopped.
   every screen is black and can be read, in light and in dark mode, and the letters are the same
   without a connection.
 
+### Phase 6 — My notes on a word
+**Goal:** what the maintainer wonders about on a card is written down there, comes back with the word
+on both devices, and in time makes the word list better.
+- Day 12: my notes on a word. The back of a card has a "My notes" box under the word list's `Notes`,
+  where the maintainer writes, changes and deletes notes on that word. When the word comes back, its
+  notes are shown. They are saved in a new version of the saved format, merged by a rule of their own,
+  sent with the copy at Supabase and written in the downloaded file. Progress, copies and downloaded
+  files from before Day 12 are still read, as progress without notes. Notes work without a connection,
+  as the session does. A note on a word that leaves the word list is kept, as the word's progress is.
+- Day 13: from notes to the word list. The maintainer downloads the progress with the button on Today
+  and commits it as `progress/progress.json`; no script logs in to Supabase. A command lists the notes
+  not yet used, and `words/used-notes.json` remembers the used ones. When the maintainer asks, a
+  session drafts one pull request from that list: `Notes` cells and new rows in `words/words.csv`, and
+  new lines in `words/links.csv`. The maintainer reads it and merges it. Nothing is scheduled, and
+  nothing merges by itself. Proposed with this: the same pull request marks its notes as used, the ones
+  the maintainer turned down included, and a note changed after that is listed again.
+- Day 13 does not start until the maintainer has used the notes for a while and says so. What they
+  wrote by then may change its outline, in a plan change.
+- **Done when:** `npm test` passes in CI, with tests of the merge of notes in both orders, of a deleted
+  note that stays deleted, of progress saved before Day 12, and of the command on a progress file
+  written in the test; by hand, a note written on the phone without a connection is on the computer
+  once both have been online, and a note deleted on one is gone from the other; and one pull request
+  drafted from real notes has been read and merged, after which the command no longer lists them.
+
 ## Stopping points
 
 Both were lifted for one test run of the driver, which built Days 1 to 7 and is over ("Course
@@ -330,10 +375,12 @@ was left unchecked belongs to the week of use.
 
 - **No typed answers.** The user judges each card with two buttons.
 - **No other subject than Dutch words.**
-- **No server of our own, and no accounts for others.** Supabase holds one account's progress; the
-  words, the maps and the rules stay in the static page.
-- **No LLM.**
-- **No adding or editing words in the app.** The word file is the only place words are written.
+- **No server of our own, and no accounts for others.** Supabase holds one account's progress,
+  the notes in it included, in one table; the words, the maps and the rules stay in the static page.
+- **No LLM.** None in the app, and no key or function for one. A session that drafts a pull request
+  from the notes works in the repository, when the maintainer asks (Phase 6).
+- **No adding or editing words in the app.** The word file is the only place words are written. A note
+  is not a word: it changes the list only through a pull request (Phase 6).
 - **No reminders or notifications.**
 
 ## The dashboard
@@ -376,6 +423,14 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **29 Dec 2026, after Day 11: Phase 6, the maintainer's own notes on a word.** A card makes the
+  maintainer wonder about a word, and the app had no place to write that down. They chose notes inside
+  the saved progress, on both devices, and later a pull request drafted from those notes on their
+  request. They decided against an LLM in the app, accounts for others and a table for the notes. They
+  confirmed that the repository becomes the home of the word list, that the notes are public in the
+  committed progress file, that a deleted note leaves a marker without its text, and that the newest
+  change of a note wins. A second, private file for the notes was weighed and not chosen: it needs
+  another button and another step each time.
 - **28 Dec 2026, before Day 10: Phase 5, the look of yusup.dev.** The maintainer asked for the look of
   their own site and saw a working mock-up of it beside today's page. It ends the look of the mock-ups
   of 27 Dec 2026, the blue sign, the white panels and the orange button, and the choice of the
@@ -459,3 +514,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 4. Phase 3: Day 8.
 5. Phase 4: Days 9-10, with the move to `woordjes.yusup.dev` between them.
 6. Phase 5: Day 11.
+7. Phase 6: Days 12-13.
