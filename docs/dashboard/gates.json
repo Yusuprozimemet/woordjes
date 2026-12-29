@@ -85,5 +85,5 @@
 {"date":"2026-12-29","day":11,"gate":"hooks","runs":1,"replies":2,"context":32521,"output":164,"cost":0.0023},
 {"date":"2026-12-29","day":11,"gate":"seen red","runs":14,"replies":26,"context":1990103,"output":24773,"cost":0.8096},
 {"date":"2026-12-29","day":11,"gate":"track-reviewer","runs":5,"replies":171,"context":8585220,"output":108249,"cost":5.6553},
-{"date":"2026-12-29","day":12,"gate":"auditors","runs":1,"replies":4,"context":149109,"output":1597,"cost":0.5352}
+{"date":"2026-12-29","day":12,"gate":"auditors","runs":2,"replies":73,"context":8897208,"output":100722,"cost":7.551}
 ]
