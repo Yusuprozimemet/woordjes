@@ -1,7 +1,7 @@
-// The look of the maintainer's mockups (specs/changes/mockup-look.md): the blue sign, the orange
-// main action and the bar of tabs at the foot. The page is read as text, so these tests say what
-// the style declares and which class the views write, not how a phone draws them. C08.20 holds the
-// next group, the offer, the blue sign and the orange actions (the spec's Day 08).
+// The look of the maintainer's mockups (specs/changes/mockup-look.md): the sign, the main action
+// in light blue and the bar of tabs at the foot. The page is read as text, so these tests say what
+// the style declares and which class the views write, not how a phone draws them. C11.6 holds the
+// next group, the offer, the sign and the colours (the spec's Day 11).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -40,7 +40,7 @@ function page(screen, front = "English", more = {}) {
 // The text of the page's sign, or "" when the page has none.
 const signOf = (view) => view.match(/<section class="sign">(.*?)<\/section>/)?.[1] ?? "";
 
-test("C08.20: the next group and the offer are on white panels; the words to repeat and a card's word are on a blue sign; Start repeating, Turn and Next word alone are orange", () => {
+test("C11.6: the page is dark, each colour of the first table is where it says, and the sign and the panels have no fill", () => {
   const entry = { box: 1, due: "2027-01-11", misses: 0, started: "2027-01-02" };
   const offer = {
     saved: "2027-01-02",
@@ -67,21 +67,110 @@ test("C08.20: the next group and the offer are on white panels; the words to rep
     "the offer has no panel",
   );
   assert.match(today, /<section class="panel"><p class="next">/, "the next group has no panel");
-  assert.equal(declared(".panel").get("background"), "#fff", ".panel is not white");
   assert.match(signOf(page("today")), /words to repeat.*>Start repeating</, "Today has no sign");
   assert.match(signOf(page("card", "English", { side: "front" })), /house/, "no sign: English");
   assert.match(signOf(page("card", "Dutch", { side: "front" })), /huis/, "no sign: Dutch");
   assert.match(signOf(page("card", "English", { side: "back" })), /huis.*house/, "no sign: back");
-  assert.equal(declared(".sign").get("background"), "#0a4191", ".sign is not blue");
-  assert.equal(declared(".sign").get("color"), "#fff", ".sign has no white text");
-  assert.match(declared(".sign").get("box-shadow") ?? "", /#fff$/, ".sign has no white line");
-  for (const main of [".start", ".turn", "button.next"]) {
-    assert.equal(declared(main).get("background"), "#f59a1b", `${main} is not orange`);
+  const fills = [
+    ["body", "#000000"],
+    [".tabs", "#000000"],
+    ["select", "#000000"],
+    ["input", "#000000"],
+    [".knew", "#ffffff"],
+    ['.front[aria-pressed="true"]', "#ffffff"],
+    [".start", "#7db4ff"],
+    [".turn", "#7db4ff"],
+    ["button.next", "#7db4ff"],
+    ['.tab[aria-current="page"]', "#1a1a1a"],
+  ];
+  for (const [selector, colour] of fills) {
+    assert.equal(
+      declared(selector).get("background"),
+      colour,
+      `${selector}'s fill is not ${colour}`,
+    );
   }
-  const orange = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]
-    .filter(([, , body]) => /background(-color)?:\s*#f59a1b/i.test(body))
-    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()));
-  assert.deepEqual(orange.sort(), [".start", ".turn", "button.next"], "more is orange");
+  assert.equal(declared("html").get("color-scheme"), "dark", "html is not color-scheme: dark");
+  assert.doesNotMatch(style, /prefers-color-scheme/, "a rule depends on prefers-color-scheme");
+  const texts = [
+    ["body", "#ffffff"],
+    ['.tab[aria-current="page"]', "#ffffff"],
+    [".start", "#000000"],
+    [".turn", "#000000"],
+    ["button.next", "#000000"],
+    [".knew", "#000000"],
+    ['.front[aria-pressed="true"]', "#000000"],
+    [".tab", "#a3a3a3"],
+    [".counts", "#a3a3a3"],
+    [".count", "#a3a3a3"],
+    [".not-started", "#a3a3a3"],
+    [".linked .kind", "#a3a3a3"],
+    [".word-row .english", "#a3a3a3"],
+    [".word-row .due", "#a3a3a3"],
+    [".place", "#7db4ff"],
+    [".sign h3", "#7db4ff"],
+    [".word-row .box", "#7db4ff"],
+    [".problem", "#ff9d9d"],
+  ];
+  for (const [selector, colour] of texts) {
+    assert.equal(declared(selector).get("color"), colour, `${selector}'s text is not ${colour}`);
+  }
+  for (const selector of [".start", ".turn", "button.next", '.tab[aria-current="page"]']) {
+    assert.equal(
+      declared(selector).get("border-color"),
+      "#7db4ff",
+      `${selector}'s line is not #7db4ff`,
+    );
+  }
+  assert.equal(
+    declared(".tab").get("border-top"),
+    "4px solid #000000",
+    ".tab's line is not 4px solid #000000",
+  );
+  assert.equal(
+    declared("button").get("border"),
+    "2px solid #6b6b6b",
+    "button's line is not 2px solid #6b6b6b",
+  );
+  for (const selector of ["select", "input"]) {
+    assert.equal(
+      declared(selector).get("border"),
+      "1px solid #6b6b6b",
+      `${selector}'s line is not 1px solid #6b6b6b`,
+    );
+  }
+  assert.match(
+    declared(".tabs").get("box-shadow") ?? "",
+    /#2b2b2b$/,
+    ".tabs's line is not #2b2b2b",
+  );
+  assert.match(
+    declared(".panel").get("border-top") ?? "",
+    /#2b2b2b$/,
+    ".panel's line is not #2b2b2b",
+  );
+  assert.match(
+    declared(".word-row").get("border-bottom") ?? "",
+    /#2b2b2b$/,
+    ".word-row's line is not #2b2b2b",
+  );
+  for (const selector of ["button", ".save-backup", ".sign", ".panel", ".linked li"]) {
+    assert.ok(
+      [undefined, "none", "#000000"].includes(declared(selector).get("background")),
+      `${selector} has a fill`,
+    );
+  }
+  assert.ok(
+    ![...declared(".sign").keys()].some((p) => p.startsWith("border")),
+    ".sign has a border",
+  );
+  assert.ok(!declared(".sign").has("box-shadow"), ".sign has a shadow");
+  // The pseudo-elements (::before, ::after) are skipped: they are filled light blue on purpose.
+  const blue = [...style.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .filter(([, , body]) => /background(-color)?:\s*#7db4ff/i.test(body))
+    .flatMap(([, selectors]) => selectors.split(",").map((s) => s.trim()))
+    .filter((s) => /^(\.|button)/.test(s) && !s.includes("::"));
+  assert.deepEqual(blue.sort(), [".start", ".turn", "button.next"], "more is light blue");
 });
 
 test("S-mockup-look.3: the tabs are a bar at the foot, and the page leaves room for it", () => {
