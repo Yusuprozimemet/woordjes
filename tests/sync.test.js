@@ -1,8 +1,7 @@
 // What app/sync.js's mergeProgress does (the spec's "The merge": C09.12 to C09.16, and C12.11 for the
-// notes). The module is
-// loaded inside each test, so that on a tree without it each test fails by an assertion and not by
-// an import error that prints an absolute path. Every expected entry is written out as text here,
-// never computed with the code under test.
+// notes). The module is loaded inside each test, so that on a tree without it each test fails by an
+// assertion and not by an import error that prints an absolute path. Every expected entry is written
+// out as text here, never computed with the code under test.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
