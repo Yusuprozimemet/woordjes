@@ -45,3 +45,17 @@ export function mergeNotes(mine, theirs) {
   }
   return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
+
+// The three changes to a list of notes, each a new list: one more note; the note of an id with a new
+// text and moment; the note of an id turned into a marker, which keeps its id, word and moment.
+export function withNote(notes, note) {
+  return [...notes, note];
+}
+
+export function withText(notes, id, text, at) {
+  return notes.map((note) => (note.id === id ? { ...note, text, at } : note));
+}
+
+export function withMarker(notes, id, at) {
+  return notes.map((note) => (note.id === id ? { id, word: note.word, at, deleted: true } : note));
+}
