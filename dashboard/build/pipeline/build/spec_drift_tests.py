@@ -6,6 +6,7 @@ import re
 from spec_drift_common import OWN_TESTS
 
 # A Node test file, and a call in it that is a test: its title, in any quotes, on the call's line or the next.
+# tooling/counts/pins.py has the same expression (TITLE); a test holds them equal.
 NODE_FILE = re.compile(r"\.test\.[cm]?js$")
 NODE_TEST = re.compile(r"""^[ \t]*(?:test|it)\(\s*(["'`])((?:\\.|(?!\1).)*)\1""", re.M)
 # The criterion a title starts with: `C10.19: the copy holds every file`.
