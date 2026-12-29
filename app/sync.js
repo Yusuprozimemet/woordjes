@@ -36,7 +36,7 @@ export function mergeProgress(mine, theirs) {
       return [word, wins(other, ours) ? other : ours];
     }),
   );
-  return { ...mine, version: 2, words };
+  return { ...mine, version: 3, words };
 }
 
 // The words of a copy taken into the device's progress (the spec's C10.11). It is saved once, and only
