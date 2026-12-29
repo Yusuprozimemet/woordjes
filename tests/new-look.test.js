@@ -420,11 +420,27 @@ test("C11.10: the large words have their sizes and letter-spacing, the block fol
   }
   assert.doesNotMatch(
     style,
-    /(^|[{;\s])(animation|transition)(-[a-z-]+)?\s*:/,
+    /(^|[{;\s])(-[a-z]+-)?(animation|transition)(-[a-z-]+)?\s*:/,
     "the style has an animation or a transition",
   );
-  assert.doesNotMatch(style, /@keyframes/, "the style has @keyframes");
+  assert.doesNotMatch(style, /@(-[a-z]+-)?keyframes/, "the style has @keyframes");
 });
+
+// The texts of the list items of Today's boxes, for one word not started.
+function todayBoxes() {
+  const word = { dutch: "huis", english: "house", example: "", category: "Noun", topic: "Wonen" };
+  const data = {
+    words: [{ ...word, grammar: "", notes: "" }],
+    groups: [{ name: "Wonen", words: ["huis"] }],
+    links: [],
+  };
+  const settings = { newPerDay: 8, front: "Dutch" };
+  const progress = { version: 1, pairs: {}, words: {}, settings };
+  const state = { screen: "today", topic: "", message: "", progress };
+  const list = pageView(state, data, "2027-01-10").match(/<ul class="boxes">(.*?)<\/ul>/);
+  assert.ok(list, "Today has no ul.boxes");
+  return [...list[1].matchAll(/<li>(.*?)<\/li>/g)].map(([, text]) => text);
+}
 
 test("C11.11: the five boxes are dots on a light-blue line, under the tabs, and Today still says Box 1 to Box 5", () => {
   const item = declared(".boxes li");
@@ -473,19 +489,11 @@ test("C11.11: the five boxes are dots on a light-blue line, under the tabs, and 
     }
   }
   assert.equal(last(".tabs", ["z-index"]), "1", ".tabs has not z-index: 1");
-  const word = { dutch: "huis", english: "house", example: "", category: "Noun", topic: "Wonen" };
-  const data = {
-    words: [{ ...word, grammar: "", notes: "" }],
-    groups: [{ name: "Wonen", words: ["huis"] }],
-    links: [],
-  };
-  const settings = { newPerDay: 8, front: "Dutch" };
-  const progress = { version: 1, pairs: {}, words: {}, settings };
-  const state = { screen: "today", topic: "", message: "", progress };
-  const view = pageView(state, data, "2027-01-10");
-  const list = view.match(/<ul class="boxes">(.*?)<\/ul>/);
-  assert.ok(list, "Today has no ul.boxes");
-  const items = [...list[1].matchAll(/<li>(.*?)<\/li>/g)].map(([, text]) => text);
+  const items = todayBoxes();
   assert.equal(items.length, 5, "Today's ul.boxes does not hold five li");
-  assert.deepEqual(items, ["Box 1: 0", "Box 2: 0", "Box 3: 0", "Box 4: 0", "Box 5: 0"]);
+  assert.deepEqual(
+    items,
+    ["Box 1: 0", "Box 2: 0", "Box 3: 0", "Box 4: 0", "Box 5: 0"],
+    "Today does not say Box 1: 0 to Box 5: 0",
+  );
 });
