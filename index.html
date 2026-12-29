@@ -129,6 +129,7 @@
         width: 100%;
         background: #000000;
         box-shadow: 0 -1px #2b2b2b;
+        z-index: 1;
       }
       .tab {
         flex: 1;
@@ -149,11 +150,6 @@
         padding: 1.5rem 0;
         font-size: 1.125rem;
       }
-      .sign .due {
-        font-weight: 800;
-        font-size: 1.625rem;
-        line-height: 1.25;
-      }
       .sign > :last-child,
       .panel > :last-child {
         margin-bottom: 0;
@@ -167,12 +163,28 @@
       .place + .sign > :only-child {
         margin: auto 0;
       }
+      .sign .due,
       .sign h2,
       .place + .sign > :only-child,
       .word.box > h2 {
-        font-weight: 800;
-        font-size: 2.25rem;
+        font-weight: 700;
+        font-size: 3rem;
         line-height: 1.1;
+        letter-spacing: -0.045em;
+      }
+      .sign .due {
+        font-size: 3.75rem;
+      }
+      .word.box > h2 {
+        font-size: 2.5rem;
+      }
+      .sign .due::after {
+        content: "";
+        display: inline-block;
+        width: 0.42em;
+        height: 0.72em;
+        margin-left: 0.08em;
+        background: #7db4ff;
       }
       .sign h3 {
         margin: 0;
@@ -215,22 +227,41 @@
       .count {
         font-weight: 400;
       }
-      .boxes li {
-        padding: 0.5rem 0.25rem;
-        border: 1px solid #2b2b2b;
-        border-radius: 0.5rem;
-      }
       .panel {
         padding: 1rem 0;
         border-top: 1px solid #2b2b2b;
         font-weight: 700;
       }
       .boxes {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(5, 1fr);
         gap: 0.25rem;
         list-style: none;
         text-align: center;
+      }
+      .boxes li {
+        position: relative;
+        padding-top: 1.375rem;
+      }
+      .boxes::before,
+      .boxes li::before {
+        content: "";
+        position: absolute;
+        background: #7db4ff;
+      }
+      .boxes::before {
+        top: 6px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+      }
+      .boxes li::before {
+        top: 0;
+        left: calc(50% - 7px);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
       }
       section.topic .group,
       .done li,
