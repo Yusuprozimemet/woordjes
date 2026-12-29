@@ -131,6 +131,7 @@ class TestInventoryTest(unittest.TestCase):
         index = [dict(id="C01.1", tests=["CliTest"]), dict(id="C01.12", tests=[]), dict(id="C01.2", tests=[])]
         sd.attach_titled_tests(index, ["tests/words.test.js", "app/words.js", "dashboard/tests/x.test.js"],
                                 lambda path: self.JS if path == "tests/words.test.js" else 'test("C01.2: not the project\'s", () => {});')
+        self.assertEqual(index[2]["tests"], [])  # its only title is in files that are not the project's tests
         self.assertEqual([c["tests"] for c in index],
                          [["C01.1: a word's row", "C01.1: its links", "CliTest"], ["C01.12: a page"], []])
 
