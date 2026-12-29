@@ -123,7 +123,7 @@ test("C10.13: Today says the progress is only on this phone only without a login
   const neither = [
     ["with no word", todayState(blank())],
     ["with an unreadable progress", firstState("not json")],
-    ["with a newer progress", firstState('{"version":3}')],
+    ["with a newer progress", firstState('{"version":4}')],
   ];
   for (const [label, state] of neither) {
     const page = todayView(state, withOffer, DAY);
@@ -169,8 +169,8 @@ test("C10.13: Today says the progress is only on this phone only without a login
     ["with no word and in", todayState(blank())],
     ["with an unreadable progress and out", firstState("not json")],
     ["with an unreadable progress and in", firstState("not json")],
-    ["with a newer progress and out", firstState('{"version":3}')],
-    ["with a newer progress and in", firstState('{"version":3}')],
+    ["with a newer progress and out", firstState('{"version":4}')],
+    ["with a newer progress and in", firstState('{"version":4}')],
   ]) {
     const login = label.endsWith("out") ? OUT : IN;
     const page = todayView(state, { ...data, login }, DAY);
@@ -185,7 +185,7 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   const { firstState, readProgress } = await import("../app/progress.js");
   const withOffer = { ...data, offer: two };
   const CANNOT = { ...firstState("not json"), message: NOT_SAVED };
-  const NEWER = { ...firstState('{"version":3}'), message: NOT_SAVED };
+  const NEWER = { ...firstState('{"version":4}'), message: NOT_SAVED };
 
   const quiet = todayView(firstState("not json"), withOffer, DAY);
   assert.ok(!quiet.includes('class="message"'), "the unreadable Today draws an empty message");
@@ -254,7 +254,7 @@ test("C08.19: Today with either problem shows the sentence, the message and its 
   }
 
   for (const [label, state] of [
-    ["the newer version", firstState('{"version":3}')],
+    ["the newer version", firstState('{"version":4}')],
     ["progress with no problem", todayState(blank())],
     ["Maps with unreadable progress", { screen: "maps", progress: null, problem: CANNOT_READ }],
   ]) {

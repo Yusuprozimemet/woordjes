@@ -2,17 +2,20 @@
 // one key, checked before the page uses it: a text that cannot be read, or one saved by a newer
 // version of the page, gives a problem and no progress, so the page never writes over it by mistake.
 // The module reads no clock and no storage: the caller passes the text in and stores what comes back.
-// The text is version 2: a word read without a moment gets the start of the day it was last
-// answered, and a word that has one keeps it.
+// The text is version 3: a word read without a moment gets the start of the day it was last
+// answered, and a word that has one keeps it. The notes are a list beside the words. A text of
+// version 1 or 2 is read as progress with no notes; notes that are there and are not a list of
+// notes cannot be read.
 
 import { addDays, INTERVALS } from "./schedule.js";
+import { isNotes } from "./notes.js";
 
 const cannotRead = "The saved progress cannot be read.";
 const newer = "This progress was saved by a newer version of the page.";
 const notBackup = "This is not a Woordjes backup.";
 const newerBackup = "This backup was saved by a newer version of the page.";
 
-const VERSIONS = [1, 2];
+const VERSIONS = [1, 2, 3];
 
 function isObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,7 +50,8 @@ function isProgress(value) {
     isObject(value.settings) &&
     Number.isInteger(value.settings.newPerDay) &&
     Object.values(value.words).every(isWord) &&
-    Object.values(value.pairs).every(isCard)
+    Object.values(value.pairs).every(isCard) &&
+    (!Object.hasOwn(value, "notes") || isNotes(value.notes))
   );
 }
 
@@ -69,7 +73,13 @@ function withMoments(words) {
 export function readProgress(text) {
   if (text === null) {
     return {
-      progress: { version: 2, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" } },
+      progress: {
+        version: 3,
+        words: {},
+        pairs: {},
+        settings: { newPerDay: 8, front: "English" },
+        notes: [],
+      },
     };
   }
   let value;
@@ -81,17 +91,24 @@ export function readProgress(text) {
   if (!isObject(value)) {
     return { problem: cannotRead };
   }
-  if (typeof value.version === "number" && value.version > 2) {
+  if (typeof value.version === "number" && value.version > 3) {
     return { problem: newer };
   }
   if (!VERSIONS.includes(value.version) || !isProgress(value)) {
     return { problem: cannotRead };
   }
-  return { progress: { ...value, version: 2, words: withMoments(value.words) } };
+  return {
+    progress: {
+      ...value,
+      version: 3,
+      words: withMoments(value.words),
+      notes: Object.hasOwn(value, "notes") ? value.notes : [],
+    },
+  };
 }
 
 export function writeProgress(progress) {
-  return JSON.stringify({ ...progress, version: 2 });
+  return JSON.stringify({ ...progress, version: 3 });
 }
 
 // The backup file of the progress on a day: its name and its text. The progress is written as

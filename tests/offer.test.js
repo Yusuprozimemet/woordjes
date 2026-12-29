@@ -1,4 +1,4 @@
-// The committed progress (the spec's C08.16 and C09.11): offerOf reads the committed progress
+// The committed progress (the spec's C08.16 and C12.7): offerOf reads the committed progress
 // file's text, and the press loadOffer loads it. Each test loads its module inside itself, so that
 // a missing function fails by an assertion and not by an import error (as tests/backup.test.js does).
 import assert from "node:assert/strict";
@@ -30,6 +30,14 @@ function held() {
   };
 }
 
+function blankV3() {
+  return { ...blank(), version: 3, notes: [] };
+}
+
+function heldV3() {
+  return { ...held(), version: 3, notes: [] };
+}
+
 function fakeSave(answer) {
   const calls = [];
   const save = (p) => {
@@ -40,27 +48,70 @@ function fakeSave(answer) {
   return { save, calls };
 }
 
-test("C09.11: offerOf gives the saved day and progress of a file of version 2 with a word, and null for anything else", async () => {
+test("C12.7: offerOf gives the saved day and progress of a file with a word, its notes kept, and null for anything else", async () => {
   const mod = await import("../app/progress.js");
   assert.equal(typeof mod.offerOf, "function", "no offerOf");
   assert.deepEqual(
     mod.offerOf(JSON.stringify({ app: "woordjes", saved: DAY, progress: held() })),
-    { saved: DAY, progress: held() },
+    { saved: DAY, progress: heldV3() },
     "offerOf does not give the saved day and progress of a file of version 2 with a word",
   );
   assert.deepEqual(
     mod.offerOf(mod.backupOf(held(), DAY).text),
-    { saved: DAY, progress: held() },
+    { saved: DAY, progress: heldV3() },
     "offerOf does not give the saved day and progress of a file with a word",
+  );
+  const withNotes = {
+    ...heldV3(),
+    notes: [
+      {
+        id: "2027-01-01T09:31:00.000Z-a1",
+        word: "huis",
+        text: "het huis is groot",
+        at: "2027-01-01T09:31:00.000Z",
+      },
+      {
+        id: "2027-01-02T18:01:00.000Z-b2",
+        word: "boom",
+        at: "2027-01-02T18:01:00.000Z",
+        deleted: true,
+      },
+    ],
+  };
+  assert.deepEqual(
+    mod.offerOf(mod.backupOf(withNotes, DAY).text),
+    { saved: DAY, progress: withNotes },
+    "offerOf does not give the saved day and progress of a file with a word and its notes",
   );
   const refused = [
     ["a failed fetch", null],
     ["a text that is not JSON", "not json"],
     [
-      "a file of version 3",
-      JSON.stringify({ app: "woordjes", saved: DAY, progress: { ...held(), version: 3 } }),
+      "a file of version 4",
+      JSON.stringify({ app: "woordjes", saved: DAY, progress: { ...held(), version: 4 } }),
     ],
-    ["a file with no words", mod.backupOf(blank(), DAY).text],
+    ["a file with no words", mod.backupOf(blankV3(), DAY).text],
+    [
+      "a file with a note and no word",
+      mod.backupOf(
+        {
+          ...blank(),
+          notes: [
+            {
+              id: "2027-01-01T09:31:00.000Z-a1",
+              word: "huis",
+              text: "het huis is groot",
+              at: "2027-01-01T09:31:00.000Z",
+            },
+          ],
+        },
+        DAY,
+      ).text,
+    ],
+    [
+      "a file whose notes are null",
+      JSON.stringify({ app: "woordjes", saved: DAY, progress: { ...heldV3(), notes: null } }),
+    ],
   ];
   for (const [label, text] of refused) {
     assert.equal(mod.offerOf(text), null, `${label} is an offer`);

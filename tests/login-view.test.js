@@ -54,7 +54,7 @@ function tagsOf(html, name) {
 async function noLoginWhenUnreadable(login) {
   const { todayView } = await import("../app/views.js");
   const { firstState } = await import("../app/progress.js");
-  for (const text of ["not json", '{"version":3}']) {
+  for (const text of ["not json", '{"version":4}']) {
     const html = todayView(firstState(text), { ...data, login }, DAY);
     assert.ok(!html.includes("<form"), `${login.state} with ${text} has a form`);
     assert.ok(!html.includes("Signed in as"), `${login.state} with ${text} says Signed in as`);

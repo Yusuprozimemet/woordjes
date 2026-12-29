@@ -97,7 +97,7 @@ test("C10.11: takeIn merges the words in, saves once, and changes nothing else o
   assert.deepEqual(
     calls[0],
     {
-      version: 2,
+      version: 3,
       words: merged,
       pairs: { "huis|house": { box: 2, due: DAY, misses: 1, started: "2027-01-08" } },
       settings: { newPerDay: 8, front: "Dutch" },
@@ -170,7 +170,7 @@ test("C10.11: a refused or failing save, or progress that cannot be read, gives 
   }
   for (const [label, text] of [
     ["progress that is not json", "not json"],
-    ["progress of a newer version", '{"version":3}'],
+    ["progress of a newer version", '{"version":4}'],
   ]) {
     const unreadable = deepFreeze(firstState(text));
     const { save, calls } = fakeSave(true);

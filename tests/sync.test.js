@@ -236,7 +236,7 @@ test("C09.14: the merge of any two or three of a list of progresses does not dep
   }
 });
 
-test("C09.15: the settings and pairs are mine's, the version is 2, and neither progress handed in is changed", async () => {
+test("C09.15: the settings and pairs are mine's, the version is 3, and neither progress handed in is changed", async () => {
   const { mergeProgress } = await load();
   const rawMine = progress(
     {
@@ -284,7 +284,7 @@ test("C09.15: the settings and pairs are mine's, the version is 2, and neither p
     { "de|huis": { box: 2, due: "2027-03-12" } },
     "the pairs are mine's",
   );
-  assert.equal(merged.version, 2, "the version is 2, though mine was version 1");
+  assert.equal(merged.version, 3, "the version is 3, though mine was version 1");
   assert.deepEqual(mine, cloneMine, "mine is unchanged");
   assert.deepEqual(theirs, cloneTheirs, "theirs is unchanged");
 
