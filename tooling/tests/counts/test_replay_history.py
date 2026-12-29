@@ -377,6 +377,14 @@ class Order(unittest.TestCase):
         self.assertEqual((first["n"], first["platform"], first["criterion"], first["check"]), (1, "linux", "C05.2", "a"))
         self.assertEqual(json.loads(texts[0])["rows"][-1]["criterion"], "C05.10")
 
+    def test_every_file_the_phone_loads_is_part_of_a_checks_key(self):
+        # fonts/ came with Day 11 and READS did not name it: a changed font measured nothing again (H11.4).
+        served = ["app/main.js", "index.html", "sw.js", "manifest.webmanifest", "icons/icon-192.png", "words/words.csv",
+                  "fonts/bricolage.woff2", "fonts/OFL.txt"]
+        for path in served:
+            with self.subTest(path=path):
+                self.assertTrue(any(path == p or path.startswith(p + "/") for p in rh.READS), f"READS leaves out {path}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -138,7 +138,8 @@ would have saved on this machine's transcripts. Keep the main session's output s
 - Replies are the cost, more than their size: batch independent calls into one reply, and
   checks into one shell command that prints one line per item. Wait for CI in the background
   (`run_in_background`) with `gh pr checks <n> --watch > <file>`, then print only the final
-  `gh pr checks <n>`: never watch it in the foreground.
+  `gh pr checks <n>`: never watch it in the foreground. In a session the driver started, don't
+  wait for CI after opening the pull request: end the session.
 - Read the part of a file you need (`offset`/`limit`, `grep -n`), not the whole file, unless the
   step changes all of it. Diffs: `--stat` first, then the files that matter. Hooks refuse a
   whole Read of a file over 8,000 bytes and cut long Bash output

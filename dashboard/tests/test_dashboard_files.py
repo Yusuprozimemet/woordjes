@@ -154,7 +154,8 @@ class FileMapTest(unittest.TestCase):
     def test_every_file_the_phone_loads_is_the_apps_code(self):
         # The table named src/ alone, and the page said "the app's code (0)" of a project whose code is in app/.
         groups, _ = files.load_table()
-        served = ["app/main.js", "index.html", "sw.js", "manifest.webmanifest", "icons/icon-192.png", "words/words.csv"]
+        served = ["app/main.js", "index.html", "sw.js", "manifest.webmanifest", "icons/icon-192.png", "words/words.csv",
+                  "fonts/bricolage.woff2", "fonts/OFL.txt"]
         for path in served:
             with self.subTest(path=path):
                 self.assertTrue(os.path.exists(os.path.join(ROOT, path)))
