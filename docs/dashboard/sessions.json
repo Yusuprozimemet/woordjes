@@ -461,5 +461,8 @@
 {"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T02:07:02+01:00","to":"2026-12-29T02:20:10+01:00","replies":60,"ran":{"checks":6,"other":216,"tests":28},"runs":[]},
 {"date":"2026-12-29","day":null,"agent":"defect-rater","from":"2026-12-29T02:10:43+01:00","to":"2026-12-29T02:11:30+01:00","replies":2},
 {"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T02:20:33+01:00","to":"2026-12-29T02:21:52+01:00","replies":12,"ran":{"checks":5,"other":15},"runs":[]},
-{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T12:28:10+01:00","to":"2026-12-29T12:28:24+01:00","replies":1,"ran":{"other":8},"runs":[]}
+{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T12:28:10+01:00","to":"2026-12-29T12:28:24+01:00","replies":1,"ran":{"other":8},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T12:35:31+01:00","to":"2026-12-29T12:48:23+01:00","replies":29,"ran":{"checks":1,"other":122,"tests":111},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"track-reviewer","from":"2026-12-29T12:35:31+01:00","to":"2026-12-29T12:35:31+01:00","replies":0},
+{"date":"2026-12-29","day":null,"agent":"track-reviewer","from":"2026-12-29T12:41:08+01:00","to":"2026-12-29T12:43:18+01:00","replies":7,"ran":{"checks":4,"other":36,"tests":15},"runs":[]}
 ]
