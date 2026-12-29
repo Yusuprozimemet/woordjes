@@ -248,7 +248,7 @@ track-reviewer before any code, and the maintainer stopped it; built light, it m
   #39, #51 and #79. The largest is #1, the kit copied again at `kit-v3` with its set-up for
   JavaScript, 59,935 changed lines. A copy of the kit's 271 files is one change: no part of it
   passes the checks without the rest.
-- A code file holds 400 lines at most (800 for a test file and the dashboard's page), a function 60;
+- A code file holds 400 lines at most (800 for a test file and the dashboard's page, 500 for the app's `index.html`), a function 60;
   what is over today is listed in `tooling/gates/code-size.json`, which only shrinks.
 
 What each step is for, and the traps in each, are in

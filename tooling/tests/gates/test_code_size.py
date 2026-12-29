@@ -272,6 +272,15 @@ class CodeSizeTest(unittest.TestCase):
             "a.py::twice: 65 lines, the limit is 60", "a.py::under: 62 lines, the limit is 60",
             "a.py::waits: 61 lines, the limit is 60"]))
 
+    def test_the_apps_page_holds_500_lines_and_no_other_page_does(self):
+        self.write("index.html", source(500))
+        self.listed()
+        self.assertEqual(self.run_check()[0], 0)
+        self.write("index.html", source(501))
+        self.write("app/index.html", source(401))
+        self.assertPrinted(self.run_check(), (1, [
+            "app/index.html: 401 lines, the limit is 400", "index.html: 501 lines, the limit is 500"]))
+
     def test_every_kind_of_code_file_is_measured(self):
         for path in ("a.css", "a.html", "a.js", "a.md", "dashboard/page/index.html"):
             self.write(path, source(401))
