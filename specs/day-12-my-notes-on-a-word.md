@@ -527,3 +527,4 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
 - **Departure, Track E:** the answer above did not hold. The driver's reviewer refused the kept message twice, since
   a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
   Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
+- **The answer to the question in #197** (an agent's, for this test run): Leave the check unchanged. First open a spec-change PR from fresh main, day-12/spec-remove-track-headings, deleting only the six ### Track lines under Acceptance criteria; the Tracks table already maps the criteria. Change no criterion. After it merges, bring main into day-12/close-the-day, keep the headings out, rerun pre-push and open the closing PR. If the check still names a criterion, restore its merged wording. Record this departure and a Defect line in the Notes.
