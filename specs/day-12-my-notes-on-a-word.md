@@ -483,7 +483,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 ## Verify
 ```bash
 npm test
-npm run style
+npm ci --no-audit --no-fund && npm run style
 python tooling/gates/plan-links.py
 ```
 By hand, by the maintainer, after Track E is published and both devices have opened the new page once with a
@@ -719,3 +719,5 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   C12.1, a `new` criterion, had no recorded break, so the replay could not break it; Track 0 recorded C12.2's five alone. The close recorded one.
 - **Defect** D12.71 — found: close · at: close · cause: spec · made: Day 12 · catchable: auditor ·
   six `### Track` headings among the criteria, which `criteria-wording.py` reads as the end of the criterion above, so the close seemed to change C12.2, C12.7, C12.11, C12.17 and C12.22. The headings are out; the Tracks table names each track's criteria.
+- **Defect** D12.72 — found: rehearsal · at: close · cause: spec · made: Day 12 · catchable: auditor ·
+  Verify's `npm run style` ended with 127 in CI's rehearsal of the replay, which runs in a fresh worktree with no packages. The line now installs them first; the style check passes.
