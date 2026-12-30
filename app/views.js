@@ -108,8 +108,10 @@ function linkView(link, byDutch) {
 }
 
 // A word's screen: a back button, the word with its English and example, each word linked to it
-// as a box with the kind of its link, and a button to the next word of its group when it has one.
-export function wordView(dutch, data) {
+// as a box with the kind of its link, and a button to the next word of its group when it has one. With
+// the page's state, and a progress in it, the word's box of notes comes after the word, and the page's
+// message after the box; without them the screen is as it was before the box.
+export function wordView(dutch, data, state) {
   const byDutch = new Map(data.words.map((word) => [word.dutch, word]));
   const { word, cls, english } = looks(dutch, byDutch);
   const example = word?.example ? `<p class="example" lang="nl">${escape(word.example)}</p>` : "";
@@ -120,7 +122,9 @@ export function wordView(dutch, data) {
       : `<p class="none">No linked words.</p>`;
   const grouped = data.groups.some((g) => g.words.includes(dutch));
   const next = grouped ? `<button class="next" data-to="next">Next word</button>` : "";
-  return `<button class="back" data-to="back">Back</button><div class="word box ${cls}"><h2 lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${example}</div>${near}${next}`;
+  const message = state?.message ? `<p class="message">${escape(state.message)}</p>` : "";
+  const notes = state?.progress ? `${myNotesView(state, dutch)}${message}` : "";
+  return `<button class="back" data-to="back">Back</button><div class="word box ${cls}"><h2 lang="nl">${escape(dutch)}</h2><p class="english">${english}</p>${example}</div>${notes}${near}${next}`;
 }
 
 // A group's map: a back button, the group's name, each pair of the group's links, then the
@@ -150,8 +154,8 @@ function knewWhen(progress, dutch) {
   return days === 1 ? "back tomorrow" : `back in ${days} days`;
 }
 
-// The box of a card's back (the spec's "The box"): the notes of the word that have a text, in the
-// order of their id, the open one as its field, Save, Delete and Cancel, then the field of a new note with
+// The box of a card's back and of a word's page (the spec's "The box"): the notes of the word that
+// have a text, in the order of their id, the open one as its field, Save, Delete and Cancel, then the field of a new note with
 // what was typed. Markers and other words' notes are not shown; with none, there is no list.
 function myNotesView({ progress, typed = "", editing }, dutch) {
   const notes = (progress.notes ?? [])
@@ -304,7 +308,7 @@ function tabsView(screen) {
 function screenView(state, data, day) {
   if (state.screen === "today") return todayView(state, data, day);
   if (state.screen === "group") return groupView(state.name, data);
-  if (state.screen === "word") return wordView(state.dutch, data);
+  if (state.screen === "word") return wordView(state.dutch, data, state);
   if (state.screen === "done") return doneView(state);
   if (state.screen === "words") return wordsView(state, data, day);
   return mapsView(data);

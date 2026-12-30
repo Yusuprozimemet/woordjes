@@ -340,10 +340,11 @@ function typeIn(event) {
 
 document.getElementById("app").addEventListener("input", typeIn);
 
-// A page left open comes back on the new day's count. An open card is left as it is.
+// A page left open comes back on the new day's count. An open card and a word's page are left as they are,
+// so that what is typed in their box stays.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || state === null) return;
-  if (state.screen !== "card" && !typing()) draw();
+  if (state.screen !== "word" && state.screen !== "card" && !typing()) draw();
   sync(false);
 });
 

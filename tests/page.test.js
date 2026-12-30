@@ -191,7 +191,10 @@ test("C08.21: the tabs are Today, Maps and Words, and the page ends with the scr
     [maps, views.mapsView(data)],
     [words, views.wordsView(words, data, day)],
     [{ screen: "group", name: "Dieren", progress: p }, views.groupView("Dieren", data)],
-    [{ screen: "word", dutch: "de kat", progress: p }, views.wordView("de kat", data)],
+    [
+      { screen: "word", dutch: "de kat", progress: p },
+      views.wordView("de kat", data, { screen: "word", dutch: "de kat", progress: p }),
+    ],
   ]) {
     assert.ok(
       views.pageView(s, data, day).endsWith(body),

@@ -196,6 +196,20 @@ function answer(state, knew, day, save, moment, id) {
   return { ...rest, at: at + 1, side: "front", message: "", counts: counted, progress: next };
 }
 
+// Leaving a word's page saves what its box holds first, by the rules `answer` and `stop` have for a card
+// (`keep`): a refused save keeps the page, with the message. A `word` or `next` that `go` gives back does not
+// leave, and saves nothing. The move is the one a page with an empty box makes.
+function leave(state, action, data, day, save, at) {
+  const moves = action.to !== "word" && action.to !== "next";
+  if (!moves && go(state, action, data) === state) return state;
+  const progress = keep(state, action.id, at);
+  if (progress !== state.progress && !stored(save, progress))
+    return { ...state, message: NOT_SAVED };
+  const empty = closed(state);
+  delete empty.typed;
+  return act({ ...empty, progress }, action, data, day, save, at);
+}
+
 // Stopping ends the session where it stands: the number of cards, the counts so far and the progress.
 // A typed note is saved first; a save that is refused keeps the card up with the message.
 function stop(state, save, at, id) {
@@ -208,6 +222,13 @@ function stop(state, save, at, id) {
 
 // Whether the card's back is up: `act` gives the box's presses (app/note-presses.js) only there.
 const onBack = (state) => state.screen === "card" && state.side === "back";
+
+// Whether a word's page is up with progress: `act` gives it the box's presses, and saves its box
+// when it is left.
+const onPage = (state) => state.screen === "word" && !state.problem;
+
+// The presses that leave a word's page for another screen or another page.
+const LEAVES = ["back", "next", "word", "today", "maps", "words"];
 
 // The topic Today narrows to. A press only names it: nothing is saved.
 function chooseTopic(state, topic) {
@@ -259,12 +280,16 @@ function restart(state, save) {
 // is stored; a problem leaves the others out. `chooseTopic` and `setFront` are Today's. `loadOffer`
 // loads the site's offer, which a problem does not leave out; `restart` starts again over unreadable
 // progress only. `words` and `search` are the Words screen's, which a problem does not leave out. The
-// card's back has the box's presses, which write the note of the word on it; `action.id` names the
+// card's back and a word's page have the box's presses, which write the note of the box's word; a
+// word's page saves its box when a leaving press takes it away (`leave`). `action.id` names the
 // note an answer or a stop keeps. The day is passed in, and `at` is the moment of the press, saved
 // with an answered word: this function reads no clock.
 export function act(state, action, data, day, save, at) {
   if (state.problem && PRESSES.includes(action.to)) return state;
   if (state.problem && TODAY_PRESSES.includes(action.to)) return state;
+  if (onPage(state) && LEAVES.includes(action.to) && ("typed" in state || "editing" in state)) {
+    return leave(state, action, data, day, save, at);
+  }
   if (action.to === "today") return carry(state, { screen: "today", topic: "", message: "" });
   if (action.to === "words") return carry(state, { screen: "words", search: "" });
   if (action.to === "search") {
@@ -280,6 +305,8 @@ export function act(state, action, data, day, save, at) {
     return answer(state, action.to === "knew", day, save, at, action.id);
   }
   if (action.to === "stop") return stop(state, save, at, action.id);
-  if (BOX_PRESSES.includes(action.to)) return onBack(state) ? box(state, action, save, at) : state;
+  if (BOX_PRESSES.includes(action.to)) {
+    return onBack(state) || onPage(state) ? box(state, action, save, at) : state;
+  }
   return carry(state, go(state, action, data));
 }
