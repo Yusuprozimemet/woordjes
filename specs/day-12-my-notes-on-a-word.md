@@ -165,6 +165,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.1:`
       Plan: none — it makes room under the 400 lines a code file may hold, for the lines Tracks C and E add
       Evidence: `grep -c "C12.1:" tests/sheets.test.js` (#174); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #174: AssertionError [ERR_ASSERTION]: there is no app/sheets.js (#174).
+      broken: main.js leaves textOf out of its import from sheets.js (C12.1) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
 - [x] C12.2 **hold** — The tests of `tests/page.test.js`, `tests/main.test.js` and `tests/site.test.js`
       pass, none edited but for the versions named under "Tests of earlier Days that write the version", and
       so do C01.5's and C10.19's: no file of `app/` but `main.js` reads the clock, the page or the storage,
@@ -612,9 +613,9 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
   Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
 - **The close, 2026-12-30.** All 29 criteria ticked: 26 `new`, each seen red on `main`'s code before its track,
-  and 3 `hold` (C12.2, C12.17, C12.26), each broken on purpose. The 55 `broken:` lines were copied by a script
-  from `specs/breaks/day-12.json`, which the tracks wrote with `break.py --record`; each ends with the PR whose
-  merge left its entry as it stands. Four of them name an earlier criterion whose find a track rewrote, and stand
+  and 3 `hold` (C12.2, C12.17, C12.26), each broken on purpose. The 56 `broken:` lines are those of `specs/breaks/day-12.json`: 55 the tracks wrote with `break.py --record`,
+  copied by a script, each ending with the PR whose merge left its entry as it stands, and C12.1's, which no
+  track recorded and the close did (D12.70). Four of them name an earlier criterion whose find a track rewrote, and stand
   under the Day 12 criterion that changed it: C09.1's under C12.4, C09.2's under C12.6, C10.21's under C12.15 and
   C04.11's under C12.23. The tracks pinned 31 breaks of earlier Days (`break.py --retire`: 1 of Day 4, 17 of
   Day 9, 11 of Day 10, 2 of Day 11) and re-found 2 (one of Day 8, one of Day 9).
@@ -719,3 +720,5 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   C04.10's test title still said the back has three buttons, and `tests/views.test.js`'s copy of `actionOf` did not read `data-note`.
 - **Defect** D12.69 — found: close · at: close · cause: process · made: Day 12 · catchable: track-reviewer ·
   four Defect lines of #185 had an `at:` off the list (`Track E implementation`, `Track E breaks`, `Track E review` twice), which `spec-drift.py` would have placed from `found:` alone.
+- **Defect** D12.70 — found: close · at: close · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.1, a `new` criterion, had no recorded break, so the replay could not break it; Track 0 recorded C12.2's five alone. The close recorded one.
