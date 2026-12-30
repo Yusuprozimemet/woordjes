@@ -293,3 +293,31 @@ test("C08.7: Today names each count, starts, opens the next group, and holds the
     assert.ok(!problem.includes(part), `with a problem: ${part}`);
   }
 });
+
+test("S-nothing-in-topic.1: where Start repeating is left out, Today's sign says there is nothing to practise, in the topic when one is chosen", async () => {
+  const { todayView } = await load("todayView");
+  const whole = "Nothing to practise today.";
+  const inTopic = "Nothing to practise in this topic today.";
+  const signOf = (topic, progress, from) => {
+    const view = todayView({ screen: "today", topic, message: "", progress }, from, day);
+    return view.match(/<section class="sign">([\s\S]*?)<\/section>/)[1];
+  };
+
+  const none = signOf("", progressB2, dataB);
+  assert.ok(none.includes(whole), "every topic: the sign does not say nothing to practise");
+  assert.ok(!none.includes(inTopic), "every topic: the sign names a topic");
+  assert.ok(!none.includes("Start repeating"), "every topic: the sign has Start repeating");
+
+  const topic = signOf("Reizen", progressB2, dataB);
+  assert.ok(topic.includes(inTopic), "a topic: the sign does not say nothing to practise in it");
+  assert.ok(!topic.includes(whole), "a topic: the sign speaks of every topic");
+
+  for (const row of rows) {
+    const sign = signOf(row.topic, progressA, data);
+    assert.ok(sign.includes("Start repeating"), `topic "${row.topic}": no Start repeating`);
+    assert.ok(
+      !sign.includes("Nothing to practise"),
+      `topic "${row.topic}": says nothing to practise`,
+    );
+  }
+});

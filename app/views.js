@@ -251,7 +251,7 @@ export function todayView(state, data, day) {
   const start =
     t.due + t.notStarted > 0
       ? `<button class="start" data-to="start">Start repeating</button>`
-      : "";
+      : `<p class="nothing">Nothing to practise ${topic ? "in this topic " : ""}today.</p>`;
   const next =
     t.next === null
       ? ""
