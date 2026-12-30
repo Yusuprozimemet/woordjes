@@ -1,7 +1,8 @@
 // The Words screen as text, from the state (the spec's C07.8 to C07.10): every word of the file
 // with its box and the day it is next due, the search that narrows them, and the words missed three
-// times or more above the list. Pure, as views.js is: the day comes in as an argument, and nothing
-// here reads the clock, the page or the storage.
+// times or more above the list. A row opens its word's page: its Dutch is a button (C13.9). Pure, as
+// views.js is: the day comes in as an argument, and nothing here reads the clock, the page or the
+// storage.
 
 // The text of a cell from a file, escaped so that it cannot open a tag or end an attribute: & first,
 // so that the escapes of the others are not escaped again.
@@ -39,7 +40,8 @@ export function findWords(words, text) {
 function wordRow(word, entry, day) {
   const box = entry ? `Box ${entry.box}` : "New";
   const english = escape(word.english ?? "");
-  return `<li class="word-row"><span class="dutch" lang="nl">${escape(word.dutch)}</span> <span class="english">${english}</span> <span class="box">${box}</span> <span class="due">${dueText(entry, day)}</span></li>`;
+  const open = `<button class="word-open" data-to="word" data-dutch="${escape(word.dutch)}"><span class="dutch" lang="nl">${escape(word.dutch)}</span></button>`;
+  return `<li class="word-row">${open} <span class="english">${english}</span> <span class="box">${box}</span> <span class="due">${dueText(entry, day)}</span></li>`;
 }
 
 // The words missed three times or more, most first. Nothing is shown with none: an empty string.

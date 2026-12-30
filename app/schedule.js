@@ -97,9 +97,21 @@ export function today(data, progress, day, topic) {
   return { due, started, boxes, notStarted: notStarted.length, next };
 }
 
+// A word's page. A word opened from the Words screen, or moved to from a page that holds a search,
+// keeps the search, the empty text included, so that Back can return to the same search; any other
+// page has none, so that its Back goes to the group or the maps.
+function wordPage(state, dutch) {
+  const page = { screen: "word", dutch };
+  if (["words", "word"].includes(state.screen) && typeof state.search === "string") {
+    page.search = state.search;
+  }
+  return page;
+}
+
 // The screen after one tap. A word's group is the group of `data.groups` that holds it: `next`
-// goes round that group's words, and `back` goes to the group or, for a word in none, the list.
-// A name or a word that `data` does not hold leaves the state as it is.
+// goes round that group's words. `back` goes to the Words screen when the word's page holds a
+// search, else to the group or, for a word in none, the list. A name or a word that `data` does not
+// hold leaves the state as it is.
 export function go(state, action, data) {
   const group = data.groups.find((g) => g.words.includes(state.dutch));
   if (action.to === "maps") return { screen: "maps" };
@@ -109,18 +121,19 @@ export function go(state, action, data) {
       : state;
   }
   if (action.to === "word") {
-    return data.words.some((w) => w.dutch === action.dutch)
-      ? { screen: "word", dutch: action.dutch }
-      : state;
+    return data.words.some((w) => w.dutch === action.dutch) ? wordPage(state, action.dutch) : state;
   }
   if (action.to === "back") {
+    if (state.screen === "word" && typeof state.search === "string") {
+      return { screen: "words", search: state.search };
+    }
     if (group) return { screen: "group", name: group.name };
     return { screen: "maps" };
   }
   if (action.to === "next") {
     if (!group) return state;
     const i = group.words.indexOf(state.dutch);
-    return { screen: "word", dutch: group.words[(i + 1) % group.words.length] };
+    return wordPage(state, group.words[(i + 1) % group.words.length]);
   }
   return state;
 }
