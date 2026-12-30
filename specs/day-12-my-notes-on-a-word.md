@@ -160,11 +160,12 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 
 ### Track 0
-- [ ] C12.1 **new** — `textOf` and `readAs` are exported by `app/sheets.js`, and `app/main.js` imports both from
+- [x] C12.1 **new** — `textOf` and `readAs` are exported by `app/sheets.js`, and `app/main.js` imports both from
       it and declares neither. Red today: there is no `app/sheets.js`.
       Test: `C12.1:`
       Plan: none — it makes room under the 400 lines a code file may hold, for the lines Tracks C and E add
-- [ ] C12.2 **hold** — The tests of `tests/page.test.js`, `tests/main.test.js` and `tests/site.test.js`
+      Evidence: `grep -c "C12.1:" tests/sheets.test.js` (#174); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #174: AssertionError [ERR_ASSERTION]: there is no app/sheets.js (#174).
+- [x] C12.2 **hold** — The tests of `tests/page.test.js`, `tests/main.test.js` and `tests/site.test.js`
       pass, none edited but for the versions named under "Tests of earlier Days that write the version", and
       so do C01.5's and C10.19's: no file of `app/` but `main.js` reads the clock, the page or the storage,
       and the published copy holds every file `app/` imports. And on the faked page, with `words/groups.csv`
@@ -176,15 +177,25 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `new Date()`; `scripts/site.js` leaves `app/notes.js` out of the copy.
       Test: `C12.2:`
       Plan: none — it holds what Days 1 and 10 promised through a move of code
+      Evidence: `grep -c "C12.2:" tests/sheets.test.js` (#174); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; the faked page's case of a sheet it cannot read added by #174 before the move, green before and after it.
+      broken: readAs leaves the sheet's name out of cannot be read (C12.2) → AssertionError [ERR_ASSERTION]: the page drew the sheet it cannot read (#174)
+      broken: readAs leaves the sheet's name out of a row's problem (C12.2) → AssertionError [ERR_ASSERTION]: the page names the sheet of the row's problem (#174)
+      broken: textOf gives "" for a status that is not ok (C12.2) → AssertionError [ERR_ASSERTION]: the page drew the sheet it cannot read (#174)
+      broken: app/sheets.js calls new Date() (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#174)
+      broken: scripts/site.js leaves app/sheets.js out of the copy (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#174)
+      broken: scripts/site.js leaves app/notes.js out of the copy (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#175)
+      broken: app/notes.js calls new Date() (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#175)
 
 ### Track A
-- [ ] C12.3 **new** — `readProgress(null)` gives
+- [x] C12.3 **new** — `readProgress(null)` gives
       `{ version: 3, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" }, notes: [] }`, a new
       object and a new list at each call. Red today: version 2 and no `notes`.
       Test: `C12.3:`
       Replaces: C09.6 — was: it gives version 2, and no `notes`
       Plan: P17 "with a version number in it"; N39 "They are a list beside the word entries, never inside one"
-- [ ] C12.4 **new** — Progress of version 3 with two words, a pair, changed settings and three notes (one on each
+      Evidence: `grep -c "C12.3:" tests/progress.test.js` (#175); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #175: AssertionError [ERR_ASSERTION]: readProgress(null) gives the first progress (#175).
+      broken: readProgress(null) gives no notes (C12.3) → AssertionError [ERR_ASSERTION]: readProgress(null) gives the first progress (#175)
+- [x] C12.4 **new** — Progress of version 3 with two words, a pair, changed settings and three notes (one on each
       word, and a marker on a word that has no entry) comes back equal through `writeProgress` and
       `readProgress`, and the text holds `"version":3`; so does the text written for a progress whose `version`
       is 2. A progress without `notes` is written without them and read back with `notes: []`. Red today: the
@@ -192,14 +203,19 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.4:`
       Replaces: C09.7 — was: the text holds `"version":2`
       Plan: P18 "The saved progress carries a version"; N48 "a note on a word that leaves the word list is kept, as the word's progress is."
-- [ ] C12.5 **new** — A text saved by Day 11's page, written out in the test (version 2, two words with an `at`,
+      Evidence: `grep -c "C12.4:" tests/progress.test.js` (#175); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #175: AssertionError [ERR_ASSERTION]: writeProgress writes version 3 (#175).
+      broken: writeProgress writes version 2 (C12.4) → AssertionError [ERR_ASSERTION]: writeProgress writes version 3 (#175)
+      broken: writeProgress saves no pairs, at version 3 (C09.1) → AssertionError [ERR_ASSERTION]: the saved text still holds the pair as it was (#175)
+- [x] C12.5 **new** — A text saved by Day 11's page, written out in the test (version 2, two words with an `at`,
       a pair, `newPerDay` 5, `front` `Dutch`), gives through `readProgress` those words, that pair and those
       settings, with version 3 and `notes: []`; a text of version 1 gives the same with the moments C09.9
       names for its boxes, and a pair gets none. Red today: version 2 and no `notes`.
       Test: `C12.5:`
       Replaces: C09.9 — was: a text of version 1 gives version 2
       Plan: N46 "Progress, copies and downloaded files from before Day 12 are still read, as progress without notes."; N24 "with every word in its box and on its day"
-- [ ] C12.6 **new** — A text of version 4 says `This progress was saved by a newer version of the page.` Each text
+      Evidence: `grep -c "C12.5:" tests/progress.test.js` (#175); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #175: AssertionError [ERR_ASSERTION]: a text saved by Day 11 is read as version 3 with no notes (#175).
+      broken: a text without notes is read without them (C12.5) → AssertionError [ERR_ASSERTION]: a text saved by Day 11 is read as version 3 with no notes (#175)
+- [x] C12.6 **new** — A text of version 4 says `This progress was saved by a newer version of the page.` Each text
       C09.8's test refuses but its version 3 one is refused as it was, and so is each of these, in version 2
       and in version 3, with `The saved progress cannot be read.`: `notes` that is `null`, `{}` or `"x"`; a
       list that holds `null`; a note with no `id`, with `id` `""` or `5`; with no `word` or `word` `""`; with
@@ -210,7 +226,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.6:`
       Replaces: C09.8 — was: version 3 is a newer version, and `notes` a field the check does not know
       Plan: P18 "progress is never dropped silently"
-- [ ] C12.7 **new** — `backupOf(progress, day)` gives, for progress with no words on 2026-12-26, the text
+      Evidence: `grep -c "C12.6:" tests/progress.test.js` (#175); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #175: AssertionError [ERR_ASSERTION]: notes null from version 2: gives the problem and no progress (#175).
+      broken: the notes are not checked (C12.6) → AssertionError [ERR_ASSERTION]: notes null from version 2: gives the problem and no progress (#175)
+      broken: version 3 is a newer version (C12.6) → AssertionError [ERR_ASSERTION]: notes null from version 3: gives the problem and no progress (#175)
+      broken: readProgress refuses version 1, beside 3 (C09.2) → AssertionError [ERR_ASSERTION]: readBackup reads the file downloaded before Day 9 (#175)
+      broken: two notes may share an id (C12.6) → AssertionError [ERR_ASSERTION]: two notes with one id from version 2: gives the problem and no progress (#175)
+      broken: a note may have a text and deleted (C12.6) → AssertionError [ERR_ASSERTION]: a text and deleted true from version 2: gives the problem and no progress (#175)
+- [x] C12.7 **new** — `backupOf(progress, day)` gives, for progress with no words on 2026-12-26, the text
       `{"app":"woordjes","saved":"2026-12-26","progress":{"version":3,"words":{},"pairs":{},"settings":{"newPerDay":8,"front":"English"},"notes":[]}}`;
       `readBackup` of the text for progress with two words, a note and a marker gives the same progress and
       day, and `offerOf` gives it as `{ saved, progress }`. A file downloaded before Day 12, written out in the
@@ -221,28 +243,39 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.7:`
       Replaces: C09.10, C09.11 — was: the file holds version 2, and one of version 3 is refused as newer
       Plan: N43 "The notes are in the downloaded progress file, and public once it is committed"; P26 "a button on the Today screen downloads the progress as one file"; P27 "one of a later version than the page knows, is refused"; N22 "When the phone has no progress, the page offers to load the file from the site."
+      Evidence: `grep -c "C12.7:" tests/backup.test.js` and `grep -c "C12.7:" tests/offer.test.js` (#175); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #175: AssertionError [ERR_ASSERTION]: readBackup reads the file of version 2 (#175); AssertionError [ERR_ASSERTION]: offerOf does not give the saved day and progress of a file of version 2 with a word (#175).
+      broken: offerOf takes a file with a note and no word (C12.7) → AssertionError [ERR_ASSERTION]: a file with a note and no word is an offer (#175)
+      broken: backupOf drops the notes (C12.7) → AssertionError [ERR_ASSERTION]: readBackup does not read back the words, the note and the marker (#175)
 
 ### Track B
-- [ ] C12.8 **new** — `mergeNotes(mine, theirs)` keeps a note only one of the two has, whichever it is. Of a note
+- [x] C12.8 **new** — `mergeNotes(mine, theirs)` keeps a note only one of the two has, whichever it is. Of a note
       both have, in both orders: the text changed at the later moment; the marker, when the deletion is later
       than the change, and the result holds no `text` for it; the text, when the change is later than the
       deletion. Red today: no `app/notes.js`; at Track B's start, it exports no `mergeNotes`.
       Test: `C12.8:`
       Plan: N41 "when both devices hold the same note, the newest change wins"; N42 "A deleted note leaves a marker without its text, so the other device does not bring it back."
-- [ ] C12.9 **new** — Of two with the same `at`, `mergeNotes` gives, in both orders: the marker and not the text;
+      Evidence: `grep -c "C12.8:" tests/notes-merge.test.js` (#178); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #178: AssertionError [ERR_ASSERTION]: app/notes.js exports no mergeNotes (#178).
+      broken: mergeNotes keeps the earlier change (C12.8) → AssertionError [ERR_ASSERTION]: the later text is not kept when theirs is later (#178)
+- [x] C12.9 **new** — Of two with the same `at`, `mergeNotes` gives, in both orders: the marker and not the text;
       of the texts `aap` and `noot`, `aap`; of one text on the words `boom` and `huis`, the one on `boom`;
       of two markers on `boom` and `huis`, the one on `boom`. Red today: no `app/notes.js`; at Track B's start,
       it exports no `mergeNotes`.
       Test: `C12.9:`
       Plan: N40 "A merge keeps every note from both devices, in either order"
-- [ ] C12.10 **new** — For every two of a list of lists written in the test (no notes; one note; that note changed
+      Evidence: `grep -c "C12.9:" tests/notes-merge.test.js` (#178); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #178: AssertionError [ERR_ASSERTION]: app/notes.js exports no mergeNotes (#178).
+      broken: a text wins over a marker of the same moment (C12.9) → AssertionError [ERR_ASSERTION]: the marker does not win over a text, mine first (#178)
+      broken: of two texts the greater wins (C12.9) → AssertionError [ERR_ASSERTION]: the greater text wins, mine first (#178)
+      broken: of two on one moment the greater word wins (C12.9) → AssertionError [ERR_ASSERTION]: the greater word wins, mine first (#178)
+- [x] C12.10 **new** — For every two of a list of lists written in the test (no notes; one note; that note changed
       later; deleted later; with another text at the same moment; another note; two notes in the other
       order), `mergeNotes(a, b)` equals `mergeNotes(b, a)`, sorted by `id`; `mergeNotes(a, a)` holds what `a`
       holds; and for every three, merging in either grouping gives the same. The lists handed in, frozen in the
       test, are unchanged. Red today: no `app/notes.js`; at Track B's start, it exports no `mergeNotes`.
       Test: `C12.10:`
       Plan: N40 "A merge keeps every note from both devices, in either order"
-- [ ] C12.11 **new** — `mergeProgress(mine, theirs)` gives `notes` that are `mergeNotes` of the two, a side without
+      Evidence: `grep -c "C12.10:" tests/notes-merge.test.js` (#178); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #178: AssertionError [ERR_ASSERTION]: app/notes.js exports no mergeNotes (#178).
+      broken: mergeNotes does not sort by id (C12.10) → AssertionError [ERR_ASSERTION]: none and both: not sorted by id (#178)
+- [x] C12.11 **new** — `mergeProgress(mine, theirs)` gives `notes` that are `mergeNotes` of the two, a side without
       `notes` counting as none, and version 3; the words are merged as before, and the note of a word whose
       entry loses, and of a word neither has an entry for, stays. The `settings` and `pairs` are `mine`'s, and
       neither progress handed in, both frozen, is changed. Red today: the result has version 2 and `mine`'s
@@ -250,9 +283,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.11:`
       Replaces: C09.15 — was: its `version` is 2
       Plan: N39 "They are a list beside the word entries, never inside one"; N40 "A merge keeps every note from both devices, in either order"
+      Evidence: `grep -c "C12.11:" tests/sync.test.js` (#178); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #178: AssertionError [ERR_ASSERTION]: the notes are not those of both, merged (#178).
+      broken: mergeProgress drops theirs' notes (C12.11) → AssertionError [ERR_ASSERTION]: the notes are not those of both, merged (#178)
+      broken: a first side without notes counts as one (C12.11) → AssertionError [ERR_ASSERTION]: a first side without notes does not count as none (#178)
+      broken: a second side without notes counts as one (C12.11) → AssertionError [ERR_ASSERTION]: a second side without notes does not count as none (#178)
 
 ### Track C
-- [ ] C12.12 **new** — The copy written for a progress with two words, two notes, a pair and changed settings is
+- [x] C12.12 **new** — The copy written for a progress with two words, two notes, a pair and changed settings is
       `{ version: 3, words, notes }` and no other field, and `readCopy` gives its words and notes back. A copy
       from before Day 12, `{ version: 2, words }`, gives those words and `notes: []`. A copy of version 4 is
       `newer`; one whose `notes` is `null`, and each copy C10.6's test refuses, is `unreadable`. Red today:
@@ -260,7 +297,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.12:`
       Replaces: C10.6 — was: the copy is `{ version: 2, words }`, and `readCopy` gives the words
       Plan: N54 "They travel in the `copy` column of the table that is there: no new table, no function and no key."; N46 "Progress, copies and downloaded files from before Day 12 are still read, as progress without notes."; P18 "The saved progress carries a version"
-- [ ] C12.13 **new** — With an `ask` that plays the table, `exchange` gives `{ result: "sent", words, notes, known }`,
+      Evidence: `grep -c "C12.12:" tests/sync.test.js` (#179); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #179: AssertionError [ERR_ASSERTION]: copyOf gives no version 3 copy with the words and notes alone (#179).
+      broken: the copy holds no notes (C12.12) → AssertionError [ERR_ASSERTION]: copyOf gives no version 3 copy with the words and notes alone (#179)
+      broken: readCopy gives no notes (C12.12) → AssertionError [ERR_ASSERTION]: the copy reads back to its words and notes (#179)
+      broken: a copy of version 3 is newer (C12.12) → AssertionError [ERR_ASSERTION]: the copy reads back to its words and notes (#179)
+- [x] C12.13 **new** — With an `ask` that plays the table, `exchange` gives `{ result: "sent", words, notes, known }`,
       `known` being `{ rev, words, notes }`, and: with no row and a note but no word, one first write whose
       copy holds the note; with a row of version 2 holding the device's words, one next write, at version 3,
       with the device's note; with a row holding another note, one write with both, and both in `notes`; with
@@ -273,14 +314,21 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.13:`
       Replaces: C10.7 — was: the copy written, the result and the known row hold the words alone
       Plan: N54 "They travel in the `copy` column of the table that is there: no new table, no function and no key."; N42 "A deleted note leaves a marker without its text, so the other device does not bring it back."; N28 "The first sign-in on a device merges what it holds and replaces nothing."; N27 "An answer is saved on the device first and then sent"
-- [ ] C12.14 **new** — A fetched copy of version 4 gives `newer`, and one of version 3 whose `notes` is `null`
+      Evidence: `grep -c "C12.13:" tests/exchange.test.js` and `grep -c "C12.13:" tests/notes-exchange.test.js` (#179); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #179: AssertionError [ERR_ASSERTION]: the known row (#179).
+      broken: a note and no word writes nothing (C12.13) → AssertionError [ERR_ASSERTION]: with a note and no word, nothing is written (#179)
+      broken: a row with other notes is not written (C12.13) → AssertionError [ERR_ASSERTION]: the requests asked (#179)
+      broken: notes in another order count as a change (C12.13) → AssertionError [ERR_ASSERTION]: the requests asked (#179)
+      broken: the known row holds no notes after a next write (C12.13) → AssertionError [ERR_ASSERTION]: the known row (#179)
+- [x] C12.14 **new** — A fetched copy of version 4 gives `newer`, and one of version 3 whose `notes` is `null`
       `unreadable`, both with no write; a copy of version 3 that holds the device's words and notes gives
       `sent`; every other case of C10.10's test gives what it gave. Red today: a
       copy of version 3 gives `newer`.
       Test: `C12.14:`
       Replaces: C10.10 — was: a copy of version 3 gives `newer`
       Plan: P18 "progress is never dropped silently"; N29 "when it is slow, paused or gone"
-- [ ] C12.15 **new** — `takeIn(state, copy, save)`, `copy` being `{ words, notes }`, merges both into the state's
+      Evidence: `grep -c "C12.14:" tests/exchange.test.js` and `grep -c "C12.14:" tests/notes-exchange.test.js` (#179); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #179: AssertionError [ERR_ASSERTION]: a copy of version 3 is read: the exchange did not send (#179).
+      broken: a copy of version 4 is read (C12.14) → AssertionError [ERR_ASSERTION]: row copy of version 4 (#179)
+- [x] C12.15 **new** — `takeIn(state, copy, save)`, `copy` being `{ words, notes }`, merges both into the state's
       progress, calls `save` once with it and gives the state with it and nothing else changed: on a card, the
       cards, the place, the side, the counts, `typed` and `editing` are the same. It saves when only a note
       changes; when no word and no note changes, the same notes in another order included, it gives the state
@@ -292,26 +340,38 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.15:`
       Replaces: C10.11 — was: `takeIn(state, words, save)` takes the words alone
       Plan: N28 "merges what it holds and replaces nothing"; P04 "a press is a call of a rule"
-- [ ] C12.16 **new** — On the faked page at `https://woordjes.yusup.dev`, signed in with `sent` `false`, with a
+      Evidence: `grep -c "C12.15:" tests/take-in.test.js` (#179); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #179: AssertionError [ERR_ASSERTION]: the same note in the copy: holdsNoNewer is not true (#179).
+      broken: takeIn does not save a note alone (C12.15) → AssertionError [ERR_ASSERTION]: save was not called once (#179)
+      broken: holdsNoNewer looks at no note (C12.15) → AssertionError [ERR_ASSERTION]: a note the copy lacks: holdsNoNewer is not false (#179)
+      broken: holdsNoNewer lets a later change of the device count as held (C12.15) → AssertionError [ERR_ASSERTION]: a later change on the device: holdsNoNewer is not false (#179)
+      broken: a word another page saved meanwhile is counted as sent (C10.21, Day 12) → AssertionError [ERR_ASSERTION]: sent stays false (#179)
+- [x] C12.16 **new** — On the faked page at `https://woordjes.yusup.dev`, signed in with `sent` `false`, with a
       stored progress of version 3 that holds one word and a note, and a row that holds the same word and
       another note: after the opening the row's copy holds both notes, the storage holds both, and
       `woordjes-login` has `sent` `true`. Red today: nothing is written, and the storage holds its own note
       alone.
       Test: `C12.16:`
       Plan: N40 "A merge keeps every note from both devices, in either order"; N54 "They travel in the `copy` column of the table that is there: no new table, no function and no key."
-- [ ] C12.17 **hold** — C10.3's and C10.4's tests pass, neither edited: `supabase/progress.sql` is the SQL of Day
+      Evidence: `grep -c "C12.16:" tests/notes-exchange.test.js` (#179); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #179: AssertionError [ERR_ASSERTION]: nothing is written: the row's copy does not hold both notes (#179).
+      broken: the page takes in the words alone (C12.16) → AssertionError [ERR_ASSERTION]: the storage does not hold both notes (#179)
+- [x] C12.17 **hold** — C10.3's and C10.4's tests pass, neither edited: `supabase/progress.sql` is the SQL of Day
       10's "The table", and the six requests are what they were. To break, one each: a column `notes` in
       the table; a second path in `nextWriteRequest`.
       Plan: N54 "They travel in the `copy` column of the table that is there: no new table, no function and no key."
+      Evidence: `grep -c "C10.3:" tests/supabase.test.js` and `grep -c "C10.4:" tests/sync.test.js`, neither file's C10.3 or C10.4 test edited since `dbe85e4`; CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`.
+      broken: a column notes in the table (C12.17) → AssertionError [ERR_ASSERTION]: the file is the spec's SQL, statement by statement (#179)
+      broken: a second path in nextWriteRequest (C12.17) → AssertionError [ERR_ASSERTION]: nextWriteRequest: url (#179)
 
 ### Track D
-- [ ] C12.18 **new** — `typeNote` on a back gives the state with `typed` the text, and with `note` equal to
+- [x] C12.18 **new** — `typeNote` on a back gives the state with `typed` the text, and with `note` equal to
       `editing.id` the state with `editing.text` the text; it never calls `save`, and the state handed in,
       frozen, is unchanged. On a front, on Today, and with a `note` that is not the open one, the state comes
       back as it was. Red today: `act` knows no `typeNote`, and the state has no `typed`.
       Test: `C12.18:`
       Plan: N44 "where the maintainer writes, changes and deletes notes on that word"; P04 "a press is a call of a rule"
-- [ ] C12.19 **new** — `addNote` on a back with `typed` `"  waarom de?  "`, `id` `n1` and the moment
+      Evidence: `grep -c "C12.18:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: the typed text is kept on the back (#182).
+      broken: typeNote keeps no typed text (C12.18) → AssertionError [ERR_ASSERTION]: the typed text is kept on the back (#182)
+- [x] C12.19 **new** — `addNote` on a back with `typed` `"  waarom de?  "`, `id` `n1` and the moment
       `2027-03-01T10:00:00.000Z` calls `save` once with the progress whose `notes` end with
       `{ id: "n1", word: <the card's word>, text: "waarom de?", at: "2027-03-01T10:00:00.000Z" }`, every word
       and earlier note as it was, and gives the card as it was with that progress, `typed` `""` and no
@@ -321,7 +381,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: `act` knows no `addNote`.
       Test: `C12.19:`
       Plan: N44 "where the maintainer writes, changes and deletes notes on that word"
-- [ ] C12.20 **new** — `changeNote` with the `id` of a note of the card's word opens it (`editing` is its `id`,
+      Evidence: `grep -c "C12.19:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: addNote saves the new note once (#182).
+      broken: addNote takes an id a note already has (C12.19) → AssertionError [ERR_ASSERTION]: a blank, a taken id or the front adds nothing (#182)
+- [x] C12.20 **new** — `changeNote` with the `id` of a note of the card's word opens it (`editing` is its `id`,
       its text and the same text as `was`) and saves nothing; with the `id` of a marker, of another word's note or of none, the state comes
       back. `cancelNote` closes it. `saveNote` saves once the list in which that note has `editing.text`
       trimmed and the press's moment, its `id` and `word` kept, and closes it; with a blank text it does
@@ -332,7 +394,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `saveNote` and `deleteNote` close it and save nothing. Red today: `act` knows none of the four.
       Test: `C12.20:`
       Plan: N44 "where the maintainer writes, changes and deletes notes on that word"; N42 "A deleted note leaves a marker without its text, so the other device does not bring it back."
-- [ ] C12.21 **new** — `knew` and `didNot` on a back with `typed` `"later"` call `save` once, with the progress
+      Evidence: `grep -c "C12.20:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: changeNote opens the note of the word on the back (#182).
+      broken: saveNote writes an unchanged text over a newer one (C12.20) → AssertionError [ERR_ASSERTION]: an unchanged open note saves nothing (#182)
+- [x] C12.21 **new** — `knew` and `didNot` on a back with `typed` `"later"` call `save` once, with the progress
       that holds both the note (the action's `id`, the press's moment) and the answered word, and give the
       next card's front with no `typed` and no `editing`; with an open note whose text was changed, that note
       is changed in the same save; with an open note whose text was not changed, and a newer text for it in
@@ -341,16 +405,20 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       message, `typed` and `editing`, and nothing is counted. Red today: the saved progress holds no note.
       Test: `C12.21:`
       Plan: N44 "where the maintainer writes, changes and deletes notes on that word"; P04 "a press is a call of a rule"
-- [ ] C12.22 **new** — `loadOffer` on Today, with progress that has no word and one note, and an offer whose
+      Evidence: `grep -c "C12.21:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: the answer saves the typed note with the word (#182).
+      broken: an answer drops the typed note (C12.21) → AssertionError [ERR_ASSERTION]: the answer saves the typed note with the word (#182)
+- [x] C12.22 **new** — `loadOffer` on Today, with progress that has no word and one note, and an offer whose
       progress has words and another note, calls `save` once with the offer's progress whose `notes` are both,
       and opens Today on it; over progress with no word and no note, and over
       progress that cannot be read, it saves the offer's as it is. Red today: the
       device's note is not in what is saved.
       Test: `C12.22:`
       Plan: P18 "progress is never dropped silently"
+      Evidence: `grep -c "C12.22:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: the saved offer holds the notes of both lists sorted by id (#182).
+      broken: loadOffer drops the device's notes (C12.22) → AssertionError [ERR_ASSERTION]: the saved offer holds the notes of both lists sorted by id (#182)
 
 ### Track E
-- [ ] C12.23 **new** — `cardView` on a back shows the box as "The box" writes it: after the cells and before
+- [x] C12.23 **new** — `cardView` on a back shows the box as "The box" writes it: after the cells and before
       `Linked words`, also for a word with no `Notes` cell; the notes of the card's word that have a text, in
       the order of their `id`, whatever their order in the list; no marker and no other word's note; no `<ul>`
       for a word with none; the new note's field holding `typed`; the open note as its field and three
@@ -358,14 +426,19 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       and no note's text, with `front` `English` and with `Dutch`. Red today: the back holds no `my-notes`.
       Test: `C12.23:`
       Plan: N44 "box under the word list's `Notes`"; N45 "When the word comes back, its notes are shown."
-- [ ] C12.24 **new** — With progress that has a note and no word, Today has `Download my progress`, and the
+      Evidence: `grep -c "C12.23:" tests/notes-view.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: the back holds no my-notes (#185).
+      broken: the box shows the notes in the list's order (C12.23) → AssertionError [ERR_ASSERTION]: the box is not the word's notes in id order, then the new note's field (#185)
+      broken: a neighbour is a button (C04.11) → AssertionError [ERR_ASSERTION]: the back has other than four buttons (#185)
+- [x] C12.24 **new** — With progress that has a note and no word, Today has `Download my progress`, and the
       sentence `Your progress is only on this phone.` when `data.login` is `null` or not given. A marker
       alone counts as a note. With no word and no note it has neither; with a word everything is as C10.13
       had it. Red today: neither is there.
       Test: `C12.24:`
       Replaces: C10.13 — was: the sentence and the button are there only when the progress has a word
       Plan: N16 "A button on the Today screen downloads the progress as one file."; N26 "says whether everything has been sent"; N43 "The notes are in the downloaded progress file, and public once it is committed"
-- [ ] C12.25 **new** — The style of `index.html` gives `textarea` the ground `#000000`, the text `#ffffff`, a border
+      Evidence: `grep -c "C12.24:" tests/offer-view.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: with a note and no word Today has no sentence (#185).
+      broken: Today keeps the download for words alone (C12.24) → AssertionError [ERR_ASSERTION]: with a note and no word Today has no sentence (#185)
+- [x] C12.25 **new** — The style of `index.html` gives `textarea` the ground `#000000`, the text `#ffffff`, a border
       of `#6b6b6b`, the page's font (`font: inherit`) and the box's whole width, and `.my-note`
       `white-space: pre-wrap`. `body` declares the `font-family` C11.4 gives it, outside `@font-face` no other
       rule has one, and the only `font:` is `inherit`, on `button`, `select`, `input` and `textarea`. Red
@@ -373,13 +446,18 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.25:`
       Replaces: C11.4 — was: the only `font:` is `inherit`, on `button`, `select` and `input`
       Plan: N44 "box under the word list's `Notes`"
-- [ ] C12.26 **hold** — The tests of `tests/new-look.test.js`, `tests/looks.test.js`,
+      Evidence: `grep -c "C12.25:" tests/new-look.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: textarea's ground is not #000000 (#185).
+      broken: a note loses its lines (C12.25) → AssertionError [ERR_ASSERTION]: .my-note does not keep its lines (#185)
+- [x] C12.26 **hold** — The tests of `tests/new-look.test.js`, `tests/looks.test.js`,
       `tests/mockup-look.test.js` and `tests/today-look.test.js` pass, none edited but C11.4's, which C12.25
       replaces, and `index.html` has at most 500 lines (`python tooling/gates/code-size.py`). To break, one
       each: `textarea` gets the ground `#101010`, a colour of neither table (C11.8); `index.html` gets lines
       until it has 501.
       Plan: none — it holds Day 11's look through the new rules
-- [ ] C12.27 **new** — On the faked page, with a card turned: an `input` on the new note's field writes nothing to
+      Evidence: `git diff dbe85e4 01812f2 --stat -- tests/new-look.test.js tests/looks.test.js tests/mockup-look.test.js tests/today-look.test.js` names `tests/new-look.test.js` alone (C11.4's test, which C12.25 replaces, and C12.25's); `python tooling/gates/code-size.py` passes, `index.html` 431 lines; CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`.
+      broken: textarea gets a ground of neither table (C12.26) → AssertionError [ERR_ASSERTION]: #101010 is in no table (#185)
+      broken: index.html grows to 501 lines (C12.26) → index.html: 501 lines, the limit is 500 (#185)
+- [x] C12.27 **new** — On the faked page, with a card turned: an `input` on the new note's field writes nothing to
       `#app`; `Add note`, pressed at 10:00:00 UTC, puts in the storage a note with the card's word, the typed
       text, `at` that moment and an `id` that starts with that moment and `-`, and draws the card with it; a
       second note gets another `id`; neither press calls `scrollTo`, and `Turn` did. `Change`, an `input` on
@@ -387,19 +465,25 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: the storage holds no `notes` with a note.
       Test: `C12.27:`
       Plan: N44 "where the maintainer writes, changes and deletes notes on that word"; N45 "When the word comes back, its notes are shown."
-- [ ] C12.28 **new** — Signed in, with every request to Supabase failing: `Add note` leaves the note in the storage
+      Evidence: `grep -c "C12.27:" tests/notes-page.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: the storage holds no note (#185).
+      broken: a press of the box scrolls to the top (C12.27) → AssertionError [ERR_ASSERTION]: a press of the box scrolled (#185)
+- [x] C12.28 **new** — Signed in, with every request to Supabase failing: `Add note` leaves the note in the storage
       and `woordjes-login` with `sent` `false`. At the next opening, with the table answering, the row's copy
       holds the note and `sent` is `true`. With the table answering, a note changed and a note deleted are
       each written to the row at the press, the deleted one as its marker. Red today: a press that changes a
       note alone leaves `sent` as it was and asks for no exchange.
       Test: `C12.28:`
       Plan: N47 "Notes work without a connection, as the session does."; N42 "A deleted note leaves a marker without its text, so the other device does not bring it back."
-- [ ] C12.29 **new** — With a note on a word whose row is out of the word list, a session starts and ends, a word
+      Evidence: `grep -c "C12.28:" tests/notes-page.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: the login is not saved as not sent (#185).
+      broken: a change to the notes alone asks for no exchange (C12.28) → AssertionError [ERR_ASSERTION]: the login is not saved as not sent (#185)
+- [x] C12.29 **new** — With a note on a word whose row is out of the word list, a session starts and ends, a word
       is answered and a note is added on another card, and the saved progress still holds the first note as
       it was; with the row back and the word's card turned, the back shows it. Red today: no card shows a
       note.
       Test: `C12.29:`
       Plan: N48 "a note on a word that leaves the word list is kept, as the word's progress is."
+      Evidence: `grep -c "C12.29:" tests/notes-page.test.js` (#185); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #185: AssertionError [ERR_ASSERTION]: no card shows a note (#185).
+      broken: the box shows other words' notes (C12.29) → AssertionError [ERR_ASSERTION]: no card shows a note (#185)
 
 ## Verify
 ```bash
@@ -527,3 +611,111 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
 - **Departure, Track E:** the answer above did not hold. The driver's reviewer refused the kept message twice, since
   a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
   Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
+- **The close, 2026-12-30.** All 29 criteria ticked: 26 `new`, each seen red on `main`'s code before its track,
+  and 3 `hold` (C12.2, C12.17, C12.26), each broken on purpose. The 55 `broken:` lines were copied by a script
+  from `specs/breaks/day-12.json`, which the tracks wrote with `break.py --record`; each ends with the PR whose
+  merge left its entry as it stands. Four of them name an earlier criterion whose find a track rewrote, and stand
+  under the Day 12 criterion that changed it: C09.1's under C12.4, C09.2's under C12.6, C10.21's under C12.15 and
+  C04.11's under C12.23. The tracks pinned 31 breaks of earlier Days (`break.py --retire`: 1 of Day 4, 17 of
+  Day 9, 11 of Day 10, 2 of Day 11) and re-found 2 (one of Day 8, one of Day 9).
+- **Departures in the tracks:** four of the six track PRs carry an `Oversized:` line (#175 433 lines, #179 710,
+  #182 569, #185 620): the tests of a criterion and its code are one change. #175 took two departures from its
+  brief (the offer test also refuses a file whose notes are `null`; the pre-Day-12 backup in the test has no
+  pair). Track E's C04.11 message is above.
+- **The Defect lines of the tracks** were copied by a script from the PR bodies (#174, #175, #178, #179, #182,
+  #185). Four `at:` values of #185 were off the list and are now the step each names: `Track E implementation`
+  is `Track E build`, `Track E breaks` is `Track E diff`, and `Track E review` (twice) is `Track E PR` (D12.69).
+- **By hand: not yet seen.** Verify's four steps on the phone and the computer are the maintainer's (H12.1), and
+  with them the `Assumed` line on an `input` from a `textarea` reaching `#app`.
+- **Defect** D12.24 — found: track-reviewer · at: Track 0 brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief named lines 23 to 45 as the two functions and then "one of the blank lines around them" as well; 45 is the blank line, so taken literally both blank lines would have gone.
+- **Defect** D12.25 — found: track-reviewer · at: Track 0 diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The PR's draft ticked the `pre-push.py` box and the box of the track-reviewer's two reads before either had happened.
+- **Defect** D12.26 — found: track-reviewer · at: Track A brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief kept C09.11's old body in `tests/backup.test.js`, which expects a read `held()` back as version 2: it would have been red after the code.
+- **Defect** D12.27 — found: track-reviewer · at: Track A brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief ran `seen-red.py` once over all five criteria with `--expect "version"`: any one red test, or an import error, would have passed for all.
+- **Defect** D12.28 — found: track-reviewer · at: Track A brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief changed `blank()` and `held()` to version 3 in two test files, where they also feed C08.16 (which the spec says is not edited) and C08.22.
+- **Defect** D12.29 — found: track-reviewer · at: Track A brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief left C09.15's assertion message saying "the version is 2" over an assertion that now expects 3.
+- **Defect** D12.30 — found: track-reviewer · at: Track A brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief ended with a full-suite run, which CLAUDE.md's "Before pushing" rules out.
+- **Defect** D12.31 — found: self · at: Track A build · cause: implementation · made: Day 12 · catchable: self ·
+  The implementer's first literal of the C12.5 text escaped the pair key wrongly; it was fixed and the test was seen red again on the code before the change.
+- **Defect** D12.32 — found: track-reviewer · at: Track A diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The draft's seen-red lines were run without `--expect`, unlike the brief: C12.7's backup line was not shown to be red for the spec's reason. Every line has now been run again with its criterion's `--expect`.
+- **Defect** D12.33 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 12 · catchable: track-reviewer ·
+  Two `deepEqual` of the backup C12.7 test had no message, so the recorded backupOf break reported "Expected values to be strictly deep-equal:", which any break of either would give. Both now have their own message, and the break is recorded again.
+- **Defect** D12.34 — found: track-reviewer · at: Track A diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The draft said C12.7 had three tests; it has four.
+- **Defect** D12.35 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 12 · catchable: break on purpose ·
+  `isNote` checked `typeof` and `Array.isArray`, which no test reaches because the id check already refuses those values. The two checks are cut.
+- **Defect** D12.36 — found: track-reviewer · at: Track B brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.8's "whichever it is" was tested only with a text that one list holds. A marker held by only one list, in both orders, is now tested too.
+- **Defect** D12.37 — found: self · at: Track B build · cause: process · made: Day 12 · catchable: self ·
+  A break of C12.11 that made `mergeNotes` throw recorded a stack line as its report, which would not replay. It was removed by rewriting `specs/breaks/day-12.json` with `json.dumps(indent=2)`, which changed the file's layout. The layout was put back to break.py's one-entry-per-line form, and the break was recorded again so that it reports an assertion message.
+- **Defect** D12.38 — found: track-reviewer · at: Track B diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  No break reached C12.11's "a second side without notes" assertion: taking out `theirs.notes ?? []` throws before it. A break that puts a marker in place of the missing notes is now recorded, and it reports that assertion.
+- **Defect** D12.39 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 12 · catchable: track-reviewer ·
+  The header comment of `tests/sync.test.js` was rewrapped with a short broken line. It is rewrapped again.
+- **Defect** D12.40 — found: track-reviewer · at: Track C brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief left out H10.2's test (`tests/login-gaps.test.js:71`). Once version 3 is read, its "newer" copy at version 3 would be read and written over, and the test would turn red. The spec gives that literal to this track. It is now version 4.
+- **Defect** D12.41 — found: track-reviewer · at: Track C brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief added a `got.notes` check to C12.14's loop of cases. On `main` that check fails at the first case, before the new case of the spec's Red today. The check is now in a second loop.
+- **Defect** D12.42 — found: track-reviewer · at: Track C brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  Three of the brief's `--expect` patterns were words that the test names also held. `seen-red.py` searches the whole output, names included, so it would have passed on a failure for any reason. Each pattern is now an assertion message that no name holds.
+- **Defect** D12.43 — found: track-reviewer · at: Track C brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  `sameNotes(io.notes, io.row.notes)` would throw on a known row handed in without `notes`, and the exchange would end as unsent. It is now `io.row.notes ?? []`.
+- **Defect** D12.44 — found: self · at: Track C build · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief named a `place` field of a card's state that does not exist. The implementer checked `at` instead, the field the file already treats as the card's place.
+- **Defect** D12.45 — found: track-reviewer · at: Track C diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The body's draft said only the written copies changed in C10.8's tests. Their expected known rows gained `notes: []` too. The sentence now says so.
+- **Defect** D12.46 — found: review · at: Track C PR · cause: process · made: Day 12 · catchable: self ·
+  C10.21's break was recorded again in `specs/breaks/day-12.json` under the same `what` as the entry this PR pins in `day-10.json`, so one `broken:` line named two breaks. The Day 12 entry is now `… (C10.21, Day 12)`.
+- **Defect** D12.47 — found: track-reviewer · at: Track D brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief's `closed` and next-card code destructured `editing` and `typed` into unused bindings, which `eslint.config.js` (no `ignoreRestSiblings`) refuses. Both now copy the state and `delete` the key.
+- **Defect** D12.48 — found: track-reviewer · at: Track D brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief wrote the next card as `{ ...rest, at: at + 1, side: "front", ... }`. That left out `message: "", counts: counted, progress: next`, the find of a live Day 4 break. It also did not tell `stop` to keep `of: state.cards.length` and its first line. All three are now named as lines to keep.
+- **Defect** D12.49 — found: track-reviewer · at: Track D brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.21's cases depended on note n0 being in the progress, but the brief gave no notes for them. They are now `[kat1, huis1]`.
+- **Defect** D12.50 — found: review · at: Track D diff · cause: process · made: Day 12 · catchable: self ·
+  `keep` and `addNote` each wrote the typed-note check out in full, and the file reached exactly 400 lines. Both now call `typedNote`, and the file has 398.
+- **Defect** D12.51 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The test of `saveNote` on a note the list no longer holds opened it with its text unchanged, so the "unchanged" rule closed it anyway. Deleting the line under test left C12.20 green. The open text now differs from `was`.
+- **Defect** D12.52 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  No answer test had a stale or blank open note. Deleting `openNote(state) &&` or `!isBlank(text) &&` in `keep` left C12.21 green. Both cases are added.
+- **Defect** D12.53 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The check that the next card has no open note ran only on a state that never had one. It is now asserted after an answer with a note open.
+- **Defect** D12.54 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  `changeNote` and `cancelNote` were never checked to call no save, although the brief asked for it. Both are now asserted.
+- **Defect** D12.55 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  No test sent `addNote` without an `id`, though the body claimed that case. It is added. Each case of D12.51 to D12.55 was checked: deleting its line now turns C12.20, C12.21 or C12.19 red.
+- **Defect** D12.56 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: self ·
+  The brief's `seen-red.py` command used node's default reporter, so each `seen red:` line ended in a run's duration, not its assertion. They were run again with `--test-reporter=spec`. The draft also called two rewritten lines that hold Day 4 finds "unchanged". It now says they were rewritten.
+- **Defect** D12.57 — found: track-reviewer · at: Track E brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The page tests pressed `start` right after the import, while `show()` still waited on its fetches: each would have failed on `the page offers start`, not on its red. They now wait for Today first.
+- **Defect** D12.58 — found: track-reviewer · at: Track E brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.23's "no `<ul`" for a word with no note was asked of the whole view, which holds `<ul class="linked">`. It is now asked of the box alone.
+- **Defect** D12.59 — found: track-reviewer · at: Track E brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.24's new cases were to go above the line that imports `todayView`, which would have thrown a ReferenceError, not the red.
+- **Defect** D12.60 — found: track-reviewer · at: Track E brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  Two pages in one test: the first page's exchange could write into the second's storage, and the clock the test moves was not returned. The tests now settle between pages and install the fakes once.
+- **Defect** D12.61 — found: track-reviewer · at: Track E brief · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief miscounted the lines `tap` replaces and said only `addNote` and the answers read the id; `stop` does too.
+- **Defect** D12.62 — found: self · at: Track E build · cause: process · made: Day 12 · catchable: track-reviewer ·
+  The brief's C12.28 second page had no origin, so it never asked the table; the implementer added it.
+- **Defect** D12.63 — found: track-reviewer · at: Track E diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  No test pressed `cancelNote`: taking it out of `BOX` left every test green. C12.27 now presses it and checks the scroll and the note.
+- **Defect** D12.64 — found: track-reviewer · at: Track E diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  No page test typed a note and then answered: a page that gave the id to `addNote` alone would have stayed green. C12.29 now checks the note typed before `Knew it` has the press's id.
+- **Defect** D12.65 — found: track-reviewer · at: Track E diff · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C12.29 never checked that the note added on another card was saved. It now checks the three notes; these checks come after its red, so its seen-red line is unchanged.
+- **Defect** D12.66 — found: review · at: Track E diff · cause: process · made: Day 12 · catchable: self ·
+  The first C12.23 break (markers shown) threw in `escape` and reported a stack line, not an assertion. It was dropped from the manifest and replaced by the id sort's break.
+- **Defect** D12.67 — found: driver reviewer · at: Track E PR · cause: spec · made: Day 12 · catchable: auditor ·
+  C04.11's test counted four buttons while its message said "other than three buttons", as the spec ordered. The message, the spec's line and the recorded break are changed.
+- **Defect** D12.68 — found: driver reviewer · at: Track E PR · cause: process · made: Day 12 · catchable: track-reviewer ·
+  C04.10's test title still said the back has three buttons, and `tests/views.test.js`'s copy of `actionOf` did not read `data-note`.
+- **Defect** D12.69 — found: close · at: close · cause: process · made: Day 12 · catchable: track-reviewer ·
+  four Defect lines of #185 had an `at:` off the list (`Track E implementation`, `Track E breaks`, `Track E review` twice), which `spec-drift.py` would have placed from `found:` alone.
