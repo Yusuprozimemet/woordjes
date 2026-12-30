@@ -321,7 +321,10 @@ on both devices, and in time makes the word list better.
   sent with the copy at Supabase and written in the downloaded file. Progress, copies and downloaded
   files from before Day 12 are still read, as progress without notes. Notes work without a connection,
   as the session does. Proposed with this: a note on a word that leaves the word list is kept, as the word's progress is.
-- Day 13: from notes to the word list. The maintainer downloads the progress with the button on Today
+- Day 13: notes from a word's page. A word's page has the same "My notes" box
+  as the back of its card. On the Words screen a word opens its page, and Back returns to the same
+  search. What is typed there is saved when the maintainer leaves the page.
+- Day 14: from notes to the word list. The maintainer downloads the progress with the button on Today
   and commits it as `progress/progress.json`; no script logs in to Supabase. A command lists the notes
   not yet used, and `words/used-notes.json` remembers the used ones. When the maintainer asks, a
   session drafts one pull request from that list: `Notes` cells and new rows in `words/words.csv`, and
@@ -329,7 +332,7 @@ on both devices, and in time makes the word list better.
   nothing merges by itself. Proposed with this: the same pull request marks its notes as used, the ones
   the maintainer turned down included; a used note is remembered with the moment of its last change, so
   a note changed after that is listed again; and the names of the command and of that file.
-- Day 13 does not start until the maintainer has used the notes for a while and says so. What they
+- Day 14 does not start until the maintainer has used the notes for a while and says so. What they
   wrote by then may change its outline, in a plan change.
 - **Done when:** `npm test` passes in CI, with tests of the merge of notes in both orders, of a deleted
   note that stays deleted, of progress saved before Day 12, and of the command on a progress file
@@ -425,6 +428,12 @@ maintainer chose. Empty at the start. A stop's decisions go under their own head
 "## Course correction after Phase N", N the stop item's phase: that heading lifts the stop. An
 entry left here lifts it only if it names "Phase N"; one that names only the day does not. -->
 
+- **30 Dec 2026, after Day 12: Day 13 is notes from a word's page.** The maintainer saw
+  "No linked words." on the page of `ernstig`, wanted `serieus` beside it, and had no place to write
+  that down outside a practice session. They chose to search the word on the Words screen, open its
+  page and write a note there. Adding a word in the app was weighed and not chosen: the word file stays
+  the only place words are written, and the Day that reads the notes moved
+  from 13 to 14.
 - **29 Dec 2026, after Day 11: Phase 6, the maintainer's own notes on a word.** A card makes the
   maintainer wonder about a word, and the app had no place to write that down. They chose notes inside
   the saved progress, on both devices, and later a pull request drafted from those notes on their
@@ -516,4 +525,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 4. Phase 3: Day 8.
 5. Phase 4: Days 9-10, with the move to `woordjes.yusup.dev` between them.
 6. Phase 5: Day 11.
-7. Phase 6: Days 12-13.
+7. Phase 6: Days 12-14.
