@@ -262,10 +262,30 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
   tests a break left green (D12.51 to D12.55, D12.63 to D12.65); C04.11's message was ordered by the spec,
   kept by an agent's answer (#187) and refused twice by the driver's reviewer (D12.67).
 
+### Day 13: notes from a word's page (Phase 6)
+
+- Merged: the plan change and the spec in one PR (#205) and tracks 0, A and B (#208, #211, #214); this close is the
+  fifth PR, as the spec expected. All 12 criteria ticked: 10 `new`, each seen red on `main`'s code before its track,
+  and two `hold`, each broken on purpose.
+- Breaks on purpose: 18, all recorded by the tracks with `break.py --record` in `specs/breaks/day-13.json`. Track 0's
+  split in `tooling/path-map.json` carried Day 12's three breaks on the moved code over; Track A recorded three of
+  Days 3 and 10 again, and Track B Day 12's C12.26, whose report is the length of `index.html` and which no count of
+  finds could see (D13.33).
+- **Defects:** 34. auditor 9, track-reviewer 20, self 2, review 1, driver reviewer 2.
+  Causes: process 22, spec 12. Escapes: 0.
+  Catchable earlier: 5 of 34 (D13.9 found by track-reviewer, catchable by auditor; D13.10 found by track-reviewer, catchable by auditor; D13.11 found by track-reviewer, catchable by auditor; D13.33 found by driver reviewer, catchable by self; D13.34 found by driver reviewer, catchable by self).
+- Token figures, from the `dashboard-data` branch at API list prices: 6 rows for Day 13, $7.66 in all:
+  track-reviewer $3.65, main $2.47, spec-auditor $1.53, implementer $0.01. `publish-counts.py` found no session of
+  this project on the closing machine, so the rows are those the sessions' hooks pushed, and fewer than the Day's
+  sessions.
+- By hand: not yet seen. Verify's three steps on the phone and the computer are the maintainer's (H13.1).
+- What Day 13 showed: the track-reviewer found 20 of the 34, 9 of them on a brief; the two the driver's reviewer
+  found were both about one earlier Day's break, re-recorded wrong and then pasted short in the PR body.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief; Day 11: 18 of 49, 9 of them on a brief; Day 12: 36 of 72, 19 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief; Day 11: 18 of 49, 9 of them on a brief; Day 12: 36 of 72, 19 of them on a brief; Day 13: 20 of 34, 9 of them on a brief |
 
 ## Retrospective
