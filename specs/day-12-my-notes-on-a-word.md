@@ -159,7 +159,6 @@ card; the spec-auditor built the tracks one after another in a scratch clone, an
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 
-### Track 0
 - [ ] C12.1 **new** — `textOf` and `readAs` are exported by `app/sheets.js`, and `app/main.js` imports both from
       it and declares neither. Red today: there is no `app/sheets.js`.
       Test: `C12.1:`
@@ -177,7 +176,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.2:`
       Plan: none — it holds what Days 1 and 10 promised through a move of code
 
-### Track A
 - [ ] C12.3 **new** — `readProgress(null)` gives
       `{ version: 3, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" }, notes: [] }`, a new
       object and a new list at each call. Red today: version 2 and no `notes`.
@@ -222,7 +220,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Replaces: C09.10, C09.11 — was: the file holds version 2, and one of version 3 is refused as newer
       Plan: N43 "The notes are in the downloaded progress file, and public once it is committed"; P26 "a button on the Today screen downloads the progress as one file"; P27 "one of a later version than the page knows, is refused"; N22 "When the phone has no progress, the page offers to load the file from the site."
 
-### Track B
 - [ ] C12.8 **new** — `mergeNotes(mine, theirs)` keeps a note only one of the two has, whichever it is. Of a note
       both have, in both orders: the text changed at the later moment; the marker, when the deletion is later
       than the change, and the result holds no `text` for it; the text, when the change is later than the
@@ -251,7 +248,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Replaces: C09.15 — was: its `version` is 2
       Plan: N39 "They are a list beside the word entries, never inside one"; N40 "A merge keeps every note from both devices, in either order"
 
-### Track C
 - [ ] C12.12 **new** — The copy written for a progress with two words, two notes, a pair and changed settings is
       `{ version: 3, words, notes }` and no other field, and `readCopy` gives its words and notes back. A copy
       from before Day 12, `{ version: 2, words }`, gives those words and `notes: []`. A copy of version 4 is
@@ -304,7 +300,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       the table; a second path in `nextWriteRequest`.
       Plan: N54 "They travel in the `copy` column of the table that is there: no new table, no function and no key."
 
-### Track D
 - [ ] C12.18 **new** — `typeNote` on a back gives the state with `typed` the text, and with `note` equal to
       `editing.id` the state with `editing.text` the text; it never calls `save`, and the state handed in,
       frozen, is unchanged. On a front, on Today, and with a `note` that is not the open one, the state comes
@@ -349,7 +344,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `C12.22:`
       Plan: P18 "progress is never dropped silently"
 
-### Track E
 - [ ] C12.23 **new** — `cardView` on a back shows the box as "The box" writes it: after the cells and before
       `Linked words`, also for a word with no `Notes` cell; the notes of the card's word that have a text, in
       the order of their `id`, whatever their order in the list; no marker and no other word's note; no `<ul>`
@@ -528,3 +522,5 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
   Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
 - **The answer to the question in #197** (an agent's, for this test run): Leave the check unchanged. First open a spec-change PR from fresh main, day-12/spec-remove-track-headings, deleting only the six ### Track lines under Acceptance criteria; the Tracks table already maps the criteria. Change no criterion. After it merges, bring main into day-12/close-the-day, keep the headings out, rerun pre-push and open the closing PR. If the check still names a criterion, restore its merged wording. Record this departure and a Defect line in the Notes.
+- **Defect** D12.71 — found: close · at: close · cause: spec · made: Day 12 · catchable: auditor ·
+  six `### Track` headings among the criteria, which `criteria-wording.py` reads as the end of the criterion above, so the close seemed to change C12.2, C12.7, C12.11, C12.17 and C12.22. The headings are out; the Tracks table names each track's criteria.
