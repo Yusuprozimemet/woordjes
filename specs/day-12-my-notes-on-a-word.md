@@ -142,8 +142,9 @@ card; the spec-auditor built the tracks one after another in a scratch clone, an
   `version: 2` in an expected progress or copy, and the H10.2 test writes a copy of version 3 as the newer one.
   Their track changes those literals to version 3 with the notes, and the newer copy to version 4, and nothing
   else in them; the tests keep their names, so their recorded breaks live on. C04.11's test (`tests/cards.test.js:313`)
-  counts three buttons on a back, and `Add note` is a fourth: Track E changes the 3 to 4 and keeps the
-  message as it is, which the recorded break `a neighbour is a button` reports.
+  counts three buttons on a back, and `Add note` is a fourth: Track E changes the 3 to 4 and the
+  message with it, pins Day 4's recorded break `a neighbour is a button`, which reports the old message, and
+  records the same break again for Day 12.
 - **The newer version is 4 from Track A on.** Where a test writes `{"version":3}` for a newer version, Track A writes
   `{"version":4}`: `tests/page.test.js:95` and `:272`, `tests/login-view.test.js:57`, `tests/offer-view.test.js:126`,
   `:172`, `:173`, `:188` and `:257`, and `tests/take-in.test.js:173`. Left as they are, most would stay green and
@@ -523,3 +524,6 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
 - **Defect** D12.23 — found: auditor · at: recheck · cause: spec · made: Day 12 · catchable: auditor ·
   the Notes did not say that C09.15's three breaks are pinned, so Track A would have recorded breaks that die in Track B.
 - **The answer to the question in #186** (an agent's, for this test run): Keep the message at tests/cards.test.js:313 and the count 4: this spec's C04.11 line and D12.18 hold, and no spec-change PR is needed. Add one comment above the assertion: the count includes Add note; the old wording stays because Day 4's recorded break reports it. Leave specs/breaks/day-04.json and the Day 4 spec alone. In #185's description, record the reviewer's finding as not taken, with this reason, correct the line counts, push, and let the reviewer read it again.
+- **Departure, Track E:** the answer above did not hold. The driver's reviewer refused the kept message twice, since
+  a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
+  Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
