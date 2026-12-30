@@ -394,6 +394,19 @@
         grid-auto-flow: column;
         grid-template: auto auto / minmax(0, 1fr) auto;
         gap: 0 0.75rem;
+        position: relative;
+      }
+      .word-open {
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        text-align: left;
+      }
+      .word-open::after {
+        content: "";
+        position: absolute;
+        inset: 0;
       }
       .word-row .box {
         padding: 0;
