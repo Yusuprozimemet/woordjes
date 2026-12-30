@@ -188,7 +188,7 @@ test("C08.5: a card says its place, Repeating n of due or New word n, and the fr
   assert.equal(saves, 0, "a press on the front saved progress");
 });
 
-test("C04.10: the back of a card shows the word, its cells and its three buttons", async () => {
+test("C04.10: the back of a card shows the word, its cells and its buttons", async () => {
   const { cardView } = await load("cardView");
   const view = cardView(cardState({ side: "back" }), data);
   inOrder(view, [

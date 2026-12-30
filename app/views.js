@@ -151,7 +151,7 @@ function knewWhen(progress, dutch) {
 }
 
 // The box of a card's back (the spec's "The box"): the notes of the word that have a text, in the
-// order of their id, the open one as its field and three buttons, then the field of a new note with
+// order of their id, the open one as its field, Save, Delete and Cancel, then the field of a new note with
 // what was typed. Markers and other words' notes are not shown; with none, there is no list.
 function myNotesView({ progress, typed = "", editing }, dutch) {
   const notes = (progress.notes ?? [])
