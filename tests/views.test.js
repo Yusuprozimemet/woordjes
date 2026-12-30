@@ -53,7 +53,7 @@ function attr(tag, name) {
 // The action a button's data- attributes give, as main.js builds it.
 function actionOf(tag) {
   const action = { to: attr(tag, "data-to") };
-  for (const key of ["name", "dutch"]) {
+  for (const key of ["name", "dutch", "front", "note"]) {
     const value = attr(tag, `data-${key}`);
     if (value !== undefined) action[key] = value;
   }

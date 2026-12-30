@@ -188,7 +188,7 @@ test("C08.5: a card says its place, Repeating n of due or New word n, and the fr
   assert.equal(saves, 0, "a press on the front saved progress");
 });
 
-test("C04.10: the back of a card shows the word, its cells and its three buttons", async () => {
+test("C04.10: the back of a card shows the word, its cells and its buttons", async () => {
   const { cardView } = await load("cardView");
   const view = cardView(cardState({ side: "back" }), data);
   inOrder(view, [
@@ -310,7 +310,7 @@ test("C04.11: the back lists the linked words as text, not as buttons", async ()
     "the house",
   ]);
   const buttons = [...view.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[1]);
-  assert.equal(view.split("<button").length - 1, 3, "the back has other than three buttons");
+  assert.equal(view.split("<button").length - 1, 4, "the back has other than four buttons");
   assert.ok(
     buttons.every((text) => !text.includes("de hond") && !text.includes("het huis")),
     "a linked word is drawn inside a button",

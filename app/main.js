@@ -256,36 +256,47 @@ async function run(saved, fetches) {
   sync(!next && !mine.dropped);
 }
 
-// After a press that changed a word: the login saved as not sent, and an exchange asked for.
+// The box's presses draw the card and leave the page where it is; every other press scrolls to the top.
+const BOX = ["addNote", "changeNote", "saveNote", "deleteNote", "cancelNote"];
+
+// A note's identifier: the press's moment, `-`, and at most eight characters of Math.random.
+function noteId(moment) {
+  return `${moment}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+// After a press that changed a word or a note: the login saved as not sent, and an exchange asked for.
 function pressed(before) {
-  if (state.progress?.words === before) return;
+  if (state.progress?.words === before?.words && state.progress?.notes === before?.notes) return;
   changes += 1;
   const saved = readLogin();
   if (saved !== null) writeLogin({ ...saved, sent: false });
   sync(true);
 }
 
-// The action a button names: its target, and the name, the Dutch word or the front side it carries.
+// The action a button names: its target, and the name, the Dutch word, the front side or the note it carries.
 function actionOf(el) {
   const action = { to: el.dataset.to };
   if ("name" in el.dataset) action.name = el.dataset.name;
   if ("dutch" in el.dataset) action.dutch = el.dataset.dutch;
   if ("front" in el.dataset) action.front = el.dataset.front;
+  if ("note" in el.dataset) action.note = el.dataset.note;
   return action;
 }
 
-// A tap on a button moves the state by act's rules, and the page scrolls to the top. Only a button
-// sends: a select or an input sends its own change, below.
+// A tap on a button moves the state by act's rules, and the page scrolls to the top, but at a press of
+// the box. Each press carries a note's identifier, which only addNote, the answers and Stop use. Only a
+// button sends: a select or an input sends its own change, below.
 function tap(event) {
   const el = event.target.closest("button[data-to]");
   if (el === null) return;
   if (el.dataset.to === "saveBackup") return saveBackup();
   if (el.dataset.to === "saveUnreadable") return saveUnreadable();
   if (el.dataset.to === "signOut") return signOut();
-  const before = state.progress?.words;
-  state = act(state, actionOf(el), data, today(), save, new Date().toISOString());
+  const before = state.progress;
+  const moment = new Date().toISOString();
+  state = act(state, { ...actionOf(el), id: noteId(moment) }, data, today(), save, moment);
   draw();
-  window.scrollTo(0, 0);
+  if (!BOX.includes(el.dataset.to)) window.scrollTo(0, 0);
   pressed(before);
 }
 
@@ -300,15 +311,23 @@ document.getElementById("app").addEventListener("change", (event) => {
   let action;
   if (to === "chooseTopic") action = { to, topic: el.value };
   else return;
-  const before = state.progress?.words;
+  const before = state.progress;
   state = act(state, action, data, today(), save);
   draw();
   pressed(before);
 });
 
-// A search typed in the Words screen's field moves the state at each key. Drawing replaces the field,
-// so the focus and the caret go back to its end (the spec's "The search keeps its focus").
-function typeSearch(event) {
+// What is typed moves the state at each key. A note's field draws nothing, so the field keeps its caret;
+// the Words screen's search draws: drawing replaces the field, so the focus and the caret go back to its
+// end (the spec's "The search keeps its focus").
+function typeIn(event) {
+  const note = event.target.closest('textarea[data-to="typeNote"]');
+  if (note !== null) {
+    const action = { to: "typeNote", text: note.value };
+    if ("note" in note.dataset) action.note = note.dataset.note;
+    state = act(state, action, data, today(), save);
+    return;
+  }
   const el = event.target.closest('input[data-to="search"]');
   if (el === null) return;
   state = act(state, { to: "search", text: el.value }, data, today(), save);
@@ -319,7 +338,7 @@ function typeSearch(event) {
   field.setSelectionRange(field.value.length, field.value.length);
 }
 
-document.getElementById("app").addEventListener("input", typeSearch);
+document.getElementById("app").addEventListener("input", typeIn);
 
 // A page left open comes back on the new day's count. An open card is left as it is.
 document.addEventListener("visibilitychange", () => {

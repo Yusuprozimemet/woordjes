@@ -239,7 +239,14 @@ test("C11.3: the copy holds the font and its licence, its sw.js lists both, and 
   );
 });
 
-test("C11.4: body names Bricolage Grotesque, once, and every control inherits it", () => {
+test("C12.25: body names Bricolage Grotesque, once, every control inherits it, and the box's fields are the page's", () => {
+  const box = declared("textarea");
+  assert.equal(box.get("background"), "#000000", "textarea's ground is not #000000");
+  assert.equal(box.get("color"), "#ffffff", "textarea's text is not #ffffff");
+  assert.equal(box.get("border"), "1px solid #6b6b6b", "textarea's border is not #6b6b6b");
+  assert.equal(box.get("font"), "inherit", "textarea does not inherit the page's font");
+  assert.equal(box.get("width"), "100%", "textarea is not the box's whole width");
+  assert.equal(last(".my-note", ["white-space"]), "pre-wrap", ".my-note does not keep its lines");
   assert.equal(
     last("body", ["font-family"]),
     '"Bricolage Grotesque", system-ui, sans-serif',
@@ -262,8 +269,8 @@ test("C11.4: body names Bricolage Grotesque, once, and every control inherits it
   }
   assert.deepEqual(
     shorthands.flatMap((rule) => rule.selectors).sort(),
-    ["button", "input", "select"],
-    "font: inherit is not on button, select and input alone",
+    ["button", "input", "select", "textarea"],
+    "font: inherit is not on button, select, input and textarea alone",
   );
 });
 

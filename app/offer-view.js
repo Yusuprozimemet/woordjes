@@ -1,5 +1,5 @@
 // What Today draws for the offer of the committed progress, and for saved progress that cannot be
-// read: the offer on a white panel, and Today with a problem and the buttons it leaves. Pure: it
+// read: the offer on a panel under a grey line, and Today with a problem and the buttons it leaves. Pure: it
 // reads no clock and no storage, and the page writes what these return.
 
 // The two sentences app/progress.js gives as a problem; Today names them, so they are kept here as
@@ -22,7 +22,7 @@ function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-// The offer of the committed progress, on a white panel: what it holds, who should load it, and
+// The offer of the committed progress, on a panel under a grey line: what it holds, who should load it, and
 // the button that loads it. `offer` is what offerOf gives: { saved, progress }.
 export function offerView(offer) {
   const count = plural(Object.keys(offer.progress.words).length, "word", "words");
