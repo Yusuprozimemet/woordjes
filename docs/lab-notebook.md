@@ -243,22 +243,22 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
 ### Day 12: my notes on a word (Phase 6)
 
 - Merged: the plan change (#170), the spec change (#171) and tracks 0 and A to E (#174, #175, #178, #179, #182,
-  #185), and one docs PR with the answer to a session's question (#187); this close is the tenth PR, against the
-  spec's eight. All 29 criteria ticked: 26 `new`, each seen red on `main`'s code before its track, and three
-  `hold`, each broken on purpose. The Day had 29 criteria against the 24 a Day may have, a departure the
+  #185), two docs PRs with the answers to a session's question (#187, #198) and a second spec change (#201);
+  this close is the twelfth PR, against the spec's eight. All 29 criteria ticked: 26 `new`, each seen red on
+  `main`'s code before its track, and three `hold`, each broken on purpose. The Day had 29 criteria against the 24 a Day may have, a departure the
   maintainer took by merging the spec (D12.9).
-- Breaks on purpose: 55, all recorded by the tracks with `break.py --record` in `specs/breaks/day-12.json`;
+- Breaks on purpose: 56 in `specs/breaks/day-12.json`, 55 recorded by the tracks and C12.1's by the close;
   the tracks pinned 31 breaks of earlier Days whose finds or test IDs they changed, and re-found 2.
-- **Defects:** 69. auditor 23, track-reviewer 36, self 4, review 3, driver reviewer 2, close 1.
-  Causes: process 41, spec 24, implementation 4. Escapes: 0.
-  Catchable earlier: 8 of 69 (D12.44, D12.46, D12.50, D12.62, D12.66, D12.67, D12.68, D12.69; the
+- **Defects:** 71. auditor 23, track-reviewer 36, self 4, review 3, driver reviewer 2, close 3.
+  Causes: process 42, spec 25, implementation 4. Escapes: 0.
+  Catchable earlier: 10 of 71 (D12.44, D12.46, D12.50, D12.62, D12.66 to D12.71; the
   closing PR's body names the layer of each).
 - Token figures, from the `dashboard-data` branch at API list prices: 15 rows for Day 12, $38.80 in all:
   main $20.18, track-reviewer $8.04, spec-auditor $7.55, plan-auditor $2.73, implementer $0.30.
   `publish-counts.py` found no session of this project on the closing machine, so the rows are those the
   sessions' hooks pushed.
 - By hand: not yet seen. Verify's four steps on the phone and the computer are the maintainer's (H12.1).
-- What Day 12 showed: the track-reviewer found 36 of the 69, 19 of them on a brief, and most of the rest were
+- What Day 12 showed: the track-reviewer found 36 of the 71, 19 of them on a brief, and most of the rest were
   tests a break left green (D12.51 to D12.55, D12.63 to D12.65); C04.11's message was ordered by the spec,
   kept by an agent's answer (#187) and refused twice by the driver's reviewer (D12.67).
 
@@ -266,6 +266,6 @@ audits: $134.07 in all, which is the dashboard's figure for the Days.
 
 | Question | Evidence it will be judged on |
 | --- | --- |
-| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief; Day 11: 18 of 49, 9 of them on a brief; Day 12: 36 of 69, 19 of them on a brief |
+| Does a track's reviewer find faults before code is written? | Day 1: 40 of 48 Defect lines found by the track-reviewer, 27 of them on a brief; Day 2: 17 of 26, 10 of them on a brief; Day 3: 24 of 35, 14 of them on a brief; Day 4: 22 of 33, 13 of them on a brief; Day 5: 30 of 55, 15 of them on a brief; Day 6: 14 of 29, 9 of them on a brief; Day 7: 21 of 44, 12 of them on a brief; Day 8: 53 of 82, 33 of them on a brief; Day 9: 20 of 38, 12 of them on a brief; Day 10: 39 of 69, 24 of them on a brief; Day 11: 18 of 49, 9 of them on a brief; Day 12: 36 of 71, 19 of them on a brief |
 
 ## Retrospective

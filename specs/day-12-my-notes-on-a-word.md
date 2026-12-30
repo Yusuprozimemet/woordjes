@@ -159,7 +159,6 @@ card; the spec-auditor built the tracks one after another in a scratch clone, an
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 
-### Track 0
 - [x] C12.1 **new** — `textOf` and `readAs` are exported by `app/sheets.js`, and `app/main.js` imports both from
       it and declares neither. Red today: there is no `app/sheets.js`.
       Test: `C12.1:`
@@ -187,7 +186,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: scripts/site.js leaves app/notes.js out of the copy (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#175)
       broken: app/notes.js calls new Date() (C12.2) → AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: (#175)
 
-### Track A
 - [x] C12.3 **new** — `readProgress(null)` gives
       `{ version: 3, words: {}, pairs: {}, settings: { newPerDay: 8, front: "English" }, notes: [] }`, a new
       object and a new list at each call. Red today: version 2 and no `notes`.
@@ -248,7 +246,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: offerOf takes a file with a note and no word (C12.7) → AssertionError [ERR_ASSERTION]: a file with a note and no word is an offer (#175)
       broken: backupOf drops the notes (C12.7) → AssertionError [ERR_ASSERTION]: readBackup does not read back the words, the note and the marker (#175)
 
-### Track B
 - [x] C12.8 **new** — `mergeNotes(mine, theirs)` keeps a note only one of the two has, whichever it is. Of a note
       both have, in both orders: the text changed at the later moment; the marker, when the deletion is later
       than the change, and the result holds no `text` for it; the text, when the change is later than the
@@ -289,7 +286,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: a first side without notes counts as one (C12.11) → AssertionError [ERR_ASSERTION]: a first side without notes does not count as none (#178)
       broken: a second side without notes counts as one (C12.11) → AssertionError [ERR_ASSERTION]: a second side without notes does not count as none (#178)
 
-### Track C
 - [x] C12.12 **new** — The copy written for a progress with two words, two notes, a pair and changed settings is
       `{ version: 3, words, notes }` and no other field, and `readCopy` gives its words and notes back. A copy
       from before Day 12, `{ version: 2, words }`, gives those words and `notes: []`. A copy of version 4 is
@@ -363,7 +359,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: a column notes in the table (C12.17) → AssertionError [ERR_ASSERTION]: the file is the spec's SQL, statement by statement (#179)
       broken: a second path in nextWriteRequest (C12.17) → AssertionError [ERR_ASSERTION]: nextWriteRequest: url (#179)
 
-### Track D
 - [x] C12.18 **new** — `typeNote` on a back gives the state with `typed` the text, and with `note` equal to
       `editing.id` the state with `editing.text` the text; it never calls `save`, and the state handed in,
       frozen, is unchanged. On a front, on Today, and with a `note` that is not the open one, the state comes
@@ -418,7 +413,6 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Evidence: `grep -c "C12.22:" tests/notes-presses.test.js` (#182); CI's "Tests" on `01812f2` → `ℹ pass 226`, `ℹ fail 0`; seen red first on `main`'s code before #182: AssertionError [ERR_ASSERTION]: the saved offer holds the notes of both lists sorted by id (#182).
       broken: loadOffer drops the device's notes (C12.22) → AssertionError [ERR_ASSERTION]: the saved offer holds the notes of both lists sorted by id (#182)
 
-### Track E
 - [x] C12.23 **new** — `cardView` on a back shows the box as "The box" writes it: after the cells and before
       `Linked words`, also for a word with no `Notes` cell; the notes of the card's word that have a text, in
       the order of their `id`, whatever their order in the list; no marker and no other word's note; no `<ul>`
@@ -612,6 +606,7 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
 - **Departure, Track E:** the answer above did not hold. The driver's reviewer refused the kept message twice, since
   a test that counts four buttons said "other than three". C04.11's line under "Replaced" now says what Track E does.
   Day 4's evidence is unchanged: its break is pinned at the commit where its report is true.
+- **The answer to the question in #197** (an agent's, for this test run): Leave the check unchanged. First open a spec-change PR from fresh main, day-12/spec-remove-track-headings, deleting only the six ### Track lines under Acceptance criteria; the Tracks table already maps the criteria. Change no criterion. After it merges, bring main into day-12/close-the-day, keep the headings out, rerun pre-push and open the closing PR. If the check still names a criterion, restore its merged wording. Record this departure and a Defect line in the Notes.
 - **The close, 2026-12-30.** All 29 criteria ticked: 26 `new`, each seen red on `main`'s code before its track,
   and 3 `hold` (C12.2, C12.17, C12.26), each broken on purpose. The 56 `broken:` lines are those of `specs/breaks/day-12.json`: 55 the tracks wrote with `break.py --record`,
   copied by a script, each ending with the PR whose merge left its entry as it stands, and C12.1's, which no
@@ -722,3 +717,5 @@ connection (a device still on Day 11's page reads the new copy as one of a newer
   four Defect lines of #185 had an `at:` off the list (`Track E implementation`, `Track E breaks`, `Track E review` twice), which `spec-drift.py` would have placed from `found:` alone.
 - **Defect** D12.70 — found: close · at: close · cause: process · made: Day 12 · catchable: track-reviewer ·
   C12.1, a `new` criterion, had no recorded break, so the replay could not break it; Track 0 recorded C12.2's five alone. The close recorded one.
+- **Defect** D12.71 — found: close · at: close · cause: spec · made: Day 12 · catchable: auditor ·
+  six `### Track` headings among the criteria, which `criteria-wording.py` reads as the end of the criterion above, so the close seemed to change C12.2, C12.7, C12.11, C12.17 and C12.22. The headings are out; the Tracks table names each track's criteria.
