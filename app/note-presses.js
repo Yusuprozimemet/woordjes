@@ -1,6 +1,6 @@
 // The box's presses: typing, adding, changing, saving, deleting and cancelling a note on a card's
-// back, and the save helpers app/schedule.js shares with them. This module reads no clock: the moment
-// is passed in.
+// back or a word's page, and the save helpers app/schedule.js shares with them. This module reads no
+// clock: the moment is passed in.
 
 import { withMarker, withNote, withText } from "./notes.js";
 
@@ -41,15 +41,18 @@ function savedNotes(state, notes, save, after) {
   return { ...after, message: "", progress: next };
 }
 
-// The note the typed text makes, of the word on the back; null when the text is blank, the id is not
+// The word the box is of: the page's on a word's page, the card's on a card's back.
+const wordOf = (state) => (state.screen === "word" ? state.dutch : state.cards[state.at]);
+
+// The note the typed text makes, of the box's word; null when the text is blank, the id is not
 // a text, or a note or marker of the list has it.
 function typedNote(state, id, at) {
   const taken = notesOf(state.progress).some((n) => n.id === id);
   if (isBlank(state.typed) || typeof id !== "string" || id === "" || taken) return null;
-  return { id, word: state.cards[state.at], text: state.typed.trim(), at };
+  return { id, word: wordOf(state), text: state.typed.trim(), at };
 }
 
-// The progress with what the fields hold kept: a typed text becomes a note of the word on the back,
+// The progress with what the fields hold kept: a typed text becomes a note of the box's word,
 // and an open note's new text is kept. Nothing kept gives the progress handed in, as it is.
 export function keep(state, id, at) {
   let progress = state.progress;
@@ -70,7 +73,7 @@ function typeNote(state, action) {
   return { ...state, editing: { ...state.editing, text } };
 }
 
-// Adds the typed text as a note of the word on the back, when it is not blank and no note or marker
+// Adds the typed text as a note of the box's word, when it is not blank and no note or marker
 // of the list has the id.
 function addNote(state, id, save, at) {
   const note = typedNote(state, id, at);
@@ -78,11 +81,11 @@ function addNote(state, id, save, at) {
   return savedNotes(state, withNote(notesOf(state.progress), note), save, { ...state, typed: "" });
 }
 
-// Opens a text of the word on the back for changing. A marker, a note of another word and an id the
+// Opens a text of the box's word for changing. A marker, a note of another word and an id the
 // list does not hold leave the state as it is; an open note is replaced, its typed text dropped.
 function changeNote(state, id) {
   const note = notesOf(state.progress).find((n) => n.id === id);
-  if (!note || note.word !== state.cards[state.at] || typeof note.text !== "string") return state;
+  if (!note || note.word !== wordOf(state) || typeof note.text !== "string") return state;
   return { ...state, editing: { id, text: note.text, was: note.text } };
 }
 
