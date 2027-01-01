@@ -13,9 +13,9 @@ SHEETS["words/links.csv"] = "From,To,Kind,Note,Sentence,Other\nhuis,boom,similar
 let opened = 0;
 
 // A page, imported once per call, with its scrolling window.
-async function open(t) {
+async function open(t, options) {
   fakeClock(t);
-  const { app } = fakePage(t);
+  const { app } = fakePage(t, options);
   const view = globalThis.window;
   view.scrollY = 0;
   view.scrollTo = (x, y) => {
@@ -101,9 +101,27 @@ test("S-back-place.4: a page opened forward and a tab start at the top, and a ta
   press(app, TAB, 'data-to="maps"');
   assert.equal(view.scrollY, 0, "the Maps tab on a group did not open at the top");
   press(app, 'data-name="Buiten"');
+  view.scrollY = 200;
   press(app, 'data-dutch="boom"');
   press(app, HUIS);
   press(app, BACK);
   assert.ok(app.innerHTML.includes("<h2>Thuis</h2>"), "Back did not draw the word's group");
-  assert.equal(view.scrollY, 0, "a tab did not forget the place left in the group");
+  assert.equal(view.scrollY, 0, "the group is at a place it was not left at on this way");
+});
+
+test("S-back-place.5: a Back refused because the note typed cannot be saved shows the word's page from its top", async (t) => {
+  const { app, view } = await open(t, { refuse: ["woordjes"] });
+  press(app, TAB, 'data-to="maps"');
+  press(app, THUIS);
+  press(app, HUIS);
+  view.scrollY = 450;
+  press(app, 'data-dutch="boom"');
+  const field = { value: "waarom de?", dataset: { to: "typeNote" } };
+  app.listeners.input({
+    target: { closest: (sel) => (sel === 'textarea[data-to="typeNote"]' ? field : null) },
+  });
+  view.scrollY = 40;
+  press(app, BACK);
+  assert.ok(app.innerHTML.includes('<h2 lang="nl">boom</h2>'), "Back left the word's page");
+  assert.equal(view.scrollY, 0, "the page is at another word's place");
 });
