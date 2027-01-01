@@ -12,6 +12,7 @@ import { exchange, holdsNoNewer, loginOf, takeIn } from "./sync.js";
 import { ENDED, TRY_LATER, signInAnswer, signInRequest, signOutRequest } from "./sync.js";
 import { loginSection } from "./login-view.js";
 import { readAs, textOf } from "./sheets.js";
+import { placeAfter } from "./places.js";
 
 // The key the saved progress is kept under: one value in the phone's storage.
 const KEY = "woordjes";
@@ -256,8 +257,9 @@ async function run(saved, fetches) {
   sync(!next && !mine.dropped);
 }
 
-// The box's presses draw the card and leave the page where it is; every other press scrolls to the top.
+// The box's presses draw the card and leave the page where it is; every other press scrolls (app/places.js).
 const BOX = ["addNote", "changeNote", "saveNote", "deleteNote", "cancelNote"];
+const places = new Map();
 
 // A note's identifier: the press's moment, `-`, and at most eight characters of Math.random.
 function noteId(moment) {
@@ -283,21 +285,23 @@ function actionOf(el) {
   return action;
 }
 
-// A tap on a button moves the state by act's rules, and the page scrolls to the top, but at a press of
-// the box. Each press carries a note's identifier, which only addNote, the answers and Stop use. Only a
-// button sends: a select or an input sends its own change, below.
+// A tap on a button moves the state by act's rules, and the page scrolls, but at a press of the box.
+// Each press carries a note's identifier, which only addNote, the answers and Stop use. Only a button
+// sends: a select or an input sends its own change, below.
 function tap(event) {
   const el = event.target.closest("button[data-to]");
   if (el === null) return;
   if (el.dataset.to === "saveBackup") return saveBackup();
   if (el.dataset.to === "saveUnreadable") return saveUnreadable();
   if (el.dataset.to === "signOut") return signOut();
-  const before = state.progress;
+  const from = state;
+  const y = window.scrollY;
   const moment = new Date().toISOString();
   state = act(state, { ...actionOf(el), id: noteId(moment) }, data, today(), save, moment);
   draw();
-  if (!BOX.includes(el.dataset.to)) window.scrollTo(0, 0);
-  pressed(before);
+  const isBack = el.className === "back";
+  if (!BOX.includes(el.dataset.to)) window.scrollTo(0, placeAfter(places, from, state, isBack, y));
+  pressed(from.progress);
 }
 
 document.getElementById("app").addEventListener("click", tap);
